@@ -165,6 +165,14 @@ export function couponsUrl(locals: DestinationLocals): string | null {
 }
 
 /**
+ * Where "set up my stamp card" leads: the tenant's panel sign-in, carrying the
+ * loyalty module as `next` (epic vertical-lealtad, LEA-12).
+ */
+export function loyaltyUrl(locals: DestinationLocals): string | null {
+  return panelSignInWithNext(locals, '/main/loyalty')
+}
+
+/**
  * Where "place an order" leads: the tenant's panel sign-in, carrying the Growth
  * section as `next` (epic vertical-crecimiento, VCR-10).
  */

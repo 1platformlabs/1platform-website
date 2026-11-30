@@ -3,8 +3,8 @@
   "subject": "the response of the standalone Node adapter, SITE_MANIFEST_SOURCE=repo",
   "host": "1platform.pro",
   "bodies": "tests/baseline/html",
-  "total_routes": 110,
-  "ok_routes": 61,
+  "total_routes": 112,
+  "ok_routes": 63,
   "redirect_routes": 48,
   "other_routes": 1,
   "entries": [
@@ -423,8 +423,8 @@
       "route": "/es/soluciones/",
       "status": 200,
       "file": "es/soluciones/index.html",
-      "sha256": "a1aa938b58dd942db8567362ecd61268ac591e657437c3782dc6fa5b0d6042e9",
-      "bytes": 81291
+      "sha256": "f1abb936978a04739ff3869b385a169314f3dad6551d026afd30b7a32b578533",
+      "bytes": 82405
     },
     {
       "route": "/es/soluciones/base-de-conocimiento/",
@@ -453,6 +453,13 @@
       "file": "es/soluciones/envios/index.html",
       "sha256": "a637fb9a33ceea13ed72ee07278c5a03e91c77d5a99b490dd7d86f6f3a8e630e",
       "bytes": 50606
+    },
+    {
+      "route": "/es/soluciones/lealtad/",
+      "status": 200,
+      "file": "es/soluciones/lealtad/index.html",
+      "sha256": "fbb88754d5505d14bcc737e85a30b53ed08266ded928a6d039ac93236445e3a7",
+      "bytes": 38022
     },
     {
       "route": "/es/soluciones/marca-blanca/",
@@ -592,8 +599,8 @@
       "route": "/solutions/",
       "status": 200,
       "file": "solutions/index.html",
-      "sha256": "b3f8266be6d2891476700f1e4a172bbe28377789677080a0b57e8db13bb9f662",
-      "bytes": 79116
+      "sha256": "3cc5c5f0a9cbfc149b7c43644c9d9ea787f03cdecf42c3435ba5ad1ec21a6eaa",
+      "bytes": 80189
     },
     {
       "route": "/solutions/ads/",
@@ -636,6 +643,13 @@
       "file": "solutions/knowledge-base/index.html",
       "sha256": "48e0b086a6be56cec810c0a2855835770273a39da1c8b8c3c24e78d000dfd8d3",
       "bytes": 36072
+    },
+    {
+      "route": "/solutions/loyalty/",
+      "status": 200,
+      "file": "solutions/loyalty/index.html",
+      "sha256": "97be15dce0b07b2c5286013eed3a8ce9a0ba23ce676125c54a476ce9b0d4b3d3",
+      "bytes": 37602
     },
     {
       "route": "/solutions/online-store/",
