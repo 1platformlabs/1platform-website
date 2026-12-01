@@ -247,3 +247,19 @@ test('new services reject absent targets, incomplete messages, unknown icons and
     expect(() => photographicContent(messages, tenant)).toThrow()
   }
 })
+
+test('the fixed charge per collection is optional configuration in cents', () => {
+  const plain = data()
+  expect(photographicContent(plain.messages, plain.tenant).calculator?.fixedFeeCents).toBeNull()
+  const fixed = data()
+  fixed.messages['photographic.calculator.commissionBasisPoints'] = '492'
+  fixed.messages['photographic.calculator.fixed.cents'] = '168'
+  const site = photographicContent(fixed.messages, fixed.tenant)
+  expect(site.calculator).toMatchObject({ commissionBasisPoints: 492, fixedFeeCents: 168 })
+  expect(site.clientConfig.calculator).toMatchObject({ commissionBasisPoints: 492, fixedFeeCents: 168 })
+  for (const bad of ['1.68', '-1', '10001', 'Q1.68', '']) {
+    const d = data()
+    d.messages['photographic.calculator.fixed.cents'] = bad
+    expect(() => photographicContent(d.messages, d.tenant), bad).toThrow()
+  }
+})

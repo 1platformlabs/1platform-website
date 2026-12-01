@@ -1,4 +1,4 @@
-import { calculateLandingAmount, calculateWithPercentage } from '../lib/landing-calculator';
+import { MAX_FIXED_FEE_CENTS, calculateCollectionAmount, calculateLandingAmount, calculateWithPercentage } from '../lib/landing-calculator';
 
 type JsonRecord = Record<string, unknown>;
 const isRecord = (value: unknown): value is JsonRecord =>
@@ -177,13 +177,17 @@ function initPhotographicService() {
   const calcFee = root.querySelector<HTMLElement>('#calc-fee');
   const calculatorCopy = section(config, 'calculator');
   const rate = calculatorCopy.commissionBasisPoints;
+  const fixedFee = calculatorCopy.fixedFeeCents ?? null;
+  const fixedFeeValid = fixedFee === null || (
+    typeof fixedFee === 'number' && Number.isSafeInteger(fixedFee) && fixedFee >= 0 && fixedFee <= MAX_FIXED_FEE_CENTS
+  );
   const changed = stringValue(calculatorCopy, 'changed');
   const empty = stringValue(calculatorCopy, 'empty');
   const invalid = stringValue(calculatorCopy, 'invalid');
   if (
     calculator && amountField && calcError && calcStatus && calcNet && calcFee &&
     calculatorCopy.currency === 'GTQ' && typeof rate === 'number' &&
-    Number.isSafeInteger(rate) && rate >= 0 && rate <= 10_000 && changed && empty && invalid
+    Number.isSafeInteger(rate) && rate >= 0 && rate <= 10_000 && fixedFeeValid && changed && empty && invalid
   ) {
     const money = new Intl.NumberFormat(document.documentElement.lang, { style: 'currency', currency: 'GTQ', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2 });
     const clearCalculation = () => {
@@ -195,7 +199,9 @@ function initPhotographicService() {
     };
     const calculate = () => {
       clearCalculation();
-      const result = calculateLandingAmount(amountField.value, rate);
+      const result = typeof fixedFee === 'number'
+        ? calculateCollectionAmount(amountField.value, rate, fixedFee)
+        : calculateLandingAmount(amountField.value, rate);
       if (!result.ok) {
         calcStatus.textContent = empty;
         calcError.textContent = invalid;
