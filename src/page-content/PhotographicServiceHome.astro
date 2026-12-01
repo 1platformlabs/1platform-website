@@ -13,7 +13,7 @@ import PhotographicCommerceCards from '@components/PhotographicCommerceCards.ast
 import LandingReviews from '@components/LandingReviews.astro';
 import { resolveSiteReviews } from '@lib/site-reviews';
 import { ACCESS_ROUTE, REQUEST_ACCESS_ROUTE, tenantAccessChrome } from '@lib/tenant-access';
-import { calculateLandingAmount } from '@lib/landing-calculator';
+import { calculateCollectionAmount, calculateLandingAmount } from '@lib/landing-calculator';
 import { siteOrigin } from '@lib/site-origin';
 import { alternatesForTenantPath, defaultLocaleOf, makeLocalizePath, ogLocaleOf } from '@lib/site-locale';
 import { iconMimeType, resolveIcon, resolveSocial, resolveAppleTouchIcon, resolveUploadedLogo, socialImageIsAvailable, appleTouchIconIsAvailable } from '@lib/tenant-brand-assets';
@@ -82,8 +82,13 @@ const formatLocale = tenant.region ? `${locale}-${tenant.region}` : locale;
 const reviews = await resolveSiteReviews(tenant.slug);
 const money = (cents: number) => new Intl.NumberFormat(formatLocale, { style: 'currency', currency: panel.currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2 }).format(cents / 100);
 const calculatorMoney = (cents: number) => new Intl.NumberFormat(formatLocale, { style: 'currency', currency: 'GTQ', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2 }).format(cents / 100);
-const rateLabel = calculator ? new Intl.NumberFormat(formatLocale, { style: 'percent', maximumFractionDigits: 2 }).format(calculator.commissionBasisPoints / 10000) : null;
-const defaultCalculation = calculator ? calculateLandingAmount('100.00', calculator.commissionBasisPoints) : null;
+const percentLabel = calculator ? new Intl.NumberFormat(formatLocale, { style: 'percent', maximumFractionDigits: 2 }).format(calculator.commissionBasisPoints / 10000) : null;
+const rateLabel = calculator?.fixedFeeCents ? `${percentLabel} + ${calculatorMoney(calculator.fixedFeeCents)}` : percentLabel;
+const defaultCalculation = calculator
+  ? calculator.fixedFeeCents === null
+    ? calculateLandingAmount('100.00', calculator.commissionBasisPoints)
+    : calculateCollectionAmount('100.00', calculator.commissionBasisPoints, calculator.fixedFeeCents)
+  : null;
 if (defaultCalculation && !defaultCalculation.ok) throw new Error('Invalid landing calculator configuration');
 const sameAs = socialLinksOf(tenant).map((link) => link.href);
 const jsonLd = [
@@ -101,6 +106,8 @@ const jsonLd = [
     <meta name="color-scheme" content="light" />
     {(store || email || solutionsMode) && <link rel="stylesheet" href={commerceStyles} />}
     <meta name="photographic-capabilities" content="uniform-services-v1" />
+    {/* Published renderer understands `calculator.fixed.cents`: content carrying it may be written now. */}
+    <meta name="photographic-calculator" content="collection-fee-v1" />
     <meta name="theme-color" content={tenant.theme.accent} />
     <title>{title}</title>
     <meta name="description" content={description} />

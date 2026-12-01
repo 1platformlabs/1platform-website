@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { calculateLandingAmount, calculateWithPercentage, decimalToCents, percentageToBasisPoints } from '../src/lib/landing-calculator';
+import { calculateCollectionAmount, calculateLandingAmount, calculateWithPercentage, decimalToCents, percentageToBasisPoints } from '../src/lib/landing-calculator';
 
 test('the tenant rate produces the approved quetzal examples without a fixed fee', () => {
   expect(calculateLandingAmount('100.00', 490)).toEqual({ ok: true, amount: 10_000, fee: 490, net: 9_510 });
@@ -66,4 +66,24 @@ test('out-of-range or ambiguous percentages are rejected rather than partly pars
     expect(calculateWithPercentage('100', rate), rate).toEqual({ ok: false, reason: 'invalid-rate' });
   }
   expect(percentageToBasisPoints(' 4,90 ')).toBe(490);
+});
+
+test('percentage + fixed charge follows the Core: percentage floored, fixed added, capped at the amount', () => {
+  // 4.92 % + Q1.68, the rate of a link collection (compute_collection_fee).
+  expect(calculateCollectionAmount('100.00', 492, 168)).toEqual({ ok: true, amount: 10_000, fee: 660, net: 9_340 });
+  // 5 × 4.92 % = 24.6 cents: floored to 24 (the half-up path would say 25).
+  expect(calculateCollectionAmount('5', 492, 168)).toEqual({ ok: true, amount: 500, fee: 192, net: 308 });
+  expect(calculateCollectionAmount('1000', 492, 168)).toEqual({ ok: true, amount: 100_000, fee: 5_088, net: 94_912 });
+  // A collection smaller than the commission is kept whole, never a negative net.
+  expect(calculateCollectionAmount('1', 492, 168)).toEqual({ ok: true, amount: 100, fee: 100, net: 0 });
+  expect(calculateCollectionAmount('100', 0, 0)).toEqual({ ok: true, amount: 10_000, fee: 0, net: 10_000 });
+  expect(calculateCollectionAmount('100,50', 492, 168)).toEqual({ ok: true, amount: 10_050, fee: 662, net: 9_388 });
+});
+
+test('percentage + fixed charge refuses what the Core would refuse', () => {
+  for (const [rate, fixed] of [[-1, 0], [10_001, 0], [4.92, 0], [492, -1], [492, 10_001], [492, 1.5], [492, Number.NaN]]) {
+    expect(calculateCollectionAmount('100', rate, fixed), `${rate}/${fixed}`).toEqual({ ok: false, reason: 'invalid-rate' });
+  }
+  expect(calculateCollectionAmount('0', 492, 168)).toEqual({ ok: false, reason: 'invalid-amount' });
+  expect(calculateCollectionAmount('abc', 492, 168)).toEqual({ ok: false, reason: 'invalid-amount' });
 });

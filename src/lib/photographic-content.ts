@@ -94,6 +94,9 @@ export function photographicContent(messages: Record<string, string>, tenant: Si
   const calculator = calculatorMode === 'calculate' ? {
     currency: 'GTQ' as const,
     commissionBasisPoints: integer('calculator.commissionBasisPoints', 0, 10000),
+    // The tenant's fixed charge per collection, in cents. `.cents` keeps it a
+    // staff-owned configuration key in the API (site_config_keys.py), never a text.
+    fixedFeeCents: has('calculator.fixed.cents') ? integer('calculator.fixed.cents', 0, 10000) : null,
     changed: copy('calculator.changed'), empty: copy('calculator.empty'), invalid: copy('calculator.invalid'),
   } : null
   // The visitor types the percentage; the page carries no tenant rate at all.

@@ -28,6 +28,34 @@ export function calculateLandingAmount(
   return { ok: true, amount, fee, net: amount - fee };
 }
 
+/** Highest fixed charge per collection the Core accepts (Q100.00, `MAX_FIXED`). */
+export const MAX_FIXED_FEE_CENTS = 10_000;
+
+/**
+ * The commission of one link collection exactly as the Core charges it
+ * (`app/models/cash_out.py::compute_collection_fee`, D-5): the percentage
+ * rounded DOWN to the cent, plus the fixed charge, capped at the amount — a
+ * collection smaller than the commission is kept whole and nets zero. Used when
+ * the page states the tenant's real rate (percentage + fixed); the older
+ * percentage-only path above keeps its half-up rounding for the sites on it.
+ */
+export function calculateCollectionAmount(
+  value: string,
+  commissionBasisPoints: number,
+  fixedFeeCents: number,
+): LandingCalculation {
+  const amount = decimalToCents(value);
+  if (amount === null || amount <= 0) return { ok: false, reason: 'invalid-amount' };
+  if (
+    !Number.isSafeInteger(commissionBasisPoints) || commissionBasisPoints < 0 || commissionBasisPoints > 10_000 ||
+    !Number.isSafeInteger(fixedFeeCents) || fixedFeeCents < 0 || fixedFeeCents > MAX_FIXED_FEE_CENTS
+  ) return { ok: false, reason: 'invalid-rate' };
+
+  const percentage = Number((BigInt(amount) * BigInt(commissionBasisPoints)) / 10_000n);
+  const fee = Math.min(amount, percentage + fixedFeeCents);
+  return { ok: true, amount, fee, net: amount - fee };
+}
+
 /** A visitor-typed percentage from 0 to 100 with up to two decimals, as basis points. */
 export function percentageToBasisPoints(value: string): number | null {
   const basisPoints = decimalToCents(value);

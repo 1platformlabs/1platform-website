@@ -112,10 +112,13 @@ const BEFORE_SERVICES_HOST = 'commerce-before-services.example';
 const beforeServices = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/vendefacil-before-services.json'), 'utf8')) as SiteFixture;
 beforeServices.tenant = { ...beforeServices.tenant, slug: 'commerce-before-services', domain: BEFORE_SERVICES_HOST };
 beforeServices.pagesResponse.data.slug = beforeServices.tenant.slug;
+// The alternate tenant states a percentage AND a fixed charge per collection (Core D-5).
 alternate.pagesResponse.data.messages['photographic.calculator.commissionBasisPoints'] = '350';
+alternate.pagesResponse.data.messages['photographic.calculator.fixed.cents'] = '168';
 for (const page of alternate.pagesResponse.data.pages) {
   if ('photographic.calculator.commissionBasisPoints' in page.blocks) {
     page.blocks['photographic.calculator.commissionBasisPoints'] = '350';
+    page.blocks['photographic.calculator.fixed.cents'] = '168';
   }
 }
 
@@ -611,8 +614,8 @@ test('another tenant reuses the composition with its own brand, destination, fon
     const isAlternate = host === ALTERNATE_HOST;
     await expect(page.locator('.site-header .wordmark')).toHaveText(isAlternate ? ALTERNATE_NAME : 'Medipago');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://${host}/`);
-    await expect(page.locator('[data-commission]')).toHaveText(isAlternate ? '3.5%' : '4.9%');
-    await expect(page.locator('#calc-net')).toHaveText(isAlternate ? /Q\s?96\.50/ : /Q\s?95\.10/);
+    await expect(page.locator('[data-commission]')).toHaveText(isAlternate ? /^3\.5% \+ Q\s?1\.68$/ : '4.9%');
+    await expect(page.locator('#calc-net')).toHaveText(isAlternate ? /Q\s?94\.82/ : /Q\s?95\.10/);
     expect(await page.locator('body').evaluate((body) => getComputedStyle(body).getPropertyValue('--accent').trim())).toBe(isAlternate ? '#233c8f' : fixture.tenant.theme.accent);
     const fontFamily = isAlternate ? 'Space Grotesk' : 'Manrope';
     expect(await page.locator('body').evaluate((body) => getComputedStyle(body).fontFamily)).toContain(fontFamily);
@@ -621,6 +624,18 @@ test('another tenant reuses the composition with its own brand, destination, fon
     expect(body).not.toContain(isAlternate ? 'Medipago' : ALTERNATE_NAME);
     if (isAlternate) await expect(page.locator('[data-support-cta="header"]')).toHaveAttribute('href', alternate.tenant.destinations.support!);
   }
+  // The browser recomputes with the same rule: percentage floored + fixed, capped at the amount.
+  await gotoLanding(page, ALTERNATE_HOST);
+  const amount = page.locator('#calc-amount');
+  await expect(amount).toBeEnabled();
+  await amount.fill('5');
+  await page.locator('#price-calculator button[type="submit"]').click();
+  await expect(page.locator('#calc-fee')).toHaveText(/Q\s?1\.85/);
+  await expect(page.locator('#calc-net')).toHaveText(/Q\s?3\.15/);
+  await amount.fill('1');
+  await page.locator('#price-calculator button[type="submit"]').click();
+  await expect(page.locator('#calc-fee')).toHaveText(/Q\s?1\.00/);
+  await expect(page.locator('#calc-net')).toHaveText(/Q\s?0\.00/);
   const unknown = await getWithHost(`${appBaseUrl}/`, 'not-a-tenant.example');
   expect(unknown.status).toBe(404);
   expect(unknown.body).not.toContain('data-home-template="photographic-service"');
