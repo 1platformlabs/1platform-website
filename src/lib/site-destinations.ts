@@ -179,3 +179,11 @@ export function growthUrl(locals: DestinationLocals): string | null {
 export function knowledgeBaseUrl(locals: DestinationLocals): string | null {
   return panelSignInWithNext(locals, '/main/knowledge')
 }
+
+/**
+ * Where "start publishing" leads: the tenant's panel sign-in, carrying the
+ * Social media section as `next` (epic redes-sociales-desde-verticales, RDV-08).
+ */
+export function socialMediaUrl(locals: DestinationLocals): string | null {
+  return panelSignInWithNext(locals, '/main/social')
+}

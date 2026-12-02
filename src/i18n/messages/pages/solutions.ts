@@ -173,6 +173,11 @@ export default defineMessages({
       'Order followers, views and comments for your profiles, or links, press articles and voice-overs made by our team, paid from your balance and only for profiles and sites you have verified.',
     'solutions.group.distribution.item.growth.replaces': 'A different seller for each network, each paid separately',
 
+    'solutions.group.distribution.item.socialMedia.title': 'Social media',
+    'solutions.group.distribution.item.socialMedia.desc':
+      'Schedule posts for your profiles on a calendar, send them through approval and answer comments in one inbox. A Creative Studio piece, a blog post or an offer becomes a ready draft.',
+    'solutions.group.distribution.item.socialMedia.replaces': 'A separate tool to schedule and approve your posts',
+
     // — Group: developer platform ———————————————————————————————
     'solutions.group.payments.eyebrow': 'Developer platform',
     'solutions.group.payments.title': 'The operational layer for builders',
@@ -379,6 +384,11 @@ export default defineMessages({
     'solutions.group.distribution.item.growth.desc':
       'Pide seguidores, reproducciones y comentarios para tus perfiles, o enlaces, notas de prensa y locuciones hechos por nuestro equipo, pagados con tu saldo y sólo para perfiles y sitios que verificaste.',
     'solutions.group.distribution.item.growth.replaces': 'Un vendedor distinto para cada red, cada uno con su propio pago',
+
+    'solutions.group.distribution.item.socialMedia.title': 'Redes sociales',
+    'solutions.group.distribution.item.socialMedia.desc':
+      'Programa publicaciones para tus perfiles en un calendario, pásalas por aprobación y responde comentarios en una sola bandeja. Una pieza del Estudio creativo, un artículo del blog o una oferta se vuelve un borrador listo.',
+    'solutions.group.distribution.item.socialMedia.replaces': 'Una herramienta aparte para programar y aprobar tus publicaciones',
 
     // — Grupo: plataforma para desarrolladores ————————————————————
     'solutions.group.payments.eyebrow': 'Plataforma para desarrolladores',
