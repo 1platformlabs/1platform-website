@@ -61,7 +61,7 @@ export default defineMessages({
     'paymentsInvoicing.outcomes.eyebrow': 'One API, two outcomes',
     'paymentsInvoicing.outcomes.title': 'Create a transaction, get an invoice',
     'paymentsInvoicing.outcomes.body':
-      'One call opens the checkout. When the payment settles, the invoice is issued from the same transaction — no second system to reconcile it against, no export in between.',
+      'One call opens the checkout. When the payment settles, the invoice is issued from the same transaction — no second system to reconcile it against, no export in between. You can also embed that payment page in your own site once you register your domain from your panel.',
     'paymentsInvoicing.outcomes.lifecycleLabel': 'Webhook states',
     'paymentsInvoicing.outcomes.codeTitle': 'Create a payment transaction',
 
@@ -142,7 +142,7 @@ export default defineMessages({
     'paymentsInvoicing.outcomes.eyebrow': 'Una API, dos resultados',
     'paymentsInvoicing.outcomes.title': 'Crea una transacción, obtén una factura',
     'paymentsInvoicing.outcomes.body':
-      'Una sola llamada abre el checkout. Cuando el pago se liquida, la factura se emite desde esa misma transacción — sin un segundo sistema que conciliar, sin exportación de por medio.',
+      'Una sola llamada abre el checkout. Cuando el pago se liquida, la factura se emite desde esa misma transacción — sin un segundo sistema que conciliar, sin exportación de por medio. También puedes embeber esa página de pago en tu propio sitio después de registrar tu dominio desde tu panel.',
     'paymentsInvoicing.outcomes.lifecycleLabel': 'Estados del webhook',
     'paymentsInvoicing.outcomes.codeTitle': 'Crear una transacción de pago',
 

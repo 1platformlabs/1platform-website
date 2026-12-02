@@ -375,8 +375,8 @@
       "route": "/es/pagos-y-facturacion/",
       "status": 200,
       "file": "es/pagos-y-facturacion/index.html",
-      "sha256": "6271099547c887b72cff7760b1ab52826261e35d411cb6572cee8dca2409e142",
-      "bytes": 40310
+      "sha256": "5a2e65fc97aabb316507d52616ab421b11dcc292ced11310f093dacfce21096b",
+      "bytes": 40422
     },
     {
       "route": "/es/para-agencias/",
@@ -571,8 +571,8 @@
       "route": "/payments-invoicing/",
       "status": 200,
       "file": "payments-invoicing/index.html",
-      "sha256": "837d48a4b7a4b823145dc83c2d0df44d993662e3b16b0bfc9c947c19aa9aab82",
-      "bytes": 39650
+      "sha256": "9ec07d743ada0dd2b0991dbc2f7ab6a48a8151e0d9273c15e8e137c25815fc84",
+      "bytes": 39751
     },
     {
       "route": "/pricing/",
