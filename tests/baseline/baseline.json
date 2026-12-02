@@ -3,8 +3,8 @@
   "subject": "the response of the standalone Node adapter, SITE_MANIFEST_SOURCE=repo",
   "host": "1platform.pro",
   "bodies": "tests/baseline/html",
-  "total_routes": 110,
-  "ok_routes": 61,
+  "total_routes": 112,
+  "ok_routes": 63,
   "redirect_routes": 48,
   "other_routes": 1,
   "entries": [
@@ -423,8 +423,8 @@
       "route": "/es/soluciones/",
       "status": 200,
       "file": "es/soluciones/index.html",
-      "sha256": "a1aa938b58dd942db8567362ecd61268ac591e657437c3782dc6fa5b0d6042e9",
-      "bytes": 81291
+      "sha256": "08228c8c315bd2363364d0e71310a8f7bf03cd97e5e076ebd712154c6abb7acc",
+      "bytes": 82501
     },
     {
       "route": "/es/soluciones/base-de-conocimiento/",
@@ -481,6 +481,13 @@
       "file": "es/soluciones/publicidad/index.html",
       "sha256": "3fd7aa6c2b02d1026e266b022d5c1f244d2c26ae3ec3577123159f1f33c1ace0",
       "bytes": 48058
+    },
+    {
+      "route": "/es/soluciones/redes-sociales/",
+      "status": 200,
+      "file": "es/soluciones/redes-sociales/index.html",
+      "sha256": "450d278a44ec7eaef94a552b73150ff6d05d6bb808c091ead0fd41da9ff2d504",
+      "bytes": 35840
     },
     {
       "route": "/es/soluciones/sitio-web-y-contenido/",
@@ -592,8 +599,8 @@
       "route": "/solutions/",
       "status": 200,
       "file": "solutions/index.html",
-      "sha256": "b3f8266be6d2891476700f1e4a172bbe28377789677080a0b57e8db13bb9f662",
-      "bytes": 79116
+      "sha256": "7b7d59e18986ab4bbd6ba53904c596fdcef374ad7312cb39128203a28501aaa3",
+      "bytes": 80259
     },
     {
       "route": "/solutions/ads/",
@@ -657,6 +664,13 @@
       "file": "solutions/review-plates/index.html",
       "sha256": "c18db065d818af144e77912f81ce1bf29eb8f979e2d8b08590bfa085c28f9c21",
       "bytes": 36911
+    },
+    {
+      "route": "/solutions/social-media/",
+      "status": 200,
+      "file": "solutions/social-media/index.html",
+      "sha256": "857bda001f760545fc1fedb6c578bfdcb07705b464b42971591d18cd1c5d20d3",
+      "bytes": 35234
     },
     {
       "route": "/solutions/website/",

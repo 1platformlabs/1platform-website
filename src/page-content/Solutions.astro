@@ -312,6 +312,19 @@ const growAndReach: Solution[] = [
         },
       ]
     : []),
+  // Same rule (redes-sociales-desde-verticales, RDV-08): the card exists only
+  // where the tenant publishes the landing.
+  ...(Astro.locals.tenant.pages.includes('/solutions/social-media/')
+    ? [
+        {
+          icon: 'share' as const,
+          title: t('solutions.group.distribution.item.socialMedia.title'),
+          description: t('solutions.group.distribution.item.socialMedia.desc'),
+          replaces: t('solutions.group.distribution.item.socialMedia.replaces'),
+          href: l('/solutions/social-media/'),
+        },
+      ]
+    : []),
 ];
 
 /* Developer platform — the operational layer for builders. */

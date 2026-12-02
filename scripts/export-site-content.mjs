@@ -97,6 +97,7 @@ const ROUTE_OF = {
   'pages/solutions-coupons.ts': '/solutions/coupons/',
   'pages/solutions-growth.ts': '/solutions/growth/',
   'pages/solutions-knowledge-base.ts': '/solutions/knowledge-base/',
+  'pages/solutions-social-media.ts': '/solutions/social-media/',
   'pages/solutions-online-store.ts': '/solutions/online-store/',
   'pages/solutions-whitelabel.ts': '/solutions/whitelabel/',
   'pages/terms.ts': '/terms/',
