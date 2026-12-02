@@ -185,6 +185,19 @@ const sellAndGetPaid: Solution[] = [
         },
       ]
     : []),
+  // Same rule (vertical-lealtad, LEA-12): the card exists only where the tenant
+  // publishes the landing, and its keys are asked only inside the branch.
+  ...(Astro.locals.tenant.pages.includes('/solutions/loyalty/')
+    ? [
+        {
+          icon: 'repeat' as const,
+          title: t('solutions.group.intelligence.item.loyalty.title'),
+          description: t('solutions.group.intelligence.item.loyalty.desc'),
+          replaces: t('solutions.group.intelligence.item.loyalty.replaces'),
+          href: l('/solutions/loyalty/'),
+        },
+      ]
+    : []),
 ];
 
 /* Build your site — everything a storefront or site is made of. */

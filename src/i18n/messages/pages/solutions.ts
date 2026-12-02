@@ -91,6 +91,11 @@ export default defineMessages({
       'Create discount coupons and batches of unique codes, set when they apply and how many times they can be used, and have your online store, in-person sales and your clients’ balance honor them.',
     'solutions.group.intelligence.item.coupons.replaces': 'Codes kept in a spreadsheet and applied by hand',
 
+    'solutions.group.intelligence.item.loyalty.title': 'Loyalty',
+    'solutions.group.intelligence.item.loyalty.desc':
+      'Give your customers a stamp card: each visit or purchase adds a stamp, and a full card earns a single-use coupon automatically. For restaurants and stores, under your own brand.',
+    'solutions.group.intelligence.item.loyalty.replaces': 'Paper stamp cards that get lost',
+
     // — Group: build your site ———————————————————————————————————
     'solutions.group.content.eyebrow': 'Build your site',
     'solutions.group.content.title': 'Everything the storefront is made of',
@@ -302,6 +307,11 @@ export default defineMessages({
     'solutions.group.intelligence.item.coupons.desc':
       'Crea cupones de descuento y lotes de códigos únicos, define cuándo aplican y cuántas veces se pueden usar, y haz que tu tienda en línea, tus ventas en persona y el saldo de tus clientes los respeten.',
     'solutions.group.intelligence.item.coupons.replaces': 'Códigos en una hoja de cálculo que se aplican a mano',
+
+    'solutions.group.intelligence.item.loyalty.title': 'Lealtad',
+    'solutions.group.intelligence.item.loyalty.desc':
+      'Dale a tus clientes una tarjeta de sellos: cada visita o compra suma un sello y una tarjeta completa gana un cupón de un solo uso de forma automática. Para restaurantes y tiendas, con tu propia marca.',
+    'solutions.group.intelligence.item.loyalty.replaces': 'Tarjetas de sellos de papel que se pierden',
 
     // — Grupo: crea tu sitio —————————————————————————————————————
     'solutions.group.content.eyebrow': 'Crea tu sitio',
