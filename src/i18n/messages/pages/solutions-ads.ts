@@ -24,12 +24,12 @@ export default defineMessages({
   en: {
     'solutions-ads.title': 'Advertising Campaigns — Run Paid Ads From Your Balance | One Platform',
     'solutions-ads.description':
-      'Connect the brand your ads publish as, build a campaign, fund it from your workspace balance, and get back whatever was not spent when it closes.',
+      'Get people to message you on WhatsApp: build a campaign with several ads, set a daily budget from your workspace balance, and get back whatever was not spent when it closes.',
     'solutions-ads.jsonld.areaServed': 'Worldwide',
 
     'solutions-ads.hero.headline': 'Advertise from the balance you already have',
     'solutions-ads.hero.subheadline':
-      'Build a campaign, fund it from your workspace balance, and read its results in the same dashboard you invoice from. What you do not spend comes back.',
+      'Run campaigns that start WhatsApp conversations, with several ads each and a daily budget taken from your workspace balance. Read the results ad by ad in the same dashboard you invoice from. What you do not spend comes back.',
     'solutions-ads.hero.badge': 'Advertising Campaigns',
     'solutions-ads.hero.cta.secondary': 'See Pricing',
 
@@ -42,13 +42,13 @@ export default defineMessages({
       'Authorise the brand your ads are published as. You choose which one, you grant the access, and you can disconnect it whenever you want.',
     'solutions-ads.feature.build.title': 'Build the campaign',
     'solutions-ads.feature.build.desc':
-      'Pick an objective from the catalogue, write the campaign, and keep it as a draft until it reads the way you want.',
+      'Pick the WhatsApp conversations objective, write several ads for the same campaign, each with its own image, and keep it as a draft until it reads the way you want.',
     'solutions-ads.feature.fund.title': 'Fund it from your balance',
     'solutions-ads.feature.fund.desc':
-      'Add budget from the workspace balance. Funding is protected against double charges, so a retry on a slow connection cannot debit you twice.',
+      'Set a daily budget backed by the workspace balance. If the balance no longer covers it, the campaign pauses by itself, and funding is protected against double charges, so a retry on a slow connection cannot debit you twice.',
     'solutions-ads.feature.results.title': 'Read the results',
     'solutions-ads.feature.results.desc':
-      'Spend and results come back with the age of the data attached, so you know how fresh the figure you are looking at actually is.',
+      'Spend, conversations and cost per conversation come back ad by ad, with the age of the data attached, so you know which ad works and how fresh the figure is.',
 
     'solutions-ads.balance.eyebrow': 'Where the money comes from',
     'solutions-ads.balance.title': 'Your balance, not a second card',
@@ -91,8 +91,8 @@ export default defineMessages({
     'solutions-ads.howItWorks.lead': 'Draft, publish, pause, close.',
     'solutions-ads.howItWorks.aria': 'Campaign lifecycle',
     'solutions-ads.step.connect': 'Connect the brand',
-    'solutions-ads.step.draft': 'Draft the campaign',
-    'solutions-ads.step.fund': 'Fund it',
+    'solutions-ads.step.draft': 'Draft the ads',
+    'solutions-ads.step.fund': 'Set the daily budget',
     'solutions-ads.step.publish': 'Publish it',
     'solutions-ads.step.close': 'Close and settle',
 
@@ -118,12 +118,12 @@ export default defineMessages({
   es: {
     'solutions-ads.title': 'Campañas publicitarias — Anúnciate con tu saldo | One Platform',
     'solutions-ads.description':
-      'Conecta la marca con la que se publican tus anuncios, arma una campaña, fondéala con el saldo de tu espacio de trabajo y recupera lo que no se gastó cuando cierra.',
+      'Consigue que te escriban por WhatsApp: arma una campaña con varios anuncios, define un presupuesto diario con el saldo de tu espacio de trabajo y recupera lo que no se gastó cuando cierra.',
     'solutions-ads.jsonld.areaServed': 'Global',
 
     'solutions-ads.hero.headline': 'Anúnciate con el saldo que ya tienes',
     'solutions-ads.hero.subheadline':
-      'Arma una campaña, fondéala con el saldo de tu espacio de trabajo y lee sus resultados en el mismo panel desde el que facturas. Lo que no gastas vuelve.',
+      'Lanza campañas que abren conversaciones por WhatsApp, con varios anuncios cada una y un presupuesto diario tomado del saldo de tu espacio de trabajo. Lee los resultados anuncio por anuncio en el mismo panel desde el que facturas. Lo que no gastas vuelve.',
     'solutions-ads.hero.badge': 'Campañas publicitarias',
     'solutions-ads.hero.cta.secondary': 'Ver precios',
 
@@ -136,13 +136,13 @@ export default defineMessages({
       'Autoriza la marca con la que se publican tus anuncios. Tú eliges cuál, tú otorgas el acceso, y puedes desconectarla cuando quieras.',
     'solutions-ads.feature.build.title': 'Arma la campaña',
     'solutions-ads.feature.build.desc':
-      'Elige un objetivo del catálogo, escribe la campaña y déjala como borrador hasta que diga lo que quieres decir.',
+      'Elige el objetivo de conversaciones por WhatsApp, escribe varios anuncios para la misma campaña, cada uno con su imagen, y déjala como borrador hasta que diga lo que quieres decir.',
     'solutions-ads.feature.fund.title': 'Fondéala con tu saldo',
     'solutions-ads.feature.fund.desc':
-      'Agrega presupuesto desde el saldo del espacio de trabajo. El fondeo está protegido contra cobros dobles, así que un reintento en una conexión lenta no puede debitarte dos veces.',
+      'Define un presupuesto diario respaldado por el saldo del espacio de trabajo. Si el saldo deja de cubrirlo, la campaña se pausa sola, y el fondeo está protegido contra cobros dobles, así que un reintento en una conexión lenta no puede debitarte dos veces.',
     'solutions-ads.feature.results.title': 'Lee los resultados',
     'solutions-ads.feature.results.desc':
-      'El gasto y los resultados vuelven con la antigüedad del dato incluida, para que sepas qué tan fresca es la cifra que estás mirando.',
+      'El gasto, las conversaciones y el costo por conversación vuelven anuncio por anuncio, con la antigüedad del dato incluida, para que sepas cuál anuncio funciona y qué tan fresca es la cifra.',
 
     'solutions-ads.balance.eyebrow': 'De dónde sale el dinero',
     'solutions-ads.balance.title': 'Tu saldo, no una segunda tarjeta',
@@ -185,8 +185,8 @@ export default defineMessages({
     'solutions-ads.howItWorks.lead': 'Borrador, publicación, pausa, cierre.',
     'solutions-ads.howItWorks.aria': 'Ciclo de vida de una campaña',
     'solutions-ads.step.connect': 'Conecta la marca',
-    'solutions-ads.step.draft': 'Arma el borrador',
-    'solutions-ads.step.fund': 'Fondéala',
+    'solutions-ads.step.draft': 'Arma los anuncios',
+    'solutions-ads.step.fund': 'Define el presupuesto diario',
     'solutions-ads.step.publish': 'Publícala',
     'solutions-ads.step.close': 'Cierra y concilia',
 
