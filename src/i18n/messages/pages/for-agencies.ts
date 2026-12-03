@@ -18,7 +18,7 @@ export default defineMessages({
       'Register, configure and operate multiple client sites from one account. Switch context in a click.',
     'for-agencies.features.contentEngine.title': 'Content engine included',
     'for-agencies.features.contentEngine.description':
-      'AI articles, images, comments and legal pages across every client site — generated and published at scale.',
+      'AI articles, images and legal pages across every client site — generated and published at scale.',
     'for-agencies.features.whitelabel.title': 'Whitelabel optional',
     'for-agencies.features.whitelabel.description':
       'Surface every dashboard under your agency brand — or use One Platform directly. Your call, per client.',
@@ -67,7 +67,7 @@ export default defineMessages({
       'Registra, configura y opera varios sitios de clientes desde una sola cuenta. Cambia de contexto con un clic.',
     'for-agencies.features.contentEngine.title': 'Motor de contenido incluido',
     'for-agencies.features.contentEngine.description':
-      'Artículos, imágenes, comentarios y páginas legales generados con IA en cada sitio de cliente — creados y publicados a escala.',
+      'Artículos, imágenes y páginas legales generados con IA en cada sitio de cliente — creados y publicados a escala.',
     'for-agencies.features.whitelabel.title': 'Marca blanca opcional',
     'for-agencies.features.whitelabel.description':
       'Muestra cada panel bajo la marca de tu agencia — o usa One Platform directamente. Tú decides, por cliente.',

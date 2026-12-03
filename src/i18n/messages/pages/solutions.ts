@@ -120,14 +120,6 @@ export default defineMessages({
     // listed was already here, sometimes under a second name — "Keyword
     // Intelligence" and "SEO Intelligence" carried the same description word
     // for word, which is how one product ends up competing with itself.
-    'solutions.group.content.item.aiComments.title': 'AI Comments',
-    'solutions.group.content.item.aiComments.desc':
-      'Generate contextual comments for blog posts and articles. Natural language that matches your voice.',
-    'solutions.group.content.item.aiComments.replaces': 'A separate engagement or moderation tool',
-    'solutions.group.content.item.authorProfiles.title': 'Author Profiles',
-    'solutions.group.content.item.authorProfiles.desc':
-      'Create and manage author profiles with bios, avatars, and metadata for multi-author publishing.',
-    'solutions.group.content.item.authorProfiles.replaces': 'Author metadata kept by hand in the CMS',
     'solutions.group.content.item.cmsPublishing.title': 'CMS Publishing',
     'solutions.group.content.item.cmsPublishing.desc':
       'Publish directly to WordPress and other CMS platforms. Schedule posts, set categories, manage media.',
@@ -328,14 +320,6 @@ export default defineMessages({
     'solutions.group.content.item.legalPageGeneration.desc':
       'Genera automáticamente políticas de privacidad, términos del servicio y avisos de cookies — a la medida de tu negocio.',
     'solutions.group.content.item.legalPageGeneration.replaces': 'Servicios de plantillas legales',
-    'solutions.group.content.item.aiComments.title': 'Comentarios con IA',
-    'solutions.group.content.item.aiComments.desc':
-      'Genera comentarios contextuales para publicaciones de blog y artículos. Lenguaje natural que se ajusta a tu voz.',
-    'solutions.group.content.item.aiComments.replaces': 'Una herramienta aparte de interacción o moderación',
-    'solutions.group.content.item.authorProfiles.title': 'Perfiles de autor',
-    'solutions.group.content.item.authorProfiles.desc':
-      'Crea y administra perfiles de autor con biografías, avatares y metadatos para publicaciones con varios autores.',
-    'solutions.group.content.item.authorProfiles.replaces': 'Metadatos de autor mantenidos a mano en el CMS',
     'solutions.group.content.item.cmsPublishing.title': 'Publicación en CMS',
     'solutions.group.content.item.cmsPublishing.desc':
       'Publica directamente en WordPress y otras plataformas CMS. Programa publicaciones, define categorías y gestiona medios.',

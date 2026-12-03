@@ -26,8 +26,8 @@
       "route": "/about/",
       "status": 200,
       "file": "about/index.html",
-      "sha256": "63e537ea95af790b965fce28d77f7702cfcebc0c7cd452cb2cb775793bf44cb7",
-      "bytes": 44438
+      "sha256": "cfcaf5a81562b924de3383e6ac08f76de3f8fd2ad80533453a127271d8a5a652",
+      "bytes": 44005
     },
     {
       "route": "/blog/",
@@ -361,8 +361,8 @@
       "route": "/es/nosotros/",
       "status": 200,
       "file": "es/nosotros/index.html",
-      "sha256": "15a803df6289cd374b573bcf10724e2c8be362e108b623388ad01699fb1b3d68",
-      "bytes": 45067
+      "sha256": "000942a403ba0b885ec87008838683785238828a06f281b54606b96cf457d7e2",
+      "bytes": 44631
     },
     {
       "route": "/es/novedades/",
@@ -382,8 +382,8 @@
       "route": "/es/para-agencias/",
       "status": 200,
       "file": "es/para-agencias/index.html",
-      "sha256": "211580776ed83787fd73f36f7eb7e0efd82503fd720e34e207d3928dfb8f00c7",
-      "bytes": 36151
+      "sha256": "3db6613288295163b18fe1f49b3cf9a29bdd7a2ed7662fd6455f8e93b9d49b18",
+      "bytes": 36138
     },
     {
       "route": "/es/para-desarrolladores/",
@@ -423,8 +423,8 @@
       "route": "/es/soluciones/",
       "status": 200,
       "file": "es/soluciones/index.html",
-      "sha256": "7e677eb1b6eccfa5f3df76b4e5b52767d505aee51649625435b2bf8e0172fb70",
-      "bytes": 81427
+      "sha256": "ea57f404de96070c18f3dbfe222d326a389991d4fd3d122a0550f092a26d0199",
+      "bytes": 79447
     },
     {
       "route": "/es/soluciones/base-de-conocimiento/",
@@ -540,8 +540,8 @@
       "route": "/es/terminos/",
       "status": 200,
       "file": "es/terminos/index.html",
-      "sha256": "3d5d4dce3ce1822cece926d4b2d447e2cfeff5efc6d1cf95fa05b84acaf4a766",
-      "bytes": 28301
+      "sha256": "02273b27c091ea5efe8aad233c7c2df1b40951b5a47e0a9790154304ef9d4366",
+      "bytes": 28233
     },
     {
       "route": "/es/terms/",
@@ -557,8 +557,8 @@
       "route": "/for-agencies/",
       "status": 200,
       "file": "for-agencies/index.html",
-      "sha256": "feae367659d0b3696efd3dd408901868d8c5ada3185c9c8abb4857aa08aeffcf",
-      "bytes": 35695
+      "sha256": "e967320eb8b1eecf3f75cb1637f244a9a5f8b0654e44c6dd5c380afe12fb0df5",
+      "bytes": 35685
     },
     {
       "route": "/for-developers/",
@@ -597,8 +597,8 @@
       "route": "/solutions/",
       "status": 200,
       "file": "solutions/index.html",
-      "sha256": "3e165d2b6e8ab1ae5c5b31319611573d88636ff608263137883abc10be417b6e",
-      "bytes": 79219
+      "sha256": "dc62789e5646fab501c2a9a3debf638b864dc11ac63b3f8a97af89c419b10acf",
+      "bytes": 77336
     },
     {
       "route": "/solutions/ads/",
@@ -684,8 +684,8 @@
       "route": "/terms/",
       "status": 200,
       "file": "terms/index.html",
-      "sha256": "a636cd34159727a57ec4e5392b5272d67e1ddc9d520d5a58739543b01ec1889f",
-      "bytes": 26703
+      "sha256": "0fc1d99145ff19f7303f70e21441763207fcb7d10ed53fcb1c809063b2095ed4",
+      "bytes": 26649
     },
     {
       "route": "/why-1platform/",
