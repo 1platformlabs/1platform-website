@@ -52,7 +52,7 @@ export default defineMessages({
     // The home does NOT reuse the chrome's generic `cta.getStarted`. The header
     // button has to work on every page, so it stays broad; the most-visited
     // page can name the outcome the visitor came for.
-    'home.hero.cta': 'Open Your Store Free',
+    'home.hero.cta': 'Open Your Store',
     // Both halves are sourced from /pricing/ — "Start on the free plan … No
     // credit card" and "Pay for the operations you run" — not written here.
     // The price objection was already answered by the word "free"; what stops
@@ -146,7 +146,7 @@ export default defineMessages({
     'home.hero.delivery.title': 'Envío',
     'home.hero.delivery.event': 'Seguimiento compartido',
     'home.hero.delivery.status': 'En ruta',
-    'home.hero.cta': 'Abre tu tienda gratis',
+    'home.hero.cta': 'Abre tu tienda',
     'home.hero.ctaNote': 'Sin tarjeta de crédito y sin suscripción. Pagas solo por lo que uses.',
 
     // — Un pedido, cuatro momentos conectados ——————————————————

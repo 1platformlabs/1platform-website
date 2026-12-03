@@ -7,7 +7,7 @@ import ComparisonTable from '@components/ComparisonTable.astro';
 import type { IconName } from '@components/icons';
 import { useI18n } from '@i18n';
 import { siteOrigin } from '@lib/site-origin';
-import { appUrl, docsUrl, ctaTo } from '@lib/site-destinations';
+import { docsUrl, signUpCta } from '@lib/site-destinations';
 
 const { t, l } = useI18n(Astro.url.pathname, Astro.locals);
 
@@ -101,7 +101,7 @@ const capabilityGroups: { group: string; items: { label: string; icon: IconName 
     headline={t('about.hero.headline')}
     subheadline={t('about.hero.subheadline')}
     badge={t('about.hero.badge')}
-    primaryCta={ctaTo(t('cta.getStarted'), appUrl(Astro.locals))}
+    primaryCta={signUpCta(Astro.locals, t)}
     secondaryCta={{ label: t('about.hero.secondaryCta'), href: l('/solutions/') }}
   />
 

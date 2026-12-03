@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 const route = '/es/';
 
 for (const [path, name, description, count] of [
-  ['/es/', 'Nube', 'Servidores y bases de datos para sus ambientes', 'capacidades seleccionadas'],
+  ['/es/', 'Nube', 'Servidores y bases de datos para tus ambientes', 'capacidades seleccionadas'],
   ['/', 'Cloud', 'Servers and databases for your environments', 'capabilities selected'],
 ]) {
   test(`${path}: Cloud is keyboard-selectable without status or individual documentation`, async ({ page }) => {
@@ -52,7 +52,7 @@ for (const viewport of [
     await page.goto(route);
     const home = page.locator('[data-infrastructure-home]');
     await expect(home).toBeVisible();
-    await expect(home.locator('h1')).toHaveText('Infraestructura parasu próxima solución');
+    await expect(home.locator('h1')).toHaveText('Infraestructura paratu próxima solución');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(home.locator('[data-capability]')).toHaveCount(17);
     await expect(home.locator('[data-capability="Agentes"] small')).toContainText('WhatsApp');
@@ -64,7 +64,7 @@ for (const viewport of [
     await expect(selected).toHaveCount(3);
     while (await selected.count()) await selected.first().click();
     await expect(home.locator('[data-selection-count]')).toHaveText('0 capacidades seleccionadas');
-    await expect(home.locator('[data-selected-list]')).toHaveText('Seleccione servicios para su integración');
+    await expect(home.locator('[data-selected-list]')).toHaveText('Selecciona servicios para tu integración');
     await home.locator('[data-capabilities-more]').click();
     for (const button of await home.locator('[data-capability]').all()) await button.click();
     await expect(home.locator('[data-selected-list] li')).toHaveCount(17);
@@ -84,11 +84,11 @@ test('the keyboard-operated AI preview only changes illustrative content', async
   await page.keyboard.press('Space');
   await expect(control).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-ai-switch-label]')).toHaveText('IA en la demo');
-  await expect(page.locator('#ai-preview')).toContainText('Su producto ofrece un agente de ventas');
+  await expect(page.locator('#ai-preview')).toContainText('Tu producto ofrece un agente de ventas');
   await expect(page.locator('.ai-demo-note')).toContainText('sigue en desarrollo');
   await page.keyboard.press('Space');
   await expect(control).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#ai-preview')).toContainText('Su producto conecta con un asesor');
+  await expect(page.locator('#ai-preview')).toContainText('Tu producto conecta con un asesor');
   expect(mutations).toEqual([]);
 });
 
@@ -134,7 +134,7 @@ test('mobile navigation and illustrative content remain accessible without JavaS
     await expect(page.locator('.brand-noscript-nav')).toBeVisible();
     await expect(page.locator('.brand-noscript-nav a')).toHaveCount(7);
     await expect(page.locator('[data-selected-list] li')).toHaveCount(3);
-    await expect(page.locator('[data-infrastructure-home] h1')).toHaveText('Infraestructura parasu próxima solución');
+    await expect(page.locator('[data-infrastructure-home] h1')).toHaveText('Infraestructura paratu próxima solución');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.locator('.brand-noscript-nav a').first().click();
     await expect(page).toHaveURL(/#capacidades$/);

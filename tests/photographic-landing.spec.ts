@@ -810,7 +810,7 @@ test('tenant access keeps login and WhatsApp onboarding reachable with tenant-ow
   await expect(page.locator('[data-access-entry]')).toHaveCount(2);
   await page.locator('.header-access').click();
   await expect(page).toHaveURL(new RegExp('/acceso/$'));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Su panel,a un paso');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tu panel,a un paso');
   await expect(page.locator('[data-access-action="login"]')).toHaveAttribute('href', 'https://panel.commerce.example/auth/login');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://${ACCESS_HOST}/acceso/`);
   await page.getByRole('link', { name: 'Solicitar acceso', exact: true }).click();

@@ -39,7 +39,7 @@ async function visit(page: Page, host = 'medipago.gt', path = '/') {
 const homes = [
   { host: 'medipago.gt', path: '/', id: 'medipago', title: 'Cobre con tarjeta', locale: 'es-GT', cta: '' },
   { host: '1platform.pro', path: '/', id: 'oneplatform-en', title: 'Infrastructure foryour next solution', locale: 'en', cta: 'https://wa.me/50253946564' },
-  { host: '1platform.pro', path: '/es/', id: 'oneplatform-es', title: 'Infraestructura parasu próxima solución', locale: 'es', cta: 'https://wa.me/50253946564' },
+  { host: '1platform.pro', path: '/es/', id: 'oneplatform-es', title: 'Infraestructura paratu próxima solución', locale: 'es', cta: 'https://wa.me/50253946564' },
 ];
 for (const home of homes) {
   for (const width of [1440, 360, 390, 430, 844]) {

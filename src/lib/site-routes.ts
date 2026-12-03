@@ -110,8 +110,13 @@ export async function publishedUrls(tenant: SiteTenant, excludedRoutes: readonly
 
   // A post is not a page of the manifest: it is listed from the Core's archive
   // with the alternates the Core pairs (`blogPostUrls`), never rebuilt from here.
+  // A route the manifest names but no file serves (a page retired in code while
+  // the stored manifest still lists it) is left out: nominating a URL that
+  // answers 404 or 301 is worse than omitting it. `unservedRoutes` still
+  // reports it, so the drift stays visible.
+  const unserved = new Set(unservedRoutes(tenant))
   const canonical = tenant.pages.filter(
-    (p) => !NEVER_INDEXED.has(p) && !excludedRoutes.includes(p) && !blogPostSlugOf(p),
+    (p) => !NEVER_INDEXED.has(p) && !excludedRoutes.includes(p) && !blogPostSlugOf(p) && !unserved.has(p),
   )
 
   const all = [
