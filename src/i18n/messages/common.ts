@@ -30,7 +30,6 @@ export default defineMessages({
     'nav.solutions.reviewPlates': 'Review plates',
     'nav.solutions.prospecting': 'Prospecting',
     'nav.solutions.coupons': 'Coupons',
-    'nav.solutions.growth': 'Growth',
     'nav.solutions.knowledgeBase': 'Knowledge base',
     'nav.solutions.socialMedia': 'Social media',
     'nav.solutions.ads': 'Advertising',
@@ -38,7 +37,7 @@ export default defineMessages({
     'nav.solutions.payments': 'Payments & Invoicing',
     'nav.solutions.viewAll': 'View all solutions',
 
-    'cta.getStarted': 'Start Free',
+    'cta.getStarted': 'Go to your panel',
     'cta.signIn': 'Sign In',
     'cta.launchStore': 'Launch Your Store',
     'cta.viewDocs': 'Read API Docs',
@@ -134,7 +133,6 @@ export default defineMessages({
     'nav.solutions.reviewPlates': 'Placas de reseñas',
     'nav.solutions.prospecting': 'Prospección',
     'nav.solutions.coupons': 'Cupones',
-    'nav.solutions.growth': 'Crecimiento',
     'nav.solutions.knowledgeBase': 'Base de conocimiento',
     'nav.solutions.socialMedia': 'Redes sociales',
     'nav.solutions.ads': 'Publicidad',
@@ -142,7 +140,7 @@ export default defineMessages({
     'nav.solutions.payments': 'Pagos y facturación',
     'nav.solutions.viewAll': 'Ver todas las soluciones',
 
-    'cta.getStarted': 'Empieza gratis',
+    'cta.getStarted': 'Ir a tu panel',
     'cta.signIn': 'Iniciar sesión',
     'cta.launchStore': 'Lanza tu tienda',
     'cta.viewDocs': 'Ver documentación de la API',

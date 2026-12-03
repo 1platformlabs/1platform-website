@@ -61,7 +61,6 @@ export const ES_PATHS: Readonly<Record<string, string>> = {
   '/solutions/review-plates/': '/es/soluciones/placas/',
   '/solutions/prospecting/': '/es/soluciones/prospeccion/',
   '/solutions/coupons/': '/es/soluciones/cupones/',
-  '/solutions/growth/': '/es/soluciones/crecimiento/',
   '/solutions/knowledge-base/': '/es/soluciones/base-de-conocimiento/',
   '/solutions/social-media/': '/es/soluciones/redes-sociales/',
   '/solutions/ads/': '/es/soluciones/publicidad/',

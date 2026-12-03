@@ -105,7 +105,7 @@ export default defineMessages({
     'solutions-online-store.next.eyebrow': 'Next step',
     'solutions-online-store.next.title': 'Ready to sell online?',
     'solutions-online-store.next.desc':
-      'Pay only for what you use — no subscriptions, no hidden fees, and a free tier for testing every solution before you open the doors.',
+      'Pay only for what you use — no subscriptions and no hidden fees. Write to us and we will help you open your account.',
     'solutions-online-store.next.linkCue': 'Read the API docs',
     'solutions-online-store.next.actions.viewPricing': 'See Pricing',
   },
@@ -200,7 +200,7 @@ export default defineMessages({
     'solutions-online-store.next.eyebrow': 'Siguiente paso',
     'solutions-online-store.next.title': '¿Listo para vender por internet?',
     'solutions-online-store.next.desc':
-      'Paga solo por lo que uses — sin suscripciones, sin cargos ocultos, y un nivel gratuito para probar cada solución antes de abrir tus puertas.',
+      'Paga solo por lo que uses — sin suscripciones y sin cargos ocultos. Escríbenos y te ayudamos a abrir tu cuenta.',
     'solutions-online-store.next.linkCue': 'Lee la documentación de la API',
     'solutions-online-store.next.actions.viewPricing': 'Ver precios',
   },

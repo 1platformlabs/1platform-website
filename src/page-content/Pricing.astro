@@ -8,7 +8,7 @@ import ProcessSpine from '@components/ProcessSpine.astro';
 import type { IconName } from '@components/icons';
 import { useI18n } from '@i18n';
 import { siteOrigin } from '@lib/site-origin';
-import { appUrl, ctaTo } from '@lib/site-destinations';
+import { ctaTo, signUpCta } from '@lib/site-destinations';
 
 const { t, l } = useI18n(Astro.url.pathname, Astro.locals);
 
@@ -28,10 +28,6 @@ const faqs = [
   {
     question: t('pricing.faq.whyRatesHidden.question'),
     answer: t('pricing.faq.whyRatesHidden.answer'),
-  },
-  {
-    question: t('pricing.faq.freePlan.question'),
-    answer: t('pricing.faq.freePlan.answer'),
   },
   {
     question: t('pricing.faq.operationFails.question'),
@@ -153,18 +149,6 @@ const metered: { icon: IconName; name: string; unit: string; note: string }[] = 
     note: t('pricing.metered.indexing.note'),
   },
   {
-    icon: 'message',
-    name: t('pricing.metered.comment.name'),
-    unit: t('pricing.metered.comment.unit'),
-    note: t('pricing.metered.comment.note'),
-  },
-  {
-    icon: 'user',
-    name: t('pricing.metered.profile.name'),
-    unit: t('pricing.metered.profile.unit'),
-    note: t('pricing.metered.profile.note'),
-  },
-  {
     icon: 'logs',
     name: t('pricing.metered.legalPage.name'),
     unit: t('pricing.metered.legalPage.unit'),
@@ -243,7 +227,7 @@ const quoted = [
   <Hero
     headline={t('pricing.hero.headline')}
     subheadline={t('pricing.hero.subheadline')}
-    primaryCta={ctaTo(t('pricing.cta.startFree'), appUrl(Astro.locals))}
+    primaryCta={signUpCta(Astro.locals, t)}
     secondaryCta={{ label: t('pricing.cta.contactSales'), href: l('/contact/') }}
     badge={t('nav.pricing')}
   />
@@ -356,23 +340,14 @@ const quoted = [
   <section class="section" id="start">
     <div class="container">
       <div class="section__rule">
-        <p class="eyebrow">{t('pricing.start.eyebrow')}</p>
+        <p class="eyebrow">{t('pricing.start.panel2.kicker')}</p>
       </div>
 
-      <div class="panels">
+      <!-- One way in (2026-12-02): the free-plan panel promised a self sign-up
+           the panel does not have (`/auth/sign-up` does not exist) next to a
+           rate card that is only quoted. What is left is the quote. -->
+      <div class="panels panels--single">
         <div class="panel card reveal">
-          <p class="panel__kicker">{t('pricing.start.panel1.kicker')}</p>
-          <h3 class="panel__title">{t('pricing.start.panel1.title')}</h3>
-          <p class="panel__body">
-            {t('pricing.start.panel1.body')}
-          </p>
-          {appUrl(Astro.locals) && (
-            <a href={appUrl(Astro.locals)} class="btn btn--primary panel__cta">{t('pricing.cta.startFree')}</a>
-          )}
-        </div>
-
-        <div class="panel card reveal">
-          <p class="panel__kicker">{t('pricing.start.panel2.kicker')}</p>
           <h3 class="panel__title">{t('pricing.start.panel2.title')}</h3>
           <p class="panel__body">
             {t('pricing.start.panel2.body')}
@@ -606,12 +581,16 @@ const quoted = [
     }
   }
 
-  /* ===== The two routes in ===== */
+  /* ===== The way in ===== */
   .panels {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: var(--space-6);
     align-items: start;
+  }
+
+  .panels--single {
+    grid-template-columns: minmax(0, 46rem);
   }
 
   .panel {

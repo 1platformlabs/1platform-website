@@ -86,6 +86,13 @@ export default defineConfig({
     '/solutions/website/': '/solutions/content/',
     '/es/solutions/website/': '/es/soluciones/sitio-web-y-contenido/',
 
+    // Retired 2026-12-02 (owner's decision, before advertising on Meta): the
+    // advertiser is reviewed as a whole, and a public page selling followers,
+    // views and comments blocks every campaign. The service stays in the panel;
+    // the site no longer offers it.
+    '/solutions/growth/': '/solutions/',
+    '/es/soluciones/crecimiento/': '/es/soluciones/',
+
     // Twelve pages holding one or two posts each and no prose of their own.
     '/blog/category/ai-content/': '/blog/',
     '/blog/category/api-tutorials/': '/blog/',

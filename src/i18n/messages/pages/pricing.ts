@@ -19,7 +19,6 @@ export default defineMessages({
     'pricing.hero.headline': 'Pay for the operations you run.',
     'pricing.hero.subheadline':
       'No subscription and no seat count. Your account holds a balance, each operation draws from it at a per-unit rate, and everything else that comes with the platform is not metered at all.',
-    'pricing.cta.startFree': 'Start Free',
     'pricing.cta.contactSales': 'Ask for Your Rate Card',
 
     // — The model ——————————————————————————————————————————————
@@ -72,13 +71,6 @@ export default defineMessages({
     'pricing.metered.indexing.unit': 'per URL',
     'pricing.metered.indexing.note':
       'One charge per URL submitted to search engines for indexing.',
-    'pricing.metered.comment.name': 'Comment generation',
-    'pricing.metered.comment.unit': 'per comment',
-    'pricing.metered.comment.note':
-      'Generated review and discussion copy for your catalog or articles.',
-    'pricing.metered.profile.name': 'Profile generation',
-    'pricing.metered.profile.unit': 'per profile',
-    'pricing.metered.profile.note': 'Author and customer profiles, generated with matching avatars.',
     'pricing.metered.legalPage.name': 'Legal page generation',
     'pricing.metered.legalPage.unit': 'per page',
     'pricing.metered.legalPage.note':
@@ -118,11 +110,6 @@ export default defineMessages({
     'pricing.included.support.item4': 'Dedicated support on custom plans',
 
     // — Two ways to start —————————————————————————————————————
-    'pricing.start.eyebrow': 'Two ways to start',
-    'pricing.start.panel1.kicker': 'Open an account',
-    'pricing.start.panel1.title': 'Start on the free plan',
-    'pricing.start.panel1.body':
-      'No credit card. You get a daily allowance for content generation and keyword extraction, and the full REST API from the first request. When the allowance stops being enough, add balance — the code you wrote against it does not change.',
     'pricing.start.panel2.kicker': 'Get a quote',
     'pricing.start.panel2.title': 'Ask for your rate card',
     'pricing.start.panel2.body':
@@ -147,9 +134,6 @@ export default defineMessages({
     'pricing.faq.whyRatesHidden.question': 'Why are per-unit rates not listed on this page?',
     'pricing.faq.whyRatesHidden.answer':
       'Rates are set per account rather than published as one list, because they move with volume and with the country you operate in. The unit each operation is billed by is fixed and listed above — the rate attached to each unit comes on your rate card.',
-    'pricing.faq.freePlan.question': 'Is there a free plan?',
-    'pricing.faq.freePlan.answer':
-      'Yes. Create an account with no credit card and you get a daily allowance for content generation and keyword extraction, plus full REST API access. When you need more than the daily allowance, add balance — nothing about how you build changes.',
     'pricing.faq.operationFails.question': 'What happens if an operation fails?',
     'pricing.faq.operationFails.answer':
       'Nothing is charged. The cost is held against your balance before the work starts and captured only once the operation completes. If it fails, the hold is released and your balance is untouched. Retries carry an idempotency key, so a repeated call is never charged twice.',
@@ -172,7 +156,6 @@ export default defineMessages({
     'pricing.hero.headline': 'Paga por las operaciones que ejecutas.',
     'pricing.hero.subheadline':
       'Sin suscripción ni número de usuarios. Tu cuenta mantiene un saldo, cada operación descuenta de él a una tarifa por unidad, y todo lo demás que trae la plataforma no se factura por uso.',
-    'pricing.cta.startFree': 'Empieza gratis',
     'pricing.cta.contactSales': 'Pide tu tarifario',
 
     // — El modelo ——————————————————————————————————————————————
@@ -225,13 +208,6 @@ export default defineMessages({
     'pricing.metered.indexing.name': 'Envío para indexación',
     'pricing.metered.indexing.unit': 'por URL',
     'pricing.metered.indexing.note': 'Un cargo por cada URL enviada a los buscadores para indexación.',
-    'pricing.metered.comment.name': 'Generación de comentarios',
-    'pricing.metered.comment.unit': 'por comentario',
-    'pricing.metered.comment.note':
-      'Textos de reseñas y comentarios generados para tu catálogo o tus artículos.',
-    'pricing.metered.profile.name': 'Generación de perfiles',
-    'pricing.metered.profile.unit': 'por perfil',
-    'pricing.metered.profile.note': 'Perfiles de autores y clientes, generados con avatares a juego.',
     'pricing.metered.legalPage.name': 'Generación de páginas legales',
     'pricing.metered.legalPage.unit': 'por página',
     'pricing.metered.legalPage.note':
@@ -272,11 +248,6 @@ export default defineMessages({
     'pricing.included.support.item4': 'Soporte dedicado en planes personalizados',
 
     // — Dos formas de empezar ——————————————————————————————————
-    'pricing.start.eyebrow': 'Dos formas de empezar',
-    'pricing.start.panel1.kicker': 'Abre una cuenta',
-    'pricing.start.panel1.title': 'Empieza en el plan gratuito',
-    'pricing.start.panel1.body':
-      'Sin tarjeta de crédito. Tienes una cuota diaria para generación de contenido y extracción de palabras clave, y la API REST completa desde la primera solicitud. Cuando la cuota deje de alcanzar, añade saldo: el código que escribiste no cambia.',
     'pricing.start.panel2.kicker': 'Solicita una cotización',
     'pricing.start.panel2.title': 'Pide tu tarifario',
     'pricing.start.panel2.body':
@@ -301,9 +272,6 @@ export default defineMessages({
     'pricing.faq.whyRatesHidden.question': '¿Por qué las tarifas por unidad no aparecen en esta página?',
     'pricing.faq.whyRatesHidden.answer':
       'Las tarifas se definen por cuenta en lugar de publicarse en una sola lista, porque varían según el volumen y el país donde operas. La unidad con la que se factura cada operación es fija y está listada arriba; la tarifa asignada a cada unidad viene en tu tarifario.',
-    'pricing.faq.freePlan.question': '¿Hay un plan gratuito?',
-    'pricing.faq.freePlan.answer':
-      'Sí. Crea una cuenta sin tarjeta de crédito y obtienes una cuota diaria para generación de contenido y extracción de palabras clave, además de acceso completo a la API REST. Cuando necesites más que la cuota diaria, añade saldo: nada cambia en tu forma de construir.',
     'pricing.faq.operationFails.question': '¿Qué pasa si una operación falla?',
     'pricing.faq.operationFails.answer':
       'No se cobra nada. El costo se retiene contra tu saldo antes de que el trabajo empiece y se captura solo cuando la operación se completa. Si falla, la retención se libera y tu saldo queda intacto. Los reintentos llevan una clave de idempotencia, así que una llamada repetida nunca se cobra dos veces.',

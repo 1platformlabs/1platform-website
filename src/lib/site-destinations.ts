@@ -80,6 +80,35 @@ export function docsUrl(locals: DestinationLocals, path?: string): string | null
 }
 
 /**
+ * The ONE way to open an account, as a call-to-action.
+ *
+ * The header and the footer already sent visitors to the tenant's support
+ * channel first and to the panel only when there is none. Pages that said
+ * "Start free" pointed at the panel's sign-in instead, which has no sign-up
+ * (`/auth/sign-up` does not exist) and promised a price nobody publishes. Every
+ * "open an account" button now follows the chrome's rule, so a tenant has a
+ * single way in (2026-12-02).
+ *
+ * The label is the first one the tenant's copy actually carries — the
+ * commerce chrome says `cta.scheduleDemo`, the infrastructure chrome
+ * `site.cta` — because `t()` throws on a key the copy lacks, and a support
+ * channel with no words for it falls back to the panel rather than to a
+ * button with no label.
+ */
+const SUPPORT_CTA_KEYS = ['cta.scheduleDemo', 'site.cta'] as const
+
+export function signUpCta(
+  locals: DestinationLocals & { messages?: Record<string, string> },
+  t: (key: string) => string,
+): { label: string; href: string } | undefined {
+  const support = supportUrl(locals)
+  const copy = locals.messages ?? {}
+  const key = SUPPORT_CTA_KEYS.find((k) => Object.hasOwn(copy, k) && copy[k] !== '')
+  if (support && key) return { label: t(key), href: support }
+  return ctaTo(t('cta.getStarted'), appUrl(locals))
+}
+
+/**
  * A call-to-action, or nothing at all.
  *
  * The chrome components take `primaryCta?: { label, href }` and already render
@@ -162,14 +191,6 @@ function panelSignInWithNext(locals: DestinationLocals, next: string): string | 
  */
 export function couponsUrl(locals: DestinationLocals): string | null {
   return panelSignInWithNext(locals, '/main/coupons')
-}
-
-/**
- * Where "place an order" leads: the tenant's panel sign-in, carrying the Growth
- * section as `next` (epic vertical-crecimiento, VCR-10).
- */
-export function growthUrl(locals: DestinationLocals): string | null {
-  return panelSignInWithNext(locals, '/main/growth')
 }
 
 /**

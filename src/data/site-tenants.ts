@@ -116,7 +116,6 @@ const ONEPLATFORM: SiteTenant = {
     '/solutions/content/',
     '/solutions/coupons/',
     '/solutions/deliveries/',
-    '/solutions/growth/',
     '/solutions/knowledge-base/',
     '/solutions/social-media/',
     '/solutions/online-store/',

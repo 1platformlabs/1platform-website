@@ -1,6 +1,7 @@
 ---
 import InterconnectDiagram from '@components/InterconnectDiagram.astro';
 import { useI18n } from '@i18n';
+import { signUpCta } from '@lib/site-destinations';
 
 interface IntentChip {
   label: string;
@@ -36,9 +37,9 @@ const {
   // `?? undefined` rather than a literal fallback: a tenant with no app to sign
   // into gets no primary button, which is what D-7 asks for. The markup below
   // already guards both, so absence renders nothing rather than an empty href.
-  primaryCta = destinations.app
-    ? { label: t('cta.getStarted'), href: destinations.app }
-    : undefined,
+  // One way in, the same as the header's and the footer's: the tenant's
+  // support channel first, its panel only when there is none (`signUpCta`).
+  primaryCta = signUpCta(Astro.locals, t),
   secondaryCta = destinations.docs
     ? { label: t('cta.viewDocs'), href: destinations.docs }
     : undefined,
