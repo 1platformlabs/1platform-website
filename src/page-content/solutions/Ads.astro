@@ -169,6 +169,35 @@ const related: { title: string; description: string; href: string }[] = [
     </div>
   </section>
 
+  <!-- Search ads: a campaign on the workspace's OWN ad account (no prepaid
+       funding). Neutral naming: «search network», never the vendor. Ship only
+       once the capability is ON in PROD. -->
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div class="split__copy reveal">
+          <p class="eyebrow">{t('solutions-ads.search.eyebrow')}</p>
+          <h2>{t('solutions-ads.search.title')}</h2>
+          <p>{t('solutions-ads.search.desc')}</p>
+        </div>
+        <div class="caveats">
+          <div class="note reveal">
+            <Icon name="wallet" size={20} />
+            <p>{t('solutions-ads.search.own')}</p>
+          </div>
+          <div class="note reveal">
+            <Icon name="chart" size={20} />
+            <p>{t('solutions-ads.search.keywords')}</p>
+          </div>
+          <div class="note reveal">
+            <Icon name="shield" size={20} />
+            <p>{t('solutions-ads.search.admin')}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- The distinction from ad revenue tracking, drawn on prerequisites. The
        two are near-identical as surfaces; what separates them is what each
        one needs before it can do anything. -->

@@ -59,6 +59,17 @@ export default defineMessages({
     'solutions-ads.balance.limits':
       'The funding range, the campaign quota and the settlement window that apply are the ones set for your workspace, and the platform reports them to you rather than hiding them in a form.',
 
+    'solutions-ads.search.eyebrow': 'Search ads',
+    'solutions-ads.search.title': 'Ads in the search engine',
+    'solutions-ads.search.desc':
+      'Show a text ad when someone searches for what you sell. You choose the keywords, write the ad and set a daily budget and a total cap; the campaign runs on your own ad account.',
+    'solutions-ads.search.own':
+      'Your own account, no prepaid funding. The search network bills your ad account directly, so nothing is taken from your workspace balance and there is nothing to be returned afterwards.',
+    'solutions-ads.search.keywords':
+      'Results per keyword. See the impressions, clicks, cost and conversions of each search term you bid on, with the age of the data attached.',
+    'solutions-ads.search.admin':
+      'Linked by an administrator of the workspace, with their own authorisation. A workspace has one search account, and it can be unlinked whenever nothing is left unsettled on it.',
+
     'solutions-ads.vsRevenue.eyebrow': 'Not the same thing',
     'solutions-ads.vsRevenue.title': 'This is not ad revenue tracking',
     'solutions-ads.vsRevenue.desc':
@@ -152,6 +163,17 @@ export default defineMessages({
       'Cuando cierras una campaña, la entrega se detiene y el tope de gasto baja de inmediato. El remanente no gastado se devuelve una vez que el gasto reportado se concilia, que no es el mismo instante: esas cifras se siguen moviendo durante días después de que una campaña termina, y devolver la diferencia antes significaría devolverla dos veces.',
     'solutions-ads.balance.limits':
       'El rango de fondeo, el cupo de campañas y la ventana de conciliación que aplican son los definidos para tu espacio de trabajo, y la plataforma te los informa en vez de esconderlos dentro de un formulario.',
+
+    'solutions-ads.search.eyebrow': 'Anuncios en el buscador',
+    'solutions-ads.search.title': 'Anuncios en el buscador',
+    'solutions-ads.search.desc':
+      'Muestra un anuncio de texto cuando alguien busca lo que vendes. Tú eliges las palabras clave, escribes el anuncio y fijas un presupuesto diario y un tope total; la campaña corre en tu propia cuenta de anuncios.',
+    'solutions-ads.search.own':
+      'Tu cuenta propia, sin fondeo previo. La red de búsqueda le cobra directamente a tu cuenta de anuncios, así que no se descuenta nada del saldo de tu espacio de trabajo y no hay nada que devolver después.',
+    'solutions-ads.search.keywords':
+      'Resultados por palabra clave. Mira las impresiones, los clics, el costo y las conversiones de cada búsqueda por la que pujas, con la antigüedad del dato incluida.',
+    'solutions-ads.search.admin':
+      'La vincula un administrador del espacio de trabajo, con su propia autorización. Un espacio tiene una cuenta de búsqueda y se puede desvincular cuando no queda nada sin liquidar en ella.',
 
     'solutions-ads.vsRevenue.eyebrow': 'No es lo mismo',
     'solutions-ads.vsRevenue.title': 'Esto no es seguimiento de ingresos publicitarios',
