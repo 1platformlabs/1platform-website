@@ -477,8 +477,8 @@
       "route": "/es/soluciones/publicidad/",
       "status": 200,
       "file": "es/soluciones/publicidad/index.html",
-      "sha256": "a134cd07d8e81d3ecc5f1b435ad49e2b66b58787f8ef0e4342484570914b9f11",
-      "bytes": 48051
+      "sha256": "a06b852b78813e3466dc893bed91fe80a56967f740b0203c5f62adbe5e25b5a3",
+      "bytes": 50486
     },
     {
       "route": "/es/soluciones/redes-sociales/",
@@ -604,8 +604,8 @@
       "route": "/solutions/ads/",
       "status": 200,
       "file": "solutions/ads/index.html",
-      "sha256": "4580f96900807fe9bf24a61a01e2d57a34ef1476b6e85cfd1206dea8d0a7cfe8",
-      "bytes": 47462
+      "sha256": "0c82dd49059d646a91040cda9018fc33100adaf82c10e58ffdeaba152488a91d",
+      "bytes": 49788
     },
     {
       "route": "/solutions/content/",
