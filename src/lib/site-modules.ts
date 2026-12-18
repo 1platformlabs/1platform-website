@@ -47,7 +47,8 @@ export interface DirectoryModule {
 
 export interface SiteModules {
   ads: { publisherId: string } | null
-  layout: { cardStyle: CardStyle; homeSections: readonly HomeSection[] }
+  /** `themed` = the owner saved a theme and it is usable; without it the preset is untouched. */
+  layout: { themed: boolean; cardStyle: CardStyle; homeSections: readonly HomeSection[] }
   pages: { key: StandardPageKey; title: string }[]
   referrals: Referral[]
   store: { products: StoreProduct[] } | null
@@ -76,21 +77,19 @@ function readAds(raw: unknown): SiteModules['ads'] {
   return typeof id === 'string' && PUBLISHER_ID.test(id) ? { publisherId: id } : null
 }
 
-/** A list that repeats, names an unknown section or drops a required one is today's order. */
-function readSections(raw: unknown): readonly HomeSection[] {
+/** A list that repeats, names an unknown section or drops a required one is unusable. */
+function readSections(raw: unknown): readonly HomeSection[] | null {
   const sections = list(raw)
   const known = sections.every((s) => (HOME_SECTIONS as readonly unknown[]).includes(s))
   const complete = REQUIRED_SECTIONS.every((s) => sections.includes(s))
-  return known && complete && new Set(sections).size === sections.length ? (sections as HomeSection[]) : HOME_SECTIONS
+  return known && complete && new Set(sections).size === sections.length ? (sections as HomeSection[]) : null
 }
 
 function readLayout(raw: unknown): SiteModules['layout'] {
   const block = record(raw)
-  const style = block?.card_style
-  return {
-    cardStyle: (CARD_STYLES as readonly unknown[]).includes(style) ? (style as CardStyle) : 'border',
-    homeSections: readSections(block?.home_sections),
-  }
+  const style = CARD_STYLES.find((s) => s === block?.card_style)
+  const sections = readSections(block?.home_sections)
+  return { themed: Boolean(style && sections), cardStyle: style ?? 'border', homeSections: sections ?? HOME_SECTIONS }
 }
 
 function readPages(raw: unknown): SiteModules['pages'] {

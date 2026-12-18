@@ -1,0 +1,35 @@
+---
+/** Reading paths: the questions a reader may start from. */
+import Icon from '@components/editorial/EditorialIcon.astro';
+import type { Editorial } from '@lib/site-blog';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props {
+  paths: Editorial['reading_paths'];
+}
+const { paths } = Astro.props;
+const locale = Astro.locals.locale;
+const l = (path: string) => Astro.locals.localizePath(path, locale);
+const s = editorialStrings(locale);
+---
+
+{paths.length > 0 && (
+  <section class="wrap reading-paths" id="rutas" aria-labelledby="ed-paths-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">{s.pathsKicker}</p>
+        <h2 id="ed-paths-title">{s.pathsTitle}</h2>
+      </div>
+    </div>
+    <div class="path-grid">
+      {paths.map((path, index) => (
+        <a class="path-card" href={l(`/blog/${path.post}/`)} data-path={path.id}>
+          <span class="path-number">{String(index + 1).padStart(2, '0')}<Icon name="arrow-up-right" size={16} /></span>
+          <h3>{path.title}</h3>
+          {path.description && <p>{path.description}</p>}
+          <span class="path-link">{s.pathsOpen}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}

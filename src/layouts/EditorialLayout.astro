@@ -73,7 +73,7 @@ const robots = noIndex || !tenant.indexable ? 'noindex,nofollow' : 'index,follow
 const modules = modulesOf(editorial);
 // A site with no module serves the document it always served: not even the stylesheet
 // of the modules is linked (T-5).
-const drawsModules = modules.pages.length > 0 || modules.referrals.length > 0;
+const drawsModules = modules.pages.length > 0 || modules.referrals.length > 0 || modules.layout.themed || modules.layout.cardStyle !== 'border';
 ---
 
 <!doctype html>
@@ -97,7 +97,7 @@ const drawsModules = modules.pages.length > 0 || modules.referrals.length > 0;
     )}
     <Ads publisherId={modules.ads?.publisherId ?? null} eligible={adsEligible && robots === 'index,follow'} />
   </head>
-  <body class="ed" style={tokens} data-preset="editorial-blog">
+  <body class="ed" style={tokens} data-preset="editorial-blog" data-cards={modules.layout.themed || modules.layout.cardStyle !== 'border' ? modules.layout.cardStyle : undefined}>
     <TagManager part="body" />
     <a class="skip" href="#contenido">{s.skip}</a>
     <header class="header">

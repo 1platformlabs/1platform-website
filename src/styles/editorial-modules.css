@@ -4,7 +4,36 @@
  * Linked by `EditorialLayout` ONLY when the site has a module that draws something, so a
  * blog without modules serves the same document as before. Same tokens as `editorial.css`,
  * no colour of its own: every palette a customer saves stays coherent and legible.
+ *
+ * Linked BEFORE the preset's own sheet, so a rule that changes one of its classes needs
+ * more specificity than the class alone.
  */
+
+/* ── Faces a theme may choose ───────────────────────────────────────────
+   The layout only embeds Manrope; without these a theme with another display font fell
+   back to the system's. A browser downloads a face only when something uses it. */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  /* One weight, declared as a range so headings are not thickened artificially. */
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-latin-500-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 601 800;
+  font-display: swap;
+}
 
 /* ── Standard pages and referral notice ─────────────────────────────── */
 .footer-pages {
@@ -46,4 +75,71 @@
 }
 .standard-page .prose h2 {
   margin-top: 34px;
+}
+
+/* ── Card shape (SCM-05) ────────────────────────────────────────────────
+   `border` is the preset as it always was, so it has no rule of its own. */
+
+/* A saved theme brings colours nobody reviewed on these blocks. The Core measures text,
+   its softer tone, the accent and the highlight against the CANVAS; on a tint of it, or
+   over the accent, only the strongest pair of the two is sure to be legible. A blog whose
+   owner never saved a theme has no `data-cards` and keeps its look. */
+.ed[data-cards] .store-bridge :is(.eyebrow, h2 em, p, .bridge-monogram) {
+  color: var(--paper);
+}
+.ed[data-cards] .bridge-action .button {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+.ed[data-cards] :is(.newsletter, .article-search, .path-card, .footer, .toc, .legal-box) :is(p, span:not(.ed-legal-pending), .eyebrow, .small),
+.ed[data-cards] .footer-bottom,
+.ed[data-cards] .path-number {
+  color: var(--text);
+}
+.ed[data-cards="flat"] .card .meta {
+  border-top-color: transparent;
+  padding-top: 0;
+}
+.ed[data-cards="flat"] .card-image,
+.ed[data-cards="flat"] .path-card,
+.ed[data-cards="flat"] .listing-card {
+  border-radius: 0;
+}
+.ed[data-cards="flat"] .path-card,
+.ed[data-cards="flat"] .listing-card {
+  border-color: transparent;
+  border-top-color: var(--ink);
+  background: transparent;
+  padding-inline: 0;
+}
+.ed[data-cards="soft"] .card {
+  padding: 16px 16px 20px;
+  border-radius: 22px;
+  background: var(--soft);
+}
+/* On a tinted ground only the body text is sure to be legible with any palette: the
+   Core measures the softer tones against the canvas, not against a tint of it. */
+.ed[data-cards="soft"] .card > p,
+.ed[data-cards="soft"] .card > .eyebrow,
+.ed[data-cards="soft"] .card .meta,
+.ed[data-cards="soft"] .path-card p,
+.ed[data-cards="soft"] .path-number {
+  color: var(--text);
+}
+.ed[data-cards="soft"] .card-image {
+  border-radius: 14px;
+}
+.ed[data-cards="soft"] .card .meta {
+  border-top-color: transparent;
+}
+.ed[data-cards="soft"] .path-card,
+.ed[data-cards="soft"] .listing-card {
+  border-color: transparent;
+  border-radius: 22px;
+  background: var(--soft);
+}
+.ed[data-cards="flat"] .path-card:hover,
+.ed[data-cards="soft"] .path-card:hover {
+  background: color-mix(in srgb, var(--ink) 10%, var(--paper));
 }
