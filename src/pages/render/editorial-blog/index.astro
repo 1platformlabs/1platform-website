@@ -36,7 +36,7 @@ const title = editorialHomeTitle(home?.title, Astro.locals.tenant.brand_name);
 const alternates = Object.fromEntries(Astro.locals.tenant.locales.map((loc: string) => [loc, Astro.locals.localizePath('/', loc as never)]));
 ---
 
-<EditorialLayout title={title} description={home?.intro ?? ''} editorial={editorial} route="/" current="home" alternates={alternates}>
+<EditorialLayout title={title} description={home?.intro ?? ''} editorial={editorial} route="/" current="home" alternates={alternates} adsEligible={archive.length > 0}>
   {!data.ok ? (
     <section class="wrap empty-state" data-state="error">
       <h1>{s.errorTitle}</h1>

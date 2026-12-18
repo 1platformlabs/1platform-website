@@ -8,7 +8,7 @@
  * an API that cannot answer is a 503, not this file. Only the fixture's own site
  * has posts here; any other slug has no blog.
  */
-import fixture from '../data/blog-fixture.json'
+import fixture from '../data/blog-fixture.json' with { type: 'json' }
 import type { BlogCard, BlogPost } from './site-blog'
 
 interface FixturePost {

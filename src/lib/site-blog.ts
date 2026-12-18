@@ -63,6 +63,14 @@ export interface Editorial {
   newsletter: { available: false } | { available: true; title: string; body: string; consent_text: string; button: string }
   palette: { canvas: string; ink: string; highlight: string }
   reading_font: 'system-serif' | 'system-sans'
+  /** Raw on purpose: absent from an older API, possibly rotten. Read it through `modulesOf()`. */
+  modules?: unknown
+}
+
+/** The body of a standard page (privacy, about, contact). */
+export interface StandardPage {
+  title: string
+  body: string
 }
 
 export const ILLUSTRATIONS = [
@@ -79,6 +87,8 @@ const POST_READ_BUDGET_PER_MINUTE = 240
 const lists = new TenantCache<BlogCard[]>()
 const posts = new TenantCache<BlogPost>()
 const editorials = new TenantCache<Editorial>()
+const standardPages = new TenantCache<StandardPage>()
+const lastFailedRefresh = new Map<string, number>()
 const lastRescue = new Map<string, number>()
 const rescueFlights = new Map<string, Promise<void>>()
 const rescueBudget = new MissBudget(RESCUE_BUDGET_PER_MINUTE)
@@ -87,7 +97,7 @@ const postReadBudget = new MissBudget(POST_READ_BUDGET_PER_MINUTE)
 export const listKey = (slug: string, locale: string) => `${slug}:${locale}`
 export const postKey = (slug: string, locale: string, post: string) => `${slug}:${locale}:${post}`
 
-async function getJson(path: string): Promise<unknown | null> {
+export async function getJson(path: string): Promise<unknown | null> {
   const url = `${apiBaseUrl()}/api/v1${path}`
   let response: Response
   try {
@@ -157,17 +167,18 @@ function dedupe(cards: BlogCard[]): BlogCard[] {
 
 export type Resolved<T> = { outcome: 'resolved'; value: T } | { outcome: 'absent' } | { outcome: 'unavailable'; reason: string }
 
-async function resolveCached<T>(
+export async function resolveCached<T>(
   cache: TenantCache<T>,
   key: string,
   fetcher: () => Promise<T | null>,
   now = Date.now(),
   rememberAbsent = false,
+  evictWhenAbsent = false,
 ): Promise<Resolved<T>> {
   const hit = cache.lookup(key, now)
   if (hit.value && hit.age === 'fresh') return { outcome: 'resolved', value: hit.value }
   if (hit.value && hit.age === 'stale') {
-    cache.refreshInBackground(key, fetcher, now)
+    cache.refreshInBackground(key, fetcher, now, { evictWhenAbsent })
     return { outcome: 'resolved', value: hit.value }
   }
   // A site with no blog is asked again in 30 s, not on every request. Bodies are
@@ -207,14 +218,63 @@ export function resolveArchive(slug: string, locale: string): Promise<Resolved<B
   return resolveCached(lists, listKey(slug, locale), () => fetchArchive(slug, locale), Date.now(), true)
 }
 
+async function fetchEditorial(slug: string, locale: string): Promise<Editorial | null> {
+  const data = (await getJson(`/sites/${enc(slug)}/blog/editorial?locale=${enc(locale)}`)) as Editorial | null
+  if (data !== null && (!Array.isArray(data.categories) || typeof data.palette !== 'object')) {
+    throw new SiteApiUnavailable(`site API returned an unrecognised editorial block for ${slug}/${locale}`)
+  }
+  return data
+}
+
 export function resolveEditorial(slug: string, locale: string): Promise<Resolved<Editorial>> {
-  return resolveCached(editorials, listKey(slug, locale), async () => {
-    const data = (await getJson(`/sites/${enc(slug)}/blog/editorial?locale=${enc(locale)}`)) as Editorial | null
-    if (data !== null && (!Array.isArray(data.categories) || typeof data.palette !== 'object')) {
-      throw new SiteApiUnavailable(`site API returned an unrecognised editorial block for ${slug}/${locale}`)
-    }
-    return data
-  })
+  return resolveCached(editorials, listKey(slug, locale), () => fetchEditorial(slug, locale))
+}
+
+/** After a failed wait, the old copy is served without waiting again for this long. */
+const FAILED_REFRESH_PAUSE_MS = 30_000
+
+/**
+ * The editorial block no older than `maxAgeMs` while the Core answers.
+ *
+ * `resolveEditorial` hands out a stale copy and refreshes behind it, so on a site nobody
+ * visited for hours the FIRST reader gets an hours-old answer. That is fine for a colour
+ * and wrong for a paused referral or a retired page (SCM-02 CA-1: two minutes). Past the
+ * limit this waits for a read; a Core that does not answer still leaves the old copy.
+ */
+export async function resolveEditorialWithin(slug: string, locale: string, maxAgeMs: number, now = Date.now()): Promise<Resolved<Editorial>> {
+  const key = listKey(slug, locale)
+  const hit = editorials.lookup(key, now)
+  if (!hit.value || (hit.ageMs ?? 0) <= maxAgeMs) return resolveEditorial(slug, locale)
+  const old: Resolved<Editorial> = { outcome: 'resolved', value: hit.value }
+  if (now - (lastFailedRefresh.get(key) ?? 0) < FAILED_REFRESH_PAUSE_MS) return old
+  try {
+    const value = await fetchEditorial(slug, locale)
+    if (value === null) return { outcome: 'absent' }
+    editorials.store(key, value, now)
+    return { outcome: 'resolved', value }
+  } catch {
+    lastFailedRefresh.set(key, now)
+    return old
+  }
+}
+
+export function resolveStandardPage(slug: string, locale: string, page: string): Promise<Resolved<StandardPage>> {
+  return resolveCached(
+    standardPages,
+    postKey(slug, locale, page),
+    async () => {
+      const data = (await getJson(`/sites/${enc(slug)}/blog/pages/${enc(page)}?locale=${enc(locale)}`)) as StandardPage | null
+      if (data === null) return null
+      if (typeof data.title !== 'string' || typeof data.body !== 'string') {
+        throw new SiteApiUnavailable(`site API returned an unrecognised page for ${slug}/${locale}/${page}`)
+      }
+      if (bodyHasRawHtml(data.body)) throw new SiteApiUnavailable(`page ${slug}/${locale}/${page} carries raw HTML; refusing to render it`)
+      return data
+    },
+    Date.now(),
+    false,
+    true,
+  )
 }
 
 export type Listed = 'listed' | 'absent' | 'unavailable'
@@ -300,4 +360,4 @@ export function searchCards(cards: BlogCard[], query: string, categoryName: (id:
   })
 }
 
-export const __testing = { lists, posts, editorials, lastRescue, resetRescue: () => { rescueBudget.reset(); postReadBudget.reset() } }
+export const __testing = { lists, posts, editorials, standardPages, lastFailedRefresh, lastRescue, resetRescue: () => { rescueBudget.reset(); postReadBudget.reset() } }

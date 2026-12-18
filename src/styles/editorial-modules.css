@@ -1,0 +1,49 @@
+/*
+ * What the modules of a content site draw (sitios-de-contenido-monetizables).
+ *
+ * Linked by `EditorialLayout` ONLY when the site has a module that draws something, so a
+ * blog without modules serves the same document as before. Same tokens as `editorial.css`,
+ * no colour of its own: every palette a customer saves stays coherent and legible.
+ */
+
+/* ── Standard pages and referral notice ─────────────────────────────── */
+.footer-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding-top: 14px;
+  font-size: 15px;
+}
+.footer-pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+}
+.prose a {
+  text-decoration: underline;
+}
+.referral-notice {
+  max-width: 68ch;
+  margin-bottom: 26px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--hl);
+  border-radius: 0 8px 8px 0;
+  background: var(--soft);
+  color: var(--text);
+  font: 15px/1.6 var(--sans);
+}
+.prose .referral-notice {
+  font: 15px/1.6 var(--sans);
+}
+.standard-page {
+  padding-bottom: 48px;
+}
+.standard-page .category-heading h1 {
+  font-size: clamp(36px, 5vw, 60px);
+  overflow-wrap: anywhere;
+}
+.standard-page .prose h2 {
+  margin-top: 34px;
+}

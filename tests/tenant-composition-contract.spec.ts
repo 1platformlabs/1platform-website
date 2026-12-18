@@ -894,6 +894,15 @@ test('the editorial preset is shared code: no customer name, domain, copy or slu
     'src/pages/render/editorial-blog/blog/index.astro',
     'src/pages/render/editorial-blog/blog/[slug].astro',
     'src/styles/editorial.css',
+    // sitios-de-contenido-monetizables: what a customer switches on is data too.
+    'src/lib/site-modules.ts',
+    'src/lib/module-routes.ts',
+    'src/lib/ads.ts',
+    'src/lib/referrals.ts',
+    'src/lib/standard-pages.ts',
+    'src/components/Ads.astro',
+    'src/pages/render/editorial-blog/page/[key].astro',
+    'src/styles/editorial-modules.css',
   ]
   const customer = /p[eé]ptido|aurum|cuaderno|mercado-demo|\.gt\b|tenant\.slug\s*[!=]==|tenant\.domain\s*[!=]==/i
   const offenders = files.filter((file) => customer.test(readFileSync(join(ROOT, file), 'utf8')))

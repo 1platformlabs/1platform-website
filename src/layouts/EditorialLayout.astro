@@ -14,10 +14,13 @@
  * falls back to the compiled default instead of reaching the page.
  */
 import Icon from '@components/editorial/EditorialIcon.astro';
+import Ads from '@components/Ads.astro';
 import TagManager from '@components/TagManager.astro';
 import '@styles/editorial.css';
+import modulesCss from '@styles/editorial-modules.css?url&no-inline';
 import type { Editorial } from '@lib/site-blog';
 import { resolveIcon } from '@lib/tenant-brand-assets';
+import { modulesOf } from '@lib/site-modules';
 import { siteOrigin } from '@lib/site-origin';
 import { editorialStrings } from '@i18n/editorial';
 
@@ -31,9 +34,12 @@ interface Props {
   alternates?: Record<string, string>;
   current?: 'home' | 'library' | string;
   noIndex?: boolean;
+  /** May this page carry the owner's ads? OFF unless the page says so (SCM-01 CA-3), and
+   * never on one that is not indexed, whatever it says. */
+  adsEligible?: boolean;
 }
 
-const { title, description, editorial, route, alternates = {}, current, noIndex = false } = Astro.props;
+const { title, description, editorial, route, alternates = {}, current, noIndex = false, adsEligible = false } = Astro.props;
 const tenant = Astro.locals.tenant;
 const locale = Astro.locals.locale;
 const l = (path: string) => Astro.locals.localizePath(path, locale);
@@ -64,6 +70,10 @@ const wordmark = tenant.brand_wordmark ?? tenant.brand_name;
 const ctaHost = editorial?.cta ? new URL(editorial.cta.url).hostname : null;
 const icon = resolveIcon(tenant);
 const robots = noIndex || !tenant.indexable ? 'noindex,nofollow' : 'index,follow';
+const modules = modulesOf(editorial);
+// A site with no module serves the document it always served: not even the stylesheet
+// of the modules is linked (T-5).
+const drawsModules = modules.pages.length > 0 || modules.referrals.length > 0;
 ---
 
 <!doctype html>
@@ -78,12 +88,14 @@ const robots = noIndex || !tenant.indexable ? 'noindex,nofollow' : 'index,follow
     <link rel="canonical" href={canonical} />
     {Object.entries(alternates).map(([lang, path]) => <link rel="alternate" hreflang={lang} href={`${origin}${path}`} />)}
     <link rel="icon" href={icon} />
+    {drawsModules && <link rel="stylesheet" href={modulesCss} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {tenant.theme.display_font === 'manrope' && (
       <style is:inline>@font-face{font-family:Manrope;src:url('/fonts/manrope-variable.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}</style>
     )}
+    <Ads publisherId={modules.ads?.publisherId ?? null} eligible={adsEligible && robots === 'index,follow'} />
   </head>
   <body class="ed" style={tokens} data-preset="editorial-blog">
     <TagManager part="body" />
@@ -122,6 +134,11 @@ const robots = noIndex || !tenant.indexable ? 'noindex,nofollow' : 'index,follow
             {!editorial.legal.approved && <span class="ed-legal-pending">{s.legalPending}</span>}
             <p>{editorial.legal.text}</p>
           </div>
+        )}
+        {modules.pages.length > 0 && (
+          <nav class="footer-pages" aria-label={s.sitePages}>
+            {modules.pages.map((page) => <a href={l(`/${page.key}/`)} aria-current={current === page.key ? 'page' : undefined}>{page.title}</a>)}
+          </nav>
         )}
         <div class="footer-bottom">
           <span>{tenant.brand_name}</span>

@@ -12,6 +12,7 @@ import Newsletter from '@components/editorial/Newsletter.astro';
 import { ILLUSTRATIONS, postIsListed, resolvePost } from '@lib/site-blog';
 import { categoryNamer, loadEditorial, takeFlash } from '@lib/editorial-page';
 import { renderBody, renderedBodyIsSafe } from '@lib/editorial-render';
+import { decorateReferrals } from '@lib/referrals';
 import { editorialStrings, formatEditorialDate } from '@i18n/editorial';
 
 const { slug } = Astro.params;
@@ -46,6 +47,8 @@ if (rendered && !renderedBodyIsSafe(rendered.html)) {
   rendered = null;
   status = 503;
 }
+// Only now, on HTML already accepted: the check above refuses any attribute but `href`.
+const body = decorateReferrals(rendered?.html ?? '', tenant.domain);
 if (status !== 200) {
   Astro.response.status = status;
   Astro.response.headers.set('cache-control', 'no-store');
@@ -70,6 +73,7 @@ const route = post ? `/blog/${post.slug}/` : '/blog/';
   current={post?.category}
   alternates={alternates}
   noIndex={!post}
+  adsEligible={Boolean(post)}
 >
   <div class="wrap">
     {!post ? (
@@ -107,7 +111,8 @@ const route = post ? `/blog/${post.slug}/` : '/blog/';
                 <ol>{rendered.headings.map((h) => <li data-depth={h.depth}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
               </nav>
             )}
-            <div data-body set:html={rendered?.html} />
+            {body.found && <p class="referral-notice" data-referral-notice>{s.referralNotice}</p>}
+            <div data-body set:html={body.html} />
             {editorial?.legal && (
               <aside class="legal-box" aria-labelledby="ed-legal" data-legal-status={editorial.legal.approved ? 'approved' : 'pending'}>
                 <span class="eyebrow">{s.legalKicker}</span>

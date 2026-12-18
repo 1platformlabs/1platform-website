@@ -120,7 +120,9 @@ test.describe('editorial home', () => {
       const r = await get(path, 'cuaderno.localhost');
       const sheets = [...r.body.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g)].map((m) => m[1]);
       expect(sheets.length, path).toBeGreaterThan(0);
-      for (const href of sheets) expect(href, path).toMatch(/\/_astro\/editorial[^/]*\.css$/);
+      // The bundler names the chunk after one of its modules: since the site modules
+      // (2026-12) that is the layout itself. The platform's chunks are still refused.
+      for (const href of sheets) expect(href, path).toMatch(/\/_astro\/editorial[^/]*\.css$/i);
     }
   });
 

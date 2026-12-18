@@ -1,0 +1,15 @@
+---
+/**
+ * The owner's ads, or nothing at all (SCM-01 CA-3). The account mark goes on every page;
+ * the code only where the page says it is eligible, which is OFF by default: the layout
+ * never turns it on by itself.
+ */
+import { adsAccount, adsScriptSrc } from '@lib/ads'
+
+interface Props {
+  publisherId: string | null
+  eligible: boolean
+}
+const { publisherId, eligible } = Astro.props
+---
+{publisherId && <meta name="google-adsense-account" content={adsAccount(publisherId)} />}{publisherId && eligible && <script is:inline async src={adsScriptSrc(publisherId)} crossorigin="anonymous" />}

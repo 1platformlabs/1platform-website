@@ -67,6 +67,11 @@ const ES = {
   notFoundTitle: 'Esta lectura no existe.',
   notFoundBody: 'Puede que haya cambiado de dirección. La biblioteca tiene todas las lecturas.',
   updated: 'Actualizado',
+  sitePages: 'Información del sitio',
+  referralNotice: 'Esta página contiene enlaces de referidos: si compras a través de ellos, el sitio puede recibir una comisión.',
+  pageErrorTitle: 'No pudimos cargar esta página.',
+  pageNotFoundTitle: 'Esta página no existe.',
+  backHome: 'Ir al inicio',
 }
 
 type Strings = typeof ES
@@ -125,6 +130,11 @@ const EN: Strings = {
   notFoundTitle: 'This reading does not exist.',
   notFoundBody: 'It may have moved. The library has every reading.',
   updated: 'Updated',
+  sitePages: 'About this site',
+  referralNotice: 'This page contains referral links: if you buy through them, the site may receive a commission.',
+  pageErrorTitle: 'We could not load this page.',
+  pageNotFoundTitle: 'This page does not exist.',
+  backHome: 'Go to the home page',
 }
 
 export function editorialStrings(locale: string): Strings {
