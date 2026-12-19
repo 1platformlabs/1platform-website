@@ -20,6 +20,7 @@ import '@styles/editorial.css';
 import modulesCss from '@styles/editorial-modules.css?url&no-inline';
 import type { Editorial } from '@lib/site-blog';
 import { resolveIcon } from '@lib/tenant-brand-assets';
+import { capitalise } from '@lib/directory-view';
 import { modulesOf } from '@lib/site-modules';
 import { siteOrigin } from '@lib/site-origin';
 import { editorialStrings } from '@i18n/editorial';
@@ -37,9 +38,13 @@ interface Props {
   /** May this page carry the owner's ads? OFF unless the page says so (SCM-01 CA-3), and
    * never on one that is not indexed, whatever it says. */
   adsEligible?: boolean;
+  /** Not indexed, but its links are followed: page 2 of a list, a search (D-12). */
+  noIndexFollow?: boolean;
+  /** Query the canonical keeps (`?page=2`), for a page that is its own canonical. */
+  canonicalQuery?: string;
 }
 
-const { title, description, editorial, route, alternates = {}, current, noIndex = false, adsEligible = false } = Astro.props;
+const { title, description, editorial, route, alternates = {}, current, noIndex = false, adsEligible = false, noIndexFollow = false, canonicalQuery = '' } = Astro.props;
 const tenant = Astro.locals.tenant;
 const locale = Astro.locals.locale;
 const l = (path: string) => Astro.locals.localizePath(path, locale);
@@ -65,15 +70,17 @@ const tokens = [
 ].join(';');
 
 const origin = siteOrigin(Astro.locals);
-const canonical = `${origin}${l(route)}`;
+const canonical = `${origin}${l(route)}${canonicalQuery}`;
 const wordmark = tenant.brand_wordmark ?? tenant.brand_name;
 const ctaHost = editorial?.cta ? new URL(editorial.cta.url).hostname : null;
 const icon = resolveIcon(tenant);
-const robots = noIndex || !tenant.indexable ? 'noindex,nofollow' : 'index,follow';
+const robots = noIndex || !tenant.indexable ? 'noindex,nofollow' : noIndexFollow ? 'noindex,follow' : 'index,follow';
 const modules = modulesOf(editorial);
+// The directory exists in one language only, the site's main one.
+const directory = locale === tenant.default_locale ? modules.directory : null;
 // A site with no module serves the document it always served: not even the stylesheet
 // of the modules is linked (T-5).
-const drawsModules = modules.pages.length > 0 || modules.referrals.length > 0 || modules.layout.themed || modules.layout.cardStyle !== 'border';
+const drawsModules = directory !== null || modules.pages.length > 0 || modules.referrals.length > 0 || modules.layout.themed || modules.layout.cardStyle !== 'border';
 ---
 
 <!doctype html>
@@ -112,6 +119,7 @@ const drawsModules = modules.pages.length > 0 || modules.referrals.length > 0 ||
       <nav class="wrap main-nav" id="editorial-nav" aria-label={s.nav}>
         <a href={l('/')} aria-current={current === 'home' ? 'page' : undefined}>{s.home}</a>
         <a href={l('/blog/')} aria-current={current === 'library' ? 'page' : undefined}>{s.library}</a>
+        {directory && <a href={`/${directory.base}/`} aria-current={current === 'directory' ? 'page' : undefined}>{capitalise(directory.plural)}</a>}
         {editorial?.categories.map((c) => (
           <a href={`${l('/blog/')}?category=${encodeURIComponent(c.id)}#resultados`} aria-current={current === c.id ? 'page' : undefined}>{c.name}</a>
         ))}

@@ -48,7 +48,6 @@ const PAGE = 24;
 const live = (d: FakeDirectory) => d.listings.filter((l) => l.status === 'published');
 const complete = (items: FakeListing[]) => items.filter((l) => l.quality === 'complete').length;
 const fold = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
-const RANK = { complete: 0, partial: 1, basic: 2 };
 
 /** The `modules` key, or `undefined` when the API does not send it. */
 export function projectModules(modules: FakeModules | undefined, locale: string): unknown {
@@ -93,14 +92,15 @@ function directoryAnswer(d: FakeDirectory, path: string, query: URLSearchParams,
   const missing: Answer = { status: 404, data: { code: 'site_listing_not_found' } };
   const failure = d.failWith?.();
   if (failure) return { status: failure };
-  const all = live(d).sort((a, b) => RANK[a.quality] - RANK[b.quality] || a.name.localeCompare(b.name));
+  const place = (l: FakeListing) => `${l.state.slug}/${l.city.slug}/${l.name}`;
+  const all = live(d).sort((a, b) => place(a).localeCompare(place(b)));
 
   if (path === '/reports' && method === 'POST') {
     const status = d.reportStatus?.();
     if (status) return { status, data: { code: 'site_listing_report_limit' } };
     const report = JSON.parse(body || '{}');
     if (!all.some((l) => l.slug === report.listing)) return missing;
-    if (!['data', 'claim'].includes(report.kind) || !report.message) return { status: 422 };
+    if (!['data', 'claim'].includes(report.kind) || String(report.message ?? '').length < 3) return { status: 422, data: { code: 'site_listing_invalid' } };
     (d.reports ??= []).push(report);
     return { status: 202, data: { code: 'site_listing_report_received' } };
   }
@@ -120,24 +120,29 @@ function directoryAnswer(d: FakeDirectory, path: string, query: URLSearchParams,
   }
   if (path === '/listings') {
     const [state, city, category, q] = ['state', 'city', 'category', 'q'].map((k) => query.get(k));
+    if (city && !state) return missing;
     const inPlace = all.filter((l) => (!state || l.state.slug === state) && (!city || l.city.slug === city));
     let items = category ? inPlace.filter((l) => l.categories.includes(category)) : inPlace;
     if (q) {
-      const words = fold(q).split(/\s+/).filter(Boolean);
+      // Words of three letters or more; a query with none of them finds nothing.
+      const words = fold(q).split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
       const names = new Map(d.categories.map((c) => [c.id, c.name]));
       items = items.filter((l) => {
         const tokens = fold([l.name, l.city.name, ...l.categories.map((c) => names.get(c) ?? '')].join(' ')).split(/[^a-z0-9]+/);
-        return words.every((w) => tokens.some((t) => t.startsWith(w)));
+        return words.length > 0 && words.every((w) => tokens.some((t) => t.startsWith(w)));
       });
     }
-    if (items.length === 0 && !q) return missing;
+    // As the Core does it: an unknown place or an unused category is a 404; a place and a
+    // category that exist but do not meet are an empty page.
+    if (state && inPlace.length === 0) return missing;
+    if (category && !all.some((l) => l.categories.includes(category))) return missing;
     const page = Number(query.get('page') ?? '1');
     return {
       status: 200,
       data: {
         items: items.slice((page - 1) * PAGE, page * PAGE).map(card), page, page_size: PAGE, total: items.length, complete_total: complete(items),
-        state: state ? items[0]?.state ?? null : null, city: city ? items[0]?.city ?? null : null,
-        category: d.categories.find((c) => c.id === category) ?? null, categories: categoryCounts(d, inPlace),
+        state: state ? inPlace[0].state : null, city: city ? inPlace[0].city : null,
+        category: d.categories.find((c) => c.id === category) ?? null, categories: state ? categoryCounts(d, inPlace) : [],
       },
     };
   }

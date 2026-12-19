@@ -123,7 +123,7 @@ export interface Lookup<T> {
  * without waiting, and so a test cannot pass by accident of timing.
  */
 export class TenantCache<T> {
-  private readonly positive = new BoundedMap<T>(MAX_POSITIVE_ENTRIES)
+  private readonly positive: BoundedMap<T>
   private readonly negative = new BoundedMap<true>(MAX_NEGATIVE_ENTRIES)
   /** Keys with a refresh already in flight, so N concurrent misses cause one fetch. */
   private readonly inFlight = new Map<string, Promise<void>>()
@@ -135,7 +135,11 @@ export class TenantCache<T> {
     private readonly freshMs = FRESH_MS,
     private readonly maxStaleMs = MAX_STALE_MS,
     private readonly negativeMs = NEGATIVE_MS,
-  ) {}
+    /** Copies kept. Raised only by a cache whose keys are many per site (a directory). */
+    maxEntries = MAX_POSITIVE_ENTRIES,
+  ) {
+    this.positive = new BoundedMap<T>(maxEntries)
+  }
 
   /** Is this key known NOT to resolve? Distinct from "we have no copy". */
   isKnownMissing(key: string, now: number): boolean {

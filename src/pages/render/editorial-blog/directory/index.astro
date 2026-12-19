@@ -1,0 +1,92 @@
+---
+/**
+ * The directory's home, and its search (`?q=`). Reached only through the middleware (D-21),
+ * which already checked that this site has a directory at this address.
+ */
+import Chips from '@components/editorial/directory/Chips.astro';
+import Crumbs from '@components/editorial/directory/Crumbs.astro';
+import ListingCard from '@components/editorial/directory/ListingCard.astro';
+import Pager from '@components/editorial/directory/Pager.astro';
+import Places from '@components/editorial/directory/Places.astro';
+import SearchForm from '@components/editorial/directory/SearchForm.astro';
+import Unavailable from '@components/editorial/directory/Unavailable.astro';
+import EditorialLayout from '@layouts/EditorialLayout.astro';
+import { capitalise, directoryPath, isIndexableList, pageOf } from '@lib/directory-view';
+import { loadDirectoryPage, refuse } from '@lib/directory-page';
+import { MIN_QUERY, resolveDirectory, searchListings } from '@lib/site-directory';
+import { fold } from '@lib/site-blog';
+import { editorialStrings } from '@i18n/editorial';
+
+const { tenant, locale } = Astro.locals;
+const s = editorialStrings(locale);
+const { editorial, module, base, names } = await loadDirectoryPage(Astro);
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+const page = q ? pageOf(Astro.url.searchParams) : 1;
+// The Core matches words of three letters or more; without one there is nothing to ask.
+const searchable = fold(q).split(/[^\p{L}\p{N}]+/u).some((word) => word.length >= MIN_QUERY);
+
+const summary = await resolveDirectory(tenant.slug);
+const found = q && searchable ? await searchListings(tenant.slug, q, page) : null;
+const failed = !module || !editorial || summary.outcome !== 'resolved' || (found !== null && found.outcome === 'unavailable');
+const status = failed ? refuse(Astro, summary.outcome === 'absent' ? 'absent' : 'unavailable') : 200;
+const directory = summary.outcome === 'resolved' ? summary.value : null;
+const results = found?.outcome === 'resolved' ? found.value : null;
+
+const plural = module?.plural ?? '';
+const title = q ? s.resultsFor(q) : s.directoryTitle(capitalise(plural));
+const amount = s.amount(directory?.total ?? 0, module?.singular ?? '', plural);
+const path = `/${base}/`;
+const crumbs = [{ name: s.home, path: Astro.locals.localizePath('/', locale) }, { name: capitalise(plural), path }];
+const indexable = !failed && !q && isIndexableList(directory?.indexableCount ?? 0, 1);
+---
+
+<EditorialLayout
+  title={status === 200 ? `${title} · ${tenant.brand_name}` : s.directoryError}
+  description={status === 200 ? s.directoryIntro(amount) : ''}
+  editorial={editorial}
+  route={path}
+  current="directory"
+  noIndex={failed}
+  noIndexFollow={!indexable}
+  adsEligible={indexable}
+>
+  <div class="wrap">
+    {status !== 200 || !directory ? <Unavailable status={status === 404 ? 404 : 503} base={base} /> : (
+      <>
+        <Crumbs crumbs={crumbs} />
+        <header class="category-heading">
+          <h1 style="font-family:var(--display)">{title}</h1>
+          {!q && <p>{s.directoryIntro(amount)}</p>}
+        </header>
+        <SearchForm base={base} plural={plural} q={q} />
+        {q ? (
+          <section aria-labelledby="dir-results" data-state={!searchable ? 'short' : results && results.items.length > 0 ? 'results' : 'no-match'}>
+            <h2 id="dir-results" class="directory-count" aria-live="polite">{searchable ? s.amount(results?.total ?? 0, module?.singular ?? '', plural) : s.directoryShortQuery}</h2>
+            {results && results.items.length > 0 ? (
+              <>
+                <div class="listing-grid">{results.items.map((item) => <ListingCard listing={item} base={base} categoryName={names} />)}</div>
+                <Pager page={page} pages={results.pages} path={path} q={q} />
+              </>
+            ) : searchable && (
+              <div class="empty-state">
+                <h3>{s.directoryNoMatch}</h3>
+                <p>{s.directoryNoMatchBody}</p>
+                <a class="button" href={path}>{s.directoryAll}</a>
+              </div>
+            )}
+          </section>
+        ) : directory.total === 0 ? (
+          <div class="empty-state" data-state="empty"><h2>{s.directoryEmpty}</h2></div>
+        ) : (
+          <>
+            <Chips label={s.byCategory} items={directory.categories.map((c) => ({ name: c.name, count: c.count, path: directoryPath(base, locale, { kind: 'category', category: c.id }) }))} />
+            <section class="directory-places" aria-labelledby="dir-places">
+              <h2 id="dir-places">{s.byPlace}</h2>
+              <Places states={directory.states} base={base} />
+            </section>
+          </>
+        )}
+      </>
+    )}
+  </div>
+</EditorialLayout>

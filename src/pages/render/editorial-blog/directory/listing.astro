@@ -1,0 +1,219 @@
+---
+/**
+ * One listing (SCM-07, SCM-08): what a person needs to call, write, go or look elsewhere,
+ * first; then every detail with its source and date, and «No confirmado» where there is
+ * none. The listing is looked up by its slug alone; an address with an old state or city
+ * is redirected. POST is the report form.
+ */
+import Crumbs from '@components/editorial/directory/Crumbs.astro';
+import ListingCard from '@components/editorial/directory/ListingCard.astro';
+import ReportForm from '@components/editorial/directory/ReportForm.astro';
+import Unavailable from '@components/editorial/directory/Unavailable.astro';
+import Icon from '@components/editorial/EditorialIcon.astro';
+import EditorialLayout from '@layouts/EditorialLayout.astro';
+import { loadDirectoryPage, refuse } from '@lib/directory-page';
+import {
+  capitalise, directoryPath, hostOf, hoursTables, listingJsonLd, listingPath, mapUrl, readablePhone, safeJson, whatsappUrl,
+} from '@lib/directory-view';
+import { handleReportPost, takeReportOutcome } from '@lib/listing-report';
+import { DAYS, resolveDirectory, resolveListing } from '@lib/site-directory';
+import { siteOrigin } from '@lib/site-origin';
+import { editorialStrings, formatEditorialDate } from '@i18n/editorial';
+
+const { tenant, locale, directoryRoute: route } = Astro.locals;
+if (route?.kind !== 'listing') return new Response('Not Found\n', { status: 404 });
+const { editorial, module, base, names } = await loadDirectoryPage(Astro);
+if (Astro.request.method === 'POST') return handleReportPost(Astro, route.listing, directoryPath(base, locale, route));
+
+const s = editorialStrings(locale);
+const [found, summary] = await Promise.all([resolveListing(tenant.slug, route.listing), resolveDirectory(tenant.slug)]);
+const listing = found.outcome === 'resolved' ? found.value.listing : null;
+
+// The listing moved (T-22). Bounded: a browser keeps a bare 301 for ever, and a listing
+// that moved back would then bounce between its two addresses.
+if (listing && module && (listing.state.slug !== route.state || listing.city.slug !== route.city)) {
+  return new Response(null, { status: 301, headers: { location: listingPath(base, listing), 'cache-control': 'public, max-age=3600' } });
+}
+
+const failed = !listing || !module || !editorial || summary.outcome !== 'resolved';
+const status = failed ? refuse(Astro, found.outcome === 'absent' ? 'absent' : 'unavailable') : 200;
+const directory = summary.outcome === 'resolved' ? summary.value : null;
+const nearby = found.outcome === 'resolved' ? found.value.nearby : [];
+const path = listing ? listingPath(base, listing) : directoryPath(base, locale, route);
+const title = !listing ? (status === 404 ? s.listingNotFound : s.directoryError) : listing.complete ? s.listingTitle(listing.name, listing.city.name) : s.inPlace(listing.name, listing.city.name);
+
+// ── the details, each with where it came from ──
+const sources = new Map(directory?.sources.map((x) => [x.id, x]));
+const factOf = (field: string) => {
+  const fact = listing?.facts[field];
+  const source = fact && sources.get(fact.sourceId);
+  return source ? s.factSource(source.name, formatEditorialDate(fact.checkedAt, locale)) : null;
+};
+const map = listing && mapUrl(listing);
+const tables = hoursTables(listing?.hours ?? []);
+const shown = (value: unknown): string | null =>
+  value === true ? s.yes
+  : value === false ? s.no
+  : Array.isArray(value) ? value.filter((v) => typeof v === 'string' && v.trim()).join(', ') || null
+  : typeof value === 'string' && value.trim() ? value
+  : null;
+const details = (directory?.fields ?? []).map((field) => ({ ...field, value: shown(listing?.attributes[field.key]), fact: factOf(`field:${field.key}`) }));
+const labels: Record<string, string> = {
+  address: s.addressLabel, location: s.locationLabel, phones: s.phoneLabel(1), whatsapp: 'WhatsApp', website: s.websiteLabel, hours: s.hoursLabel, description: s.descriptionLabel,
+  ...Object.fromEntries((directory?.fields ?? []).map((f) => [`field:${f.key}`, f.label])),
+};
+const cited = [...sources.values()].flatMap((source) => {
+  const facts = Object.entries(listing?.facts ?? {}).filter(([, fact]) => fact.sourceId === source.id);
+  const latest = facts.map(([, fact]) => fact.checkedAt).sort().at(-1);
+  const fields = facts.flatMap(([field]) => labels[field] ?? []);
+  return latest ? [{ ...source, fields: fields.join(', '), date: formatEditorialDate(latest, locale) }] : [];
+});
+const incomplete = listing !== null && (!listing.address || listing.phones.length === 0 || !listing.whatsapp || !listing.website || tables.length === 0 || details.some((d) => d.value === null));
+const crumbs = listing
+  ? [
+      { name: s.home, path: Astro.locals.localizePath('/', locale) },
+      { name: capitalise(module?.plural ?? ''), path: directoryPath(base, locale, { kind: 'home' }) },
+      { name: listing.state.name, path: directoryPath(base, locale, { kind: 'state', state: listing.state.slug }) },
+      { name: listing.city.name, path: directoryPath(base, locale, { kind: 'city', state: listing.state.slug, city: listing.city.slug }) },
+      { name: listing.name, path },
+    ]
+  : [];
+const where = listing ? [listing.address, listing.city.name, listing.state.name].filter(Boolean).join(', ') : '';
+const outcome = takeReportOutcome(Astro);
+---
+
+<EditorialLayout
+  title={`${title} · ${tenant.brand_name}`}
+  description={listing ? [listing.name, where, listing.phones[0] && `${s.phoneLabel(1)}: ${readablePhone(listing.phones[0])}`].filter(Boolean).join('. ') : ''}
+  editorial={editorial}
+  route={path}
+  current="directory"
+  noIndex={failed}
+  noIndexFollow={!listing?.complete}
+  adsEligible={Boolean(listing?.complete)}
+>
+  <div class="wrap">
+    {failed || !listing || !module ? <Unavailable status={status === 404 ? 404 : 503} base={base} /> : (
+      <>
+        <Crumbs crumbs={crumbs} />
+        <article class="listing" data-listing-page={listing.slug} data-quality={listing.complete ? 'complete' : 'partial'}>
+          <header class="listing-heading">
+            {listing.categories.length > 0 && (
+              <p class="listing-kinds">
+                {listing.categories.flatMap((id) => {
+                  const label = names(id);
+                  return label ? [<a href={directoryPath(base, locale, { kind: 'category-city', category: id, state: listing.state.slug, city: listing.city.slug })}>{label}</a>] : [];
+                })}
+              </p>
+            )}
+            <h1 style="font-family:var(--display)">{listing.name}</h1>
+            <p class="listing-where">{where}</p>
+            <nav class="listing-actions" aria-label={s.actions}>
+              {listing.phones[0] && <a class="button" href={`tel:${listing.phones[0]}`} data-action="call"><Icon name="phone" size={18} />{s.call}</a>}
+              {listing.whatsapp && <a class="button button-quiet" href={whatsappUrl(listing.whatsapp)} data-action="whatsapp"><Icon name="whatsapp" size={18} />WhatsApp</a>}
+              {map && <a class="button button-quiet" href={map} data-action="directions"><Icon name="pin" size={18} />{s.directions}</a>}
+              {listing.website && <a class="button button-quiet" href={listing.website} rel="nofollow" data-action="website"><Icon name="globe" size={18} />{s.websiteAction}</a>}
+            </nav>
+          </header>
+
+          <div class="listing-layout">
+            <div class="listing-main">
+              <section aria-labelledby="l-contact">
+                <h2 id="l-contact">{s.contactData}</h2>
+                <dl class="facts">
+                  <div data-field="address">
+                    <dt>{s.addressLabel}</dt>
+                    <dd>{listing.address ? <span>{where}</span> : <span><span class="unconfirmed">{s.unconfirmed}</span> · {where}</span>}{factOf('address') && <small>{factOf('address')}</small>}</dd>
+                  </div>
+                  <div data-field="phones">
+                    <dt>{s.phoneLabel(Math.max(1, listing.phones.length))}</dt>
+                    <dd>{listing.phones.length > 0 ? listing.phones.map((p) => <a href={`tel:${p}`}>{readablePhone(p)}</a>) : <span class="unconfirmed">{s.unconfirmed}</span>}{factOf('phones') && <small>{factOf('phones')}</small>}</dd>
+                  </div>
+                  <div data-field="whatsapp">
+                    <dt>WhatsApp</dt>
+                    <dd>{listing.whatsapp ? <a href={whatsappUrl(listing.whatsapp)}>{readablePhone(listing.whatsapp)}</a> : <span class="unconfirmed">{s.unconfirmed}</span>}{factOf('whatsapp') && <small>{factOf('whatsapp')}</small>}</dd>
+                  </div>
+                  <div data-field="website">
+                    <dt>{s.websiteLabel}</dt>
+                    <dd>{listing.website ? <a href={listing.website} rel="nofollow">{hostOf(listing.website)}</a> : <span class="unconfirmed">{s.unconfirmed}</span>}{factOf('website') && <small>{factOf('website')}</small>}</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section aria-labelledby="l-hours" data-field="hours">
+                <h2 id="l-hours">{s.hoursLabel}</h2>
+                {tables.length === 0 ? <p class="unconfirmed">{s.unconfirmed}</p> : (
+                  <>
+                    {tables.map((table) => (
+                      <dl class="hours">
+                        {table.label && <div class="hours-label"><dt>{table.label}</dt><dd></dd></div>}
+                        {table.rows.map((row) => (
+                          <div>
+                            <dt>{row.from === row.to ? s.days[row.from] : s.dayRange(s.days[row.from], s.days[row.to], DAYS.indexOf(row.to) - DAYS.indexOf(row.from) === 1)}</dt>
+                            <dd>{row.spans.length === 0 ? <span class="unconfirmed">{s.hoursUnknown}</span> : row.spans.map((span) => <span>{span.allDay ? s.allDay : s.hoursSpan(span.opens, span.closes)}</span>)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ))}
+                    <p class="listing-note">{s.hoursAdvice}{factOf('hours') && ` ${factOf('hours')}.`}</p>
+                  </>
+                )}
+              </section>
+
+              {(listing.description || details.length > 0) && (
+                <section aria-labelledby="l-details">
+                  <h2 id="l-details">{s.details}</h2>
+                  {listing.description && <p class="listing-description">{listing.description}</p>}
+                  {details.length > 0 && (
+                    <dl class="facts">
+                      {details.map((d) => (
+                        <div data-field={`field:${d.key}`}>
+                          <dt>{d.label}</dt>
+                          <dd>{d.value ? <span>{d.value}</span> : <span class="unconfirmed">{s.unconfirmed}</span>}{d.fact && <small>{d.fact}</small>}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </section>
+              )}
+              {incomplete && <p class="listing-note">{s.unconfirmedNote}</p>}
+
+              {listing.faq.length > 0 && (
+                <section aria-labelledby="l-faq" data-faq>
+                  <h2 id="l-faq">{s.faqTitle}</h2>
+                  {listing.faq.map((item) => (<><h3>{item.question}</h3><p>{item.answer}</p></>))}
+                </section>
+              )}
+
+              {cited.length > 0 && (
+                <section aria-labelledby="l-sources" data-sources>
+                  <h2 id="l-sources">{s.sourcesTitle}</h2>
+                  <ul class="sources">
+                    {cited.map((source) => (
+                      <li>
+                        {source.url ? <a href={source.url} rel="nofollow">{source.name}</a> : <strong>{source.name}</strong>}
+                        <span>{s.sourceFacts(source.fields, source.date)}</span>
+                        {source.note && <span>{source.note}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+            <aside class="listing-aside">
+              <ReportForm action={path} outcome={outcome} />
+            </aside>
+          </div>
+
+          {nearby.length > 0 && (
+            <section class="listing-nearby" aria-labelledby="l-nearby" data-nearby>
+              <h2 id="l-nearby">{s.nearby}</h2>
+              <div class="listing-grid">{nearby.map((item) => <ListingCard listing={item} base={base} categoryName={names} />)}</div>
+            </section>
+          )}
+        </article>
+        <script is:inline type="application/ld+json" set:html={safeJson(listingJsonLd(listing, module.schemaType, `${siteOrigin(Astro.locals)}${path}`, tenant.region))} />
+      </>
+    )}
+  </div>
+</EditorialLayout>

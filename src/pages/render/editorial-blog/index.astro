@@ -7,6 +7,7 @@
 import EditorialLayout from '@layouts/EditorialLayout.astro';
 import Cta from '@components/editorial/Cta.astro';
 import Newsletter from '@components/editorial/Newsletter.astro';
+import Directory from '@components/editorial/home/Directory.astro';
 import Hero from '@components/editorial/home/Hero.astro';
 import Paths from '@components/editorial/home/Paths.astro';
 import Recent from '@components/editorial/home/Recent.astro';
@@ -39,6 +40,7 @@ const alternates = Object.fromEntries(Astro.locals.tenant.locales.map((loc: stri
 // SCM-05: which sections, in which order. Without a saved layout it is today's.
 const modules = modulesOf(editorial);
 const sections = modules.layout.homeSections;
+const directory = locale === Astro.locals.tenant.default_locale ? modules.directory : null;
 const groups = groupSections(sections);
 const hasPaths = paths.length > 0 && sections.includes('paths');
 ---
@@ -58,9 +60,9 @@ const hasPaths = paths.length > 0 && sections.includes('paths');
             case 'hero': return <Hero editorial={editorial} featured={featured} categoryName={name} hasPaths={hasPaths} />;
             case 'paths': return <Paths paths={paths} />;
             case 'recent': return <Recent editorial={editorial} featured={featured} recent={recent} categoryName={name} />;
+            case 'directory': return directory && <Directory directory={directory} />;
             case 'cta': return editorial?.cta && <Cta cta={editorial.cta} />;
             case 'newsletter': return editorial && <Newsletter newsletter={editorial.newsletter} outcome={flash} />;
-            default: return null;
           }
         });
         return group.wrapped ? <div class="wrap">{drawn}</div> : drawn;

@@ -1,0 +1,91 @@
+---
+/**
+ * A list of the directory: by state, by city, by category, or a category in a city
+ * (SCM-07 CA-3). Indexed only with 5 complete listings or more, and only its first page.
+ */
+import Chips from '@components/editorial/directory/Chips.astro';
+import Crumbs from '@components/editorial/directory/Crumbs.astro';
+import ListingCard from '@components/editorial/directory/ListingCard.astro';
+import Pager from '@components/editorial/directory/Pager.astro';
+import SearchForm from '@components/editorial/directory/SearchForm.astro';
+import Unavailable from '@components/editorial/directory/Unavailable.astro';
+import EditorialLayout from '@layouts/EditorialLayout.astro';
+import { loadDirectoryPage, refuse } from '@lib/directory-page';
+import { capitalise, directoryPath, isIndexableList, pageOf, type Crumb } from '@lib/directory-view';
+import { resolveDirectory, resolveListings } from '@lib/site-directory';
+import { editorialStrings } from '@i18n/editorial';
+
+const { tenant, locale, directoryRoute: route } = Astro.locals;
+if (!route || route.kind === 'home' || route.kind === 'listing') return new Response('Not Found\n', { status: 404 });
+const s = editorialStrings(locale);
+const page = pageOf(Astro.url.searchParams);
+const { editorial, module, base, names } = await loadDirectoryPage(Astro);
+const { kind: _kind, ...where } = route;
+const [found, summary] = await Promise.all([
+  resolveListings(tenant.slug, { ...where, page }),
+  // Only a state needs it: the cities to go down to. Its absence never breaks the list.
+  route.kind === 'state' ? resolveDirectory(tenant.slug) : null,
+]);
+const list = found.outcome === 'resolved' ? found.value : null;
+// A page past the end, or a category with nothing in that city, has nothing to show: 404.
+const empty = list !== null && list.items.length === 0;
+const failed = !module || !editorial || !list || empty;
+const status = failed ? refuse(Astro, found.outcome === 'absent' || empty ? 'absent' : 'unavailable') : 200;
+
+const plural = capitalise(module?.plural ?? '');
+const state = list?.state ?? null;
+const city = list?.city ?? null;
+const what = list?.category?.name ?? plural;
+const place = city && state ? `${city.name}, ${state.name}` : state?.name ?? '';
+const heading = place ? s.inPlace(what, place) : what;
+const path = directoryPath(base, locale, route);
+const to = (r: Parameters<typeof directoryPath>[2]) => directoryPath(base, locale, r);
+
+const crumbs: Crumb[] = [{ name: s.home, path: Astro.locals.localizePath('/', locale) }, { name: plural, path: to({ kind: 'home' }) }];
+if (list?.category) crumbs.push({ name: list.category.name, path: to({ kind: 'category', category: list.category.id }) });
+if (state && route.kind !== 'category-city') crumbs.push({ name: state.name, path: to({ kind: 'state', state: state.slug }) });
+if (state && city) crumbs.push({ name: route.kind === 'category-city' ? place : city.name, path: route.kind === 'category-city' ? path : to({ kind: 'city', state: state.slug, city: city.slug }) });
+
+const cities = summary?.outcome === 'resolved' ? summary.value.states.find((x) => x.slug === state?.slug)?.cities ?? [] : [];
+// Inside a city every category has its own address there.
+const categories = state && city
+  ? (list?.categories ?? [])
+      .filter((c) => c.id !== list?.category?.id)
+      .map((c) => ({ name: c.name, count: c.count, path: to({ kind: 'category-city', category: c.id, state: state.slug, city: city.slug }) }))
+  : [];
+const amount = s.amount(list?.total ?? 0, module?.singular ?? '', module?.plural ?? '');
+const indexable = !failed && isIndexableList(list?.completeTotal ?? 0, page);
+---
+
+<EditorialLayout
+  title={failed ? (status === 404 ? s.listingNotFound : s.directoryError) : `${heading}${page > 1 ? ` · ${s.pageN(page)}` : ''} · ${tenant.brand_name}`}
+  description={failed ? '' : s.listDescription(amount, place || tenant.brand_name)}
+  editorial={editorial}
+  route={path}
+  canonicalQuery={page > 1 ? `?page=${page}` : ''}
+  current="directory"
+  noIndex={failed}
+  noIndexFollow={!indexable}
+  adsEligible={indexable}
+>
+  <div class="wrap">
+    {failed || !list ? <Unavailable status={status === 404 ? 404 : 503} base={base} /> : (
+      <>
+        <Crumbs crumbs={crumbs} />
+        <header class="category-heading">
+          <h1 style="font-family:var(--display)">{heading}</h1>
+          <p>{amount}{page > 1 && ` · ${s.pageOf(page, list.pages)}`}</p>
+        </header>
+        {cities.length > 0 && state && page === 1 && (
+          <Chips label={s.citiesIn(state.name)} items={cities.map((c) => ({ name: c.name, count: c.count, path: to({ kind: 'city', state: state.slug, city: c.slug }) }))} />
+        )}
+        {city && page === 1 && <Chips label={list.category ? s.otherCategories : s.categoriesIn(city.name)} items={categories} />}
+        <section class="listing-grid" aria-label={heading}>
+          {list.items.map((item) => <ListingCard listing={item} base={base} categoryName={names} headingLevel="h2" />)}
+        </section>
+        <Pager page={page} pages={list.pages} path={path} />
+        <SearchForm base={base} plural={module?.plural ?? ''} />
+      </>
+    )}
+  </div>
+</EditorialLayout>

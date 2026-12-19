@@ -1,0 +1,58 @@
+---
+/**
+ * «Something is wrong» / «this business is mine» (SCM-08). Works without JavaScript: the
+ * listing's own address receives it and comes back with the outcome.
+ */
+import type { ReportOutcome } from '@lib/listing-report';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props {
+  action: string;
+  outcome: ReportOutcome | null;
+}
+const { action, outcome } = Astro.props;
+const s = editorialStrings(Astro.locals.locale);
+const said = { ok: s.reportOk, limit: s.reportLimit, error: s.reportError };
+---
+
+<section class="report" id="reportar" aria-labelledby="l-report">
+  <h2 id="l-report">{s.reportTitle}</h2>
+  <p>{s.reportBody}</p>
+  <form method="post" action={action} data-report data-ok={said.ok} data-limit={said.limit} data-error={said.error}>
+    <fieldset>
+      <legend>{s.reportKind}</legend>
+      <label class="choice"><input type="radio" name="kind" value="data" checked /> {s.reportData}</label>
+      <label class="choice"><input type="radio" name="kind" value="claim" /> {s.reportClaim}</label>
+    </fieldset>
+    <label for="report-message">{s.reportMessage}</label>
+    <textarea id="report-message" name="message" rows="4" required minlength="3" maxlength="1000"></textarea>
+    <label for="report-email">{s.reportEmail}</label>
+    <input id="report-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="report-privacy" />
+    <p id="report-privacy" class="listing-note">{s.reportPrivacy}</p>
+    <button type="submit">{s.reportSend}</button>
+    <p class="form-status" role="status" aria-live="polite" data-report-status data-state={outcome ?? undefined}>{outcome ? said[outcome] : ''}</p>
+  </form>
+</section>
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-report]')) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const status = form.querySelector<HTMLElement>('[data-report-status]');
+      const button = form.querySelector('button');
+      if (!status || !button) return;
+      button.disabled = true;
+      status.textContent = '';
+      let outcome = 'error';
+      try {
+        const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+        outcome = response.status === 202 ? 'ok' : response.status === 429 ? 'limit' : 'error';
+        if (outcome === 'ok') form.reset();
+      } catch {
+        /* offline: `error` stands */
+      }
+      status.dataset.state = outcome;
+      status.textContent = form.dataset[outcome] ?? '';
+      button.disabled = false;
+    });
+  }
+</script>

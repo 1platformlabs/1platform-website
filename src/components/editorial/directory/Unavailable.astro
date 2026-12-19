@@ -1,0 +1,17 @@
+---
+/** The directory's own 404 and 503, with the site's chrome and a way on. */
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props {
+  status: 404 | 503;
+  base: string;
+}
+const { status, base } = Astro.props;
+const s = editorialStrings(Astro.locals.locale);
+---
+
+<section class="empty-state" data-state={status === 404 ? 'not-found' : 'error'}>
+  <h1>{status === 404 ? s.listingNotFound : s.directoryError}</h1>
+  <p>{status === 404 ? s.listingNotFoundBody : s.errorBody}</p>
+  <a class="button" href={`/${base}/`}>{status === 404 ? s.directoryAll : s.retry}</a>
+</section>
