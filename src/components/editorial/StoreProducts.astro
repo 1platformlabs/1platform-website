@@ -1,0 +1,27 @@
+---
+/**
+ * Products of the owner's own store (SCM-09): name and link, nothing else. No price and no
+ * image on purpose — the catalogue the Core reads leaves them out, so anything shown here
+ * would be a guess (D-17). The list travels with the site's block: no visit asks the store.
+ */
+import Icon from '@components/editorial/EditorialIcon.astro';
+import { hostOf } from '@lib/directory-view';
+import type { StoreProduct } from '@lib/site-modules';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props {
+  products: StoreProduct[];
+}
+const { products } = Astro.props;
+const s = editorialStrings(Astro.locals.locale);
+---
+
+<section class="store-products" aria-labelledby="ed-store-title" data-store-products>
+  <h2 id="ed-store-title">{s.storeTitle}</h2>
+  <ul>
+    {products.map((product) => (
+      <li><a href={product.url}><span>{product.title}</span><Icon name="arrow-up-right" size={16} /></a></li>
+    ))}
+  </ul>
+  <p>{s.ctaContinue(hostOf(products[0].url))}</p>
+</section>

@@ -80,7 +80,7 @@ const modules = modulesOf(editorial);
 const directory = locale === tenant.default_locale ? modules.directory : null;
 // A site with no module serves the document it always served: not even the stylesheet
 // of the modules is linked (T-5).
-const drawsModules = directory !== null || modules.pages.length > 0 || modules.referrals.length > 0 || modules.layout.themed || modules.layout.cardStyle !== 'border';
+const drawsModules = directory !== null || modules.store !== null || modules.pages.length > 0 || modules.referrals.length > 0 || modules.layout.themed || modules.layout.cardStyle !== 'border';
 ---
 
 <!doctype html>

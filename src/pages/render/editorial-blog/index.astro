@@ -7,6 +7,7 @@
 import EditorialLayout from '@layouts/EditorialLayout.astro';
 import Cta from '@components/editorial/Cta.astro';
 import Newsletter from '@components/editorial/Newsletter.astro';
+import StoreProducts from '@components/editorial/StoreProducts.astro';
 import Directory from '@components/editorial/home/Directory.astro';
 import Hero from '@components/editorial/home/Hero.astro';
 import Paths from '@components/editorial/home/Paths.astro';
@@ -61,6 +62,7 @@ const hasPaths = paths.length > 0 && sections.includes('paths');
             case 'paths': return <Paths paths={paths} />;
             case 'recent': return <Recent editorial={editorial} featured={featured} recent={recent} categoryName={name} />;
             case 'directory': return directory && <Directory directory={directory} />;
+            case 'store': return modules.store && <div class="wrap"><StoreProducts products={modules.store.products} /></div>;
             case 'cta': return editorial?.cta && <Cta cta={editorial.cta} />;
             case 'newsletter': return editorial && <Newsletter newsletter={editorial.newsletter} outcome={flash} />;
           }

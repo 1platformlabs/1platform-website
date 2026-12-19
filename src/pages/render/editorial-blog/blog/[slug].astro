@@ -9,7 +9,9 @@ import EditorialLayout from '@layouts/EditorialLayout.astro';
 import Card from '@components/editorial/Card.astro';
 import Cta from '@components/editorial/Cta.astro';
 import Newsletter from '@components/editorial/Newsletter.astro';
+import StoreProducts from '@components/editorial/StoreProducts.astro';
 import { ILLUSTRATIONS, postIsListed, resolvePost } from '@lib/site-blog';
+import { modulesOf } from '@lib/site-modules';
 import { categoryNamer, loadEditorial, takeFlash } from '@lib/editorial-page';
 import { renderBody, renderedBodyIsSafe } from '@lib/editorial-render';
 import { decorateReferrals } from '@lib/referrals';
@@ -57,6 +59,7 @@ if (status !== 200) {
 const editorial = data.ok ? data.editorial : null;
 const name = editorial ? categoryNamer(editorial) : (id: string) => id;
 const flash = takeFlash(Astro);
+const store = modulesOf(editorial).store;
 const art = post?.illustration && (ILLUSTRATIONS as readonly string[]).includes(post.illustration) ? `/editorial/${post.illustration}.svg` : post?.image;
 const byline = post?.author ?? editorial?.byline ?? null;
 const alternates = post
@@ -129,6 +132,7 @@ const route = post ? `/blog/${post.slug}/` : '/blog/';
             {editorial && <Newsletter newsletter={editorial.newsletter} variant="side" outcome={flash} />}
           </aside>
         </div>
+        {store && <StoreProducts products={store.products} />}
         {/* Full width after the reading, as in the approved prototype: the block is
             built for the page width, and inside the narrow sidebar its title was
             cut and its button fell outside the card (/verify-epic-e2e 2026-11-09). */}

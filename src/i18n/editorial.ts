@@ -72,6 +72,7 @@ const ES = {
   pageErrorTitle: 'No pudimos cargar esta página.',
   pageNotFoundTitle: 'Esta página no existe.',
   backHome: 'Ir al inicio',
+  storeTitle: 'De nuestra tienda',
   // ── directory (SCM-07). `plural` and `singular` are the customer's own words, so no
   // sentence may depend on their gender.
   directoryTitle: (plural: string) => `${plural} por estado, ciudad y categoría`,
@@ -201,6 +202,7 @@ const EN: Strings = {
   pageErrorTitle: 'We could not load this page.',
   pageNotFoundTitle: 'This page does not exist.',
   backHome: 'Go to the home page',
+  storeTitle: 'From our store',
   directoryTitle: (plural: string) => `${plural} by state, city and category`,
   directoryIntro: (count: string) => `Phone, opening hours, address and the source of every detail. The directory has ${count}.`,
   directorySearch: (plural: string) => `Search ${plural}`,

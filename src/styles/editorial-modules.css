@@ -539,3 +539,42 @@
     align-self: start;
   }
 }
+
+/* ── The owner's store (SCM-09) ─────────────────────────────────────── */
+.store-products {
+  margin-block: 36px;
+  padding-top: 24px;
+  border-top: 2px solid var(--ink);
+}
+.store-products h2 {
+  margin-bottom: 8px;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.store-products ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 0 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.store-products li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 52px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 650;
+}
+.store-products li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.store-products > p {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
