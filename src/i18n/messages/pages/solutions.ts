@@ -166,6 +166,11 @@ export default defineMessages({
       'Schedule posts for your profiles on a calendar, send them through approval and answer comments in one inbox. A Creative Studio piece, a blog post or an offer becomes a ready draft.',
     'solutions.group.distribution.item.socialMedia.replaces': 'A separate tool to schedule and approve your posts',
 
+    'solutions.group.distribution.item.contentSites.title': 'Content sites and directories',
+    'solutions.group.distribution.item.contentSites.desc':
+      'Open a blog or a directory with nothing to install, choose its theme and earn with your own ads, your referral links and your store. An agent writes about what people search for.',
+    'solutions.group.distribution.item.contentSites.replaces': 'A site builder, its plugins and a separate directory tool',
+
     // — Group: developer platform ———————————————————————————————
     'solutions.group.payments.eyebrow': 'Developer platform',
     'solutions.group.payments.title': 'The operational layer for builders',
@@ -365,6 +370,11 @@ export default defineMessages({
     'solutions.group.distribution.item.socialMedia.desc':
       'Programa publicaciones para tus perfiles en un calendario, pásalas por aprobación y responde comentarios en una sola bandeja. Una pieza del Estudio creativo, un artículo del blog o una oferta se vuelve un borrador listo.',
     'solutions.group.distribution.item.socialMedia.replaces': 'Una herramienta aparte para programar y aprobar tus publicaciones',
+
+    'solutions.group.distribution.item.contentSites.title': 'Sitios de contenido y directorios',
+    'solutions.group.distribution.item.contentSites.desc':
+      'Abre un blog o un directorio sin instalar nada, elige su tema y gana con tus propios anuncios, tus enlaces de referidos y tu tienda. Un agente escribe sobre lo que la gente busca.',
+    'solutions.group.distribution.item.contentSites.replaces': 'Un creador de sitios, sus complementos y una herramienta aparte para directorios',
 
     // — Grupo: plataforma para desarrolladores ————————————————————
     'solutions.group.payments.eyebrow': 'Plataforma para desarrolladores',

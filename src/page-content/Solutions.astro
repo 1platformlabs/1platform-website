@@ -297,6 +297,18 @@ const growAndReach: Solution[] = [
         },
       ]
     : []),
+  // Same rule (sitios-de-contenido-monetizables, SCM-10 CA-4).
+  ...(Astro.locals.tenant.pages.includes('/solutions/content-sites/')
+    ? [
+        {
+          icon: 'layers' as const,
+          title: t('solutions.group.distribution.item.contentSites.title'),
+          description: t('solutions.group.distribution.item.contentSites.desc'),
+          replaces: t('solutions.group.distribution.item.contentSites.replaces'),
+          href: l('/solutions/content-sites/'),
+        },
+      ]
+    : []),
 ];
 
 /* Developer platform — the operational layer for builders. */
