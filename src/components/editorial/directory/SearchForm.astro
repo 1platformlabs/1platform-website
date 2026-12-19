@@ -1,0 +1,21 @@
+---
+/** Search over the directory. A plain GET to its home, so it works without JavaScript. */
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props {
+  base: string;
+  plural: string;
+  q?: string;
+}
+const { base, plural, q = '' } = Astro.props;
+const s = editorialStrings(Astro.locals.locale);
+---
+
+<form class="article-search directory-search" role="search" method="get" action={`/${base}/`} data-search data-busy={s.searching}>
+  <label for="dir-q">{s.directorySearch(plural)}</label>
+  <div class="search-row">
+    <input id="dir-q" type="search" name="q" value={q} placeholder={s.directorySearchPlaceholder} maxlength="80" minlength="3" required aria-describedby="dir-q-hint" />
+    <button type="submit">{s.searchButton}</button>
+  </div>
+  <p class="directory-hint" id="dir-q-hint">{s.directorySearchHint}</p>
+</form>

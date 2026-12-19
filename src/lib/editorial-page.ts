@@ -38,7 +38,7 @@ export function takeFlash(astro: AstroGlobal): 'ok' | 'error' | null {
   return value === 'ok' || value === 'error' ? value : null
 }
 
-function sameOrigin(request: Request): boolean {
+export function sameOrigin(request: Request): boolean {
   const site = request.headers.get('sec-fetch-site')
   if (site) return site === 'same-origin'
   const origin = request.headers.get('origin')

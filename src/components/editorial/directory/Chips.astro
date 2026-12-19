@@ -1,0 +1,15 @@
+---
+/** A row of links with how many listings each one has. */
+interface Props {
+  label: string;
+  items: { name: string; path: string; count: number }[];
+}
+const { label, items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <nav class="chip-links" aria-label={label}>
+    <h2>{label}</h2>
+    <ul>{items.map((item) => <li><a href={item.path}>{item.name} <span class="tally">{item.count}</span></a></li>)}</ul>
+  </nav>
+)}

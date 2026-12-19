@@ -1,5 +1,5 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createServer as createHttpServer, type Server } from 'node:http'
 import { join } from 'node:path'
 
@@ -894,8 +894,28 @@ test('the editorial preset is shared code: no customer name, domain, copy or slu
     'src/pages/render/editorial-blog/blog/index.astro',
     'src/pages/render/editorial-blog/blog/[slug].astro',
     'src/styles/editorial.css',
+    // sitios-de-contenido-monetizables: what a customer switches on is data too.
+    'src/lib/site-modules.ts',
+    'src/lib/module-routes.ts',
+    'src/lib/ads.ts',
+    'src/lib/referrals.ts',
+    'src/lib/standard-pages.ts',
+    'src/components/Ads.astro',
+    'src/pages/render/editorial-blog/page/[key].astro',
+    'src/styles/editorial-modules.css',
+    'src/lib/editorial-home.ts',
+    'src/lib/site-directory.ts',
+    'src/lib/directory-view.ts',
+    'src/lib/directory-page.ts',
+    'src/lib/directory-sitemap.ts',
+    'src/lib/listing-report.ts',
+    ...readdirSync(join(ROOT, 'src/components/editorial/directory')).map((f) => `src/components/editorial/directory/${f}`),
+    ...readdirSync(join(ROOT, 'src/components/editorial/home')).map((f) => `src/components/editorial/home/${f}`),
+    ...readdirSync(join(ROOT, 'src/pages/render/editorial-blog/directory')).map((f) => `src/pages/render/editorial-blog/directory/${f}`),
+    'src/components/editorial/StoreProducts.astro',
   ]
-  const customer = /p[eé]ptido|aurum|cuaderno|mercado-demo|\.gt\b|tenant\.slug\s*[!=]==|tenant\.domain\s*[!=]==/i
+  // The pilot's topic is data too: nothing about clinics lives in the code (D-18).
+  const customer = /cl[ií]nica[^l]|denue|jalisco|p[eé]ptido|aurum|cuaderno|mercado-demo|\.gt\b|tenant\.slug\s*[!=]==|tenant\.domain\s*[!=]==/i
   const offenders = files.filter((file) => customer.test(readFileSync(join(ROOT, file), 'utf8')))
   expect(files.length).toBeGreaterThan(10)
   expect(offenders).toEqual([])
