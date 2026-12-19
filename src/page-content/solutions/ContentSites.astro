@@ -1,0 +1,346 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import Hero from '@components/Hero.astro';
+import Card from '@components/Card.astro';
+import Icon from '@components/Icon.astro';
+import ProcessSpine from '@components/ProcessSpine.astro';
+import type { IconName } from '@components/icons';
+import { useI18n } from '@i18n';
+import { siteOrigin } from '@lib/site-origin';
+import { contentSitesUrl, ctaTo } from '@lib/site-destinations';
+
+/**
+ * Every string on this page is read by key (D-11): a tenant renders it with its
+ * own copy, and `t()` throws on a missing key. Do not add a literal here.
+ * Epic sitios-de-contenido-monetizables, SCM-10 CA-4: merged only once the
+ * capability is ON in PROD and its keys are loaded in the API.
+ */
+const { t, l } = useI18n(Astro.url.pathname, Astro.locals);
+
+const title = t('solutions-content-sites.title');
+const description = t('solutions-content-sites.description');
+const startHref = contentSitesUrl(Astro.locals);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: t('nav.solutions.contentSites'),
+    provider: { '@type': 'Organization', name: t('org.legalName'), url: siteOrigin(Astro.locals) },
+    description,
+    url: new URL(l('/solutions/content-sites/'), siteOrigin(Astro.locals)).toString(),
+    areaServed: t('solutions-content-sites.jsonld.areaServed'),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t('breadcrumb.home'), item: new URL(l('/'), siteOrigin(Astro.locals)).toString() },
+      { '@type': 'ListItem', position: 2, name: t('nav.solutions'), item: new URL(l('/solutions/'), siteOrigin(Astro.locals)).toString() },
+      { '@type': 'ListItem', position: 3, name: t('nav.solutions.contentSites') },
+    ],
+  },
+];
+
+type Item = { icon: IconName; title: string; description: string };
+
+const features: Item[] = [
+  { icon: 'layers', title: t('solutions-content-sites.feature.theme.title'), description: t('solutions-content-sites.feature.theme.desc') },
+  { icon: 'clipboard', title: t('solutions-content-sites.feature.pages.title'), description: t('solutions-content-sites.feature.pages.desc') },
+  { icon: 'indexing', title: t('solutions-content-sites.feature.search.title'), description: t('solutions-content-sites.feature.search.desc') },
+];
+
+const ways: Item[] = [
+  { icon: 'megaphone', title: t('solutions-content-sites.earn.ads.title'), description: t('solutions-content-sites.earn.ads.desc') },
+  { icon: 'link', title: t('solutions-content-sites.earn.referrals.title'), description: t('solutions-content-sites.earn.referrals.desc') },
+  { icon: 'store', title: t('solutions-content-sites.earn.store.title'), description: t('solutions-content-sites.earn.store.desc') },
+];
+
+const agentPoints = [
+  t('solutions-content-sites.agent.item.topics'),
+  t('solutions-content-sites.agent.item.budget'),
+  t('solutions-content-sites.agent.item.control'),
+];
+
+const directory: Item[] = [
+  { icon: 'home', title: t('solutions-content-sites.directory.listing.title'), description: t('solutions-content-sites.directory.listing.desc') },
+  { icon: 'shield', title: t('solutions-content-sites.directory.sources.title'), description: t('solutions-content-sites.directory.sources.desc') },
+  { icon: 'content', title: t('solutions-content-sites.directory.import.title'), description: t('solutions-content-sites.directory.import.desc') },
+];
+
+const steps = [
+  { label: t('solutions-content-sites.step.domain') },
+  { label: t('solutions-content-sites.step.theme') },
+  { label: t('solutions-content-sites.step.content') },
+  { label: t('solutions-content-sites.step.earn') },
+];
+---
+
+<BaseLayout title={title} description={description} ogImage="/og/default.png" jsonLd={jsonLd}>
+  <div class="page-top">
+    <div class="container">
+      <Breadcrumb items={[
+        { label: t('breadcrumb.home'), href: l('/') },
+        { label: t('nav.solutions'), href: l('/solutions/') },
+        { label: t('nav.solutions.contentSites') },
+      ]} />
+    </div>
+  </div>
+
+  <Hero
+    headline={t('solutions-content-sites.hero.headline')}
+    subheadline={t('solutions-content-sites.hero.subheadline')}
+    badge={t('solutions-content-sites.hero.badge')}
+    primaryCta={ctaTo(t('solutions-content-sites.hero.cta.primary'), startHref)}
+    secondaryCta={{ label: t('solutions-content-sites.hero.cta.secondary'), href: '#how-it-works' }}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="statement reveal">
+        <p class="eyebrow">{t('solutions-content-sites.whatYouGet.eyebrow')}</p>
+        <h2 class="statement__lead">{t('solutions-content-sites.whatYouGet.lead')}</h2>
+      </div>
+      <div class="features">
+        {features.map((item) => <Card icon={item.icon} title={item.title} description={item.description} class="reveal" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="earn">
+    <div class="container">
+      <div class="section__rule">
+        <p class="eyebrow">{t('solutions-content-sites.earn.eyebrow')}</p>
+      </div>
+      <div class="split">
+        <div class="split__copy reveal">
+          <h2>{t('solutions-content-sites.earn.title')}</h2>
+          <p>{t('solutions-content-sites.earn.desc')}</p>
+        </div>
+        <div class="ways">
+          {ways.map((item) => <Card icon={item.icon} title={item.title} description={item.description} headingLevel={3} class="reveal" />)}
+        </div>
+      </div>
+      <div class="note reveal">
+        <Icon name="shield" size={20} />
+        <div>
+          <p class="note__label">{t('solutions-content-sites.earn.noteLabel')}</p>
+          <p>{t('solutions-content-sites.earn.note')}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="agent">
+    <div class="container">
+      <div class="section__rule">
+        <p class="eyebrow">{t('solutions-content-sites.agent.eyebrow')}</p>
+      </div>
+      <div class="split">
+        <div class="split__copy reveal">
+          <h2>{t('solutions-content-sites.agent.title')}</h2>
+          <p>{t('solutions-content-sites.agent.desc')}</p>
+        </div>
+        <ul class="points">
+          {agentPoints.map((point) => <li class="reveal">{point}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="directory">
+    <div class="container">
+      <div class="intro reveal">
+        <p class="eyebrow">{t('solutions-content-sites.directory.eyebrow')}</p>
+        <h2>{t('solutions-content-sites.directory.title')}</h2>
+        <p>{t('solutions-content-sites.directory.desc')}</p>
+      </div>
+      <div class="features">
+        {directory.map((item) => <Card icon={item.icon} title={item.title} description={item.description} headingLevel={3} class="reveal" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section__rule">
+        <p class="eyebrow">{t('solutions-content-sites.howItWorks.eyebrow')}</p>
+      </div>
+      <h2 class="section__lead">{t('solutions-content-sites.howItWorks.lead')}</h2>
+      <ProcessSpine steps={steps} label={t('solutions-content-sites.howItWorks.aria')} />
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container">
+      <div class="next reveal">
+        <div>
+          <p class="eyebrow">{t('solutions-content-sites.next.eyebrow')}</p>
+          <h2 class="next__title">{t('solutions-content-sites.next.title')}</h2>
+          <p class="next__desc">{t('solutions-content-sites.next.desc')}</p>
+        </div>
+        <div class="next__actions">
+          {startHref && (
+            <a href={startHref} class="btn btn--primary">{t('solutions-content-sites.hero.cta.primary')}</a>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* The hero carries its own header offset, so it is neutralised below the
+     breadcrumb strip to avoid stacking two header heights of space. */
+  .page-top {
+    padding-top: calc(var(--header-offset) + var(--space-8));
+  }
+
+  .page-top + :global(.hero) {
+    padding-top: var(--space-6);
+  }
+
+  .statement {
+    max-width: 40rem;
+    margin-bottom: var(--space-12);
+  }
+
+  .statement__lead {
+    font-size: var(--text-4xl);
+    margin-top: var(--space-4);
+  }
+
+  .section__lead {
+    max-width: 34rem;
+    margin-bottom: var(--space-10);
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-6);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .split__copy h2 {
+    margin-block: var(--space-4);
+  }
+
+  .split__copy p {
+    margin: 0;
+  }
+
+  .ways {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .points {
+    display: grid;
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .points li {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+  }
+
+  .intro {
+    max-width: 40rem;
+    margin-bottom: var(--space-10);
+  }
+
+  .intro h2 {
+    margin-block: var(--space-4);
+  }
+
+  .intro p {
+    margin: 0;
+  }
+
+  .note {
+    margin-top: var(--space-10);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    color: var(--color-text-secondary);
+  }
+
+  .note :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--color-accent);
+  }
+
+  .note p {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .note__label {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .next__title {
+    font-size: var(--text-3xl);
+    margin-block: var(--space-4);
+  }
+
+  .next__desc {
+    max-width: 34rem;
+    margin: 0;
+  }
+
+  .next__actions {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  @media (min-width: 900px) {
+    #how-it-works :global(.spine) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .split {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+    }
+
+    .features {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .statement__lead {
+      font-size: var(--text-3xl);
+    }
+  }
+</style>
