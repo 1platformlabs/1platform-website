@@ -10,13 +10,24 @@ import { countsAsClick, reportHit } from '@lib/referrals'
  */
 export const prerender = false
 
+function asciiAddress(url: string): string | null {
+  try {
+    return new URL(url).href
+  } catch {
+    return null
+  }
+}
+
 export const GET: APIRoute = async ({ locals, params, request }) => {
   const found = await resolveModules(locals.tenant)
   const referral = found.outcome === 'resolved' ? found.modules.referrals.find((r) => r.name === params.name) : undefined
-  if (!referral) return new Response('Not Found\n', { status: 404, headers: { 'cache-control': 'no-store' } })
+  // A header only takes ASCII: `href` is the same address with its host and path encoded.
+  // As stored, an accent in it threw and the reader got a 500.
+  const destination = referral ? asciiAddress(referral.url) : null
+  if (!referral || !destination) return new Response('Not Found\n', { status: 404, headers: { 'cache-control': 'no-store' } })
   if (countsAsClick(request)) reportHit(locals.tenant.slug, referral.name)
   return new Response(null, {
     status: 302,
-    headers: { location: referral.url, 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' },
+    headers: { location: destination, 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' },
   })
 }

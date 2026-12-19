@@ -1,14 +1,14 @@
 ---
 /**
  * The directory on the home: search it, or go in by category or place. Drawn only for a
- * site that has one. Its read never takes the home down: without it, the search and the
- * categories are still here.
+ * site that has one. Its read never takes the home down nor makes it wait: without it,
+ * the search and the categories are still here.
  */
 import Places from '@components/editorial/directory/Places.astro';
 import SearchForm from '@components/editorial/directory/SearchForm.astro';
 import Icon from '@components/editorial/EditorialIcon.astro';
 import { capitalise, directoryPath } from '@lib/directory-view';
-import { resolveDirectory } from '@lib/site-directory';
+import { resolveDirectorySoon } from '@lib/site-directory';
 import type { DirectoryModule } from '@lib/site-modules';
 import { editorialStrings } from '@i18n/editorial';
 
@@ -19,7 +19,7 @@ const STATES = 6;
 const { directory } = Astro.props;
 const { tenant, locale } = Astro.locals;
 const s = editorialStrings(locale);
-const summary = await resolveDirectory(tenant.slug);
+const summary = await resolveDirectorySoon(tenant.slug);
 const found = summary.outcome === 'resolved' ? summary.value : null;
 const states = [...(found?.states ?? [])].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, STATES);
 // With the counts at hand, a category with nothing in it is not offered: it would be a 404.

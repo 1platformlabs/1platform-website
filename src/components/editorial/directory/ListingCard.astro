@@ -1,6 +1,6 @@
 ---
 /** One listing in a list. What is missing is said, never left out (SCM-07 CA-2). */
-import { listingPath, readablePhone } from '@lib/directory-view';
+import { listingPath, readablePhone, whatsappUrl } from '@lib/directory-view';
 import type { ListingCard } from '@lib/site-directory';
 import { editorialStrings } from '@i18n/editorial';
 
@@ -13,7 +13,7 @@ interface Props {
 const { listing, base, categoryName, headingLevel: Heading = 'h3' } = Astro.props;
 const s = editorialStrings(Astro.locals.locale);
 const names = listing.categories.flatMap((id) => categoryName(id) ?? []);
-const phone = listing.phones[0] ?? listing.whatsapp;
+const phone = listing.phones[0];
 ---
 
 <article class="listing-card" data-listing={listing.slug} data-quality={listing.complete ? 'complete' : 'partial'}>
@@ -21,6 +21,10 @@ const phone = listing.phones[0] ?? listing.whatsapp;
   <Heading><a href={listingPath(base, listing)}>{listing.name}</a></Heading>
   <dl>
     <div><dt>{s.addressLabel}</dt><dd>{listing.address ?? <span class="unconfirmed">{s.unconfirmed}</span>}<br />{listing.city.name}, {listing.state.name}</dd></div>
-    <div><dt>{s.phoneLabel(1)}</dt><dd>{phone ? <a href={`tel:${phone}`}>{readablePhone(phone)}</a> : <span class="unconfirmed">{s.unconfirmed}</span>}</dd></div>
+    {phone || !listing.whatsapp ? (
+      <div><dt>{s.phoneLabel(1)}</dt><dd>{phone ? <a href={`tel:${phone}`}>{readablePhone(phone)}</a> : <span class="unconfirmed">{s.unconfirmed}</span>}</dd></div>
+    ) : (
+      <div><dt>WhatsApp</dt><dd><a href={whatsappUrl(listing.whatsapp)}>{readablePhone(listing.whatsapp)}</a></dd></div>
+    )}
   </dl>
 </article>

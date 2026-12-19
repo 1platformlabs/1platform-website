@@ -17,9 +17,10 @@ const FICHA = '/clinicas/jalisco/guadalajara/sonrisa-norte/';
 const HOSTILE = 'Clínica </script><script>alert(1)</script> & <b>Hijos</b>';
 
 let reportStatus: number | null = null;
-let failing = false;
+let failing: number | 'hang' | null = null;
 const main = directory(sampleListings(), { reportStatus: () => reportStatus });
-const cae = directory(sampleListings(), { failWith: () => (failing ? 503 : null) });
+const cae = directory(sampleListings(), { failWith: () => failing });
+const cuelga = directory(sampleListings(), { failWith: () => failing });
 const grande = directory(Array.from({ length: 2_300 }, (_, i) => completeListing(`ficha-${i + 1}`, `Ficha ${i + 1}`)));
 const agotado = directory(sampleListings());
 const english = directory([...Array.from({ length: 6 }, (_, i) => completeListing(`clinic-${i}`, `Sample Clinic ${i}`)), partialListing('bare', 'Bare Clinic')], {
@@ -31,9 +32,11 @@ const sites: FakeSite[] = [
   moduleSite({ slug: 'bilingue', from: 'bilingual', modules: { directory: directory(sampleListings()) } }),
   moduleSite({ slug: 'health', from: 'bilingual', tenant: { locales: ['en'], default_locale: 'en' }, modules: { directory: english } }),
   moduleSite({ slug: 'sin-directorio', modules: { blocks: () => ADS } }),
+  moduleSite({ slug: 'solo-whatsapp', modules: { directory: directory([completeListing('solo', 'Solo mensajes', { phones: [] })]) } }),
   moduleSite({ slug: 'vacio', modules: { directory: directory([]) } }),
   moduleSite({ slug: 'pocas', modules: { blocks: () => ADS, directory: directory([1, 2, 3, 4].map((n) => completeListing(`c-${n}`, `Cuatro ${n}`))) } }),
   moduleSite({ slug: 'hostil', modules: { directory: directory([completeListing('hostil', HOSTILE, { description: '</script>\u2028' })]) } }),
+  moduleSite({ slug: 'cuelga', modules: { directory: cuelga } }),
   moduleSite({ slug: 'cae', modules: { directory: cae } }),
   moduleSite({ slug: 'grande', modules: { directory: grande } }),
   moduleSite({ slug: 'agotado', modules: { directory: agotado } }),
@@ -62,6 +65,17 @@ function post(path: string, site: string, body: string, headers: Record<string, 
     req.end(body);
   });
 }
+
+/** Runs `body` against a Core that answers what `answer` says, counting its reads. */
+async function withCore(answer: () => Response, body: (calls: string[]) => Promise<void>) {
+  const { __testing } = await import('../src/lib/site-directory');
+  const real = globalThis.fetch;
+  const calls: string[] = [];
+  globalThis.fetch = (async (url: string) => { calls.push(String(url)); return answer(); }) as typeof fetch;
+  __testing.reset();
+  try { await body(calls); } finally { globalThis.fetch = real; __testing.reset(); }
+}
+const json = (data: unknown, status = 200) => new Response(JSON.stringify({ data }), { status });
 
 test.describe('one listing', () => {
   test('SCM-07 CA-1 · what a person needs: the actions, the hours, the details, the sources, the neighbours', async () => {
@@ -158,6 +172,14 @@ test.describe('one listing', () => {
 });
 
 test.describe('lists', () => {
+  test('a card never calls a WhatsApp number a phone', async () => {
+    const { body } = await get('/clinicas/', 'solo-whatsapp');
+    expect(body).toContain('1 clínica');
+    const card = /<article class="listing-card"[\s\S]*?<\/article>/.exec((await get('/clinicas/jalisco/', 'solo-whatsapp')).body)![0];
+    expect(card).toContain('<dt>WhatsApp</dt><dd><a href="https://wa.me/523387654321">');
+    expect(card).not.toMatch(/Teléfono|tel:/);
+  });
+
   test('SCM-07 CA-3, CA-4 · state, city, category and category in a city, linked to each other', async () => {
     const cases: [string, string, boolean][] = [
       ['/clinicas/', 'Clínicas por estado, ciudad y categoría', true],
@@ -211,6 +233,18 @@ test.describe('lists', () => {
       '/clinicas/oaxaca/', '/clinicas/jalisco/leon/', '/clinicas/categoria/sin-fichas/', '/clinicas/categoria/cardiologia/jalisco/zapopan/',
       '/clinicas/categoria/', '/clinicas/categoria/dentales/jalisco/', '/clinicas/category/dentales/', '/clinicas/a/b/c/d/e/', '/clinicas/JALISCO/', '/otra-base/jalisco/',
     ]) expect((await get(path)).status, path).toBe(404);
+    // Longer than any name the Core can hold: no such address, and nothing asked.
+    const long = (n: number) => 'a'.repeat(n);
+    const before = main.reads!.length;
+    for (const path of [`/clinicas/${long(61)}/`, `/clinicas/jalisco/${long(61)}/`, `/clinicas/categoria/${long(41)}/`, `/clinicas/jalisco/guadalajara/${long(101)}/`]) expect((await get(path)).status, path).toBe(404);
+    expect(main.reads!.length).toBe(before);
+    expect(parseDirectory(['jalisco', 'guadalajara', long(100)], 'es')).not.toBeNull();
+    for (const rest of [[long(61)], ['jalisco', long(61)], ['categoria', long(41)], ['jalisco', 'guadalajara', long(101)]]) expect(parseDirectory(rest, 'es')).toBeNull();
+    // And if the limits ever part ways, the API's refusal is still «no such address».
+    await withCore(() => new Response(JSON.stringify({ detail: [] }), { status: 422 }), async () => {
+      const { resolveListing } = await import('../src/lib/site-directory');
+      expect((await resolveListing('limites', long(100))).outcome).toBe('absent');
+    });
     expect(parseDirectory(['category', 'x'], 'es')).toBeNull();
     expect(parseDirectory(['categoria', 'x'], 'en')).toBeNull();
     expect(parseDirectory(['category', 'x'], 'en')).toEqual({ kind: 'category', category: 'x' });
@@ -223,6 +257,9 @@ test.describe('lists', () => {
     expect(robotsOf(r.body)).toBe('noindex,follow');
     expect(r.body).not.toContain(CODE);
     expect(listed((await get('/clinicas/?q=cardi')).body).sort()).toEqual(['cardio-leon', 'sonrisa-norte']);
+    // Past the last page of results there is no page, as in any list.
+    expect(listed((await get('/clinicas/?q=dental&page=2')).body).length).toBeGreaterThan(0);
+    for (const path of ['/clinicas/?q=dental&page=9', '/clinicas/?q=zzzz&page=2']) expect((await get(path)).status, path).toBe(404);
     const searches = () => main.reads!.filter((read) => read.includes('q=')).length;
     const before = searches();
     await get('/clinicas/?q=dental');
@@ -303,25 +340,92 @@ test.describe('sitemap', () => {
 });
 
 test.describe('limits', () => {
-  test('T-31 · a site that spent its budget: 503 for what is not kept, its kept pages and the other sites go on', async () => {
-    expect((await get('/clinicas/jalisco/', 'agotado')).status).toBe(200);
-    const statuses: number[] = [];
-    for (let from = 0; from < 640; from += 20) {
-      statuses.push(...(await Promise.all(Array.from({ length: 20 }, (_, i) => get(`/clinicas/jalisco/guadalajara/inventada-${from + i}/`, 'agotado').then((r) => r.status)))));
-    }
-    expect(new Set(statuses)).toEqual(new Set([404, 503]));
-    expect(agotado.reads!.length).toBeLessThanOrEqual(600);
+  test('T-31, MEDIO-4 · invented listings and searches spend their own allowance, never the one of real pages nor of other sites', async () => {
+    const reads = agotado.reads!;
+    const batches = async (total: number, path: (n: number) => string) => {
+      const statuses: number[] = [];
+      for (let from = 0; from < total; from += 20) {
+        statuses.push(...(await Promise.all(Array.from({ length: 20 }, (_, i) => get(path(from + i), 'agotado').then((r) => r.status)))));
+      }
+      return statuses;
+    };
+    // The site has just started: no list was read, so it knows of no listing at all.
+    const invented = await batches(300, (n) => `/clinicas/jalisco/guadalajara/inventada-${n}/`);
+    expect(new Set(invented)).toEqual(new Set([404, 503]));
+    expect(reads.filter((r) => r.includes('inventada')).length).toBe(120);
     const refused = await get('/clinicas/jalisco/guadalajara/otra-mas/', 'agotado');
     expect(refused.status).toBe(503);
     expect(refused.headers['retry-after']).toBe('30');
     expect(refused.headers['cache-control']).toBe('no-store');
-    expect((await get('/clinicas/jalisco/', 'agotado')).status).toBe(200);
-    expect((await get('/clinicas/guanajuato/', 'bilingue')).status).toBe(200);
-    expect((await get('/', 'agotado')).status).toBe(200);
+    // The indexed ones were learnt from the sitemap when the allowance ran out.
+    await expect.poll(() => reads.some((r) => r.startsWith('/sitemap'))).toBe(true);
+    await expect.poll(async () => (await get('/clinicas/jalisco/guadalajara/dental-7/', 'agotado')).status).toBe(200);
+
+    const searches = await batches(160, (n) => `/clinicas/?q=palabra${n}`);
+    expect(new Set(searches)).toEqual(new Set([200, 503]));
+    expect(reads.filter((r) => r.includes('q=')).length).toBe(120);
+
+    // Invented places and page numbers are answered from the counts: not one read.
+    const before = reads.length;
+    for (const path of ['/clinicas/inventado/', '/clinicas/jalisco/inventada/', '/clinicas/categoria/inventada/', '/clinicas/jalisco/?page=900']) expect((await get(path, 'agotado')).status, path).toBe(404);
+    expect(reads.length).toBe(before);
+
+    for (const path of ['/clinicas/', '/clinicas/jalisco/guadalajara/', '/clinicas/jalisco/guadalajara/dental-9/', '/']) expect((await get(path, 'agotado')).status, path).toBe(200);
+    expect((await get('/clinicas/?q=leon', 'bilingue')).status).toBe(200);
+  });
+
+  test('T-31 · the main allowance: 600 reads a minute and site; what is kept and the other sites go on', async () => {
+    await withCore(() => json({ items: [], total: 0, page: 1, page_size: 24 }), async (calls) => {
+      const { resolveListings } = await import('../src/lib/site-directory');
+      const outcomes = await Promise.all(Array.from({ length: 605 }, (_, i) => resolveListings('gastado', { page: i + 1 })));
+      expect(outcomes.filter((r) => r.outcome === 'unavailable')).toHaveLength(5);
+      expect(calls).toHaveLength(600);
+      expect((await resolveListings('gastado', { page: 1 })).outcome).toBe('resolved');
+      expect((await resolveListings('otro', { page: 1 })).outcome).toBe('resolved');
+    });
+  });
+
+  test('ALTO-2 · a Core that hangs costs the home a moment, once, and the directory one wait per address', async () => {
+    failing = 'hang';
+    try {
+      const timed = async (path: string) => { const from = Date.now(); const r = await get(path, 'cuelga'); return { ...r, ms: Date.now() - from }; };
+      const first = await timed('/');
+      expect(first.status).toBe(200);
+      expect(first.body).toContain('data-home-directory');
+      expect(first.ms).toBeLessThan(1_500);
+      const listing = await timed(FICHA);
+      expect(listing.status).toBe(503);
+      for (const [path, status] of [['/', 200], [FICHA, 503], ['/blog/', 200]] as const) {
+        const again = await timed(path);
+        expect(again.status, path).toBe(status);
+        expect(again.ms, path).toBeLessThan(250);
+      }
+    } finally {
+      failing = null;
+    }
+  });
+
+  test('a failed read is not repeated for 30 s, and then it is', async () => {
+    let broken = true;
+    const realNow = Date.now;
+    let now = realNow();
+    Date.now = () => now;
+    try {
+      await withCore(() => (broken ? new Response('', { status: 503 }) : json({ listing: completeListing('una', 'Una'), nearby: [] })), async (calls) => {
+        const { resolveListing } = await import('../src/lib/site-directory');
+        for (let i = 0; i < 5; i++) expect((await resolveListing('memoria', 'una')).outcome).toBe('unavailable');
+        expect(calls).toHaveLength(1);
+        broken = false;
+        now += 31_000;
+        expect((await resolveListing('memoria', 'una')).outcome).toBe('resolved');
+      });
+    } finally {
+      Date.now = realNow;
+    }
   });
 
   test('the directory fails alone: its pages are 503, the home and the blog are not', async () => {
-    failing = true;
+    failing = 503;
     try {
       for (const path of ['/clinicas/', '/clinicas/jalisco/', FICHA, '/clinicas/?q=dental']) {
         const r = await get(path, 'cae');
@@ -333,7 +437,7 @@ test.describe('limits', () => {
       expect((await get('/blog/', 'cae')).status).toBe(200);
       expect((await get('/sitemap-index.xml', 'cae')).body).toContain('/sitemap-d-1.xml');
     } finally {
-      failing = false;
+      failing = null;
     }
   });
 
@@ -437,6 +541,27 @@ test.describe('reports', () => {
       expect(calls).toBe(1);
     } finally {
       globalThis.fetch = realFetch;
+    }
+  });
+
+  test('ALTO-1 · a flood of reports is refused here: at most 30 a minute and site reach the Core', async () => {
+    const { handleReportPost, __testing } = await import('../src/lib/listing-report');
+    const send = (site: string) =>
+      handleReportPost({
+        request: new Request('https://x.localhost/x/', { method: 'POST', body: new URLSearchParams(FORM), headers: JSON_SAME }),
+        locals: { tenant: { slug: site } },
+      } as never, 'sonrisa-norte', FICHA).then((r) => r.status);
+    __testing.reset();
+    try {
+      await withCore(() => new Response('{}', { status: 202 }), async (calls) => {
+        const statuses = await Promise.all(Array.from({ length: 100 }, () => send('inundado')));
+        expect(statuses.filter((x) => x === 202)).toHaveLength(30);
+        expect(statuses.filter((x) => x === 429)).toHaveLength(70);
+        expect(calls).toHaveLength(30);
+        expect(await send('tranquilo')).toBe(202);
+      });
+    } finally {
+      __testing.reset();
     }
   });
 

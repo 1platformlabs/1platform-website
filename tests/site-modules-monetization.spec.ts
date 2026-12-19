@@ -17,11 +17,12 @@ const READER = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac
 const referrals = [
   { name: 'hosting', url: 'https://destino.example/plan?ref=7', label: 'Hosting' },
   { name: 'hostil', url: 'javascript:alert(1)', label: 'x' },
+  { name: 'con-tilde', url: 'https://cafeteria-ñandú.example/menú?q=añejo', label: 'x' },
   { name: 'con-clave', url: 'https://user:pass@destino.example/', label: 'x' },
 ];
 const withLink = {
   ...ENTRIES.es.posts[0], slug: 'con-referido', translation_key: 'con-referido',
-  body: '## Opciones\n\nMira [este plan](/ir/hosting/), [el mismo, completo](https://uno.localhost/ir/hosting/), [otra lectura](/blog/numero-lote/) y [un sitio ajeno](https://otro.example/ir/hosting/).\n',
+  body: '## Opciones\n\nMira [este plan](/ir/hosting/), [el mismo, completo](https://uno.localhost/ir/hosting/), [con www](https://www.uno.localhost/ir/hosting/), [otra lectura](/blog/numero-lote/) y [un sitio ajeno](https://otro.example/ir/hosting/).\n',
 };
 
 let destination = 'https://destino.example/plan?ref=7';
@@ -133,6 +134,12 @@ test.describe('referrals', () => {
     expect(r.headers['cache-control']).toBe('no-store');
   });
 
+  test('a destination with accents travels encoded, not as a 500', async () => {
+    const r = await get('/ir/con-tilde/', 'uno', READER);
+    expect(r.status).toBe(302);
+    expect(r.headers.location).toBe('https://xn--cafeteria-and-rkb2l.example/men%C3%BA?q=a%C3%B1ejo');
+  });
+
   test('T-6 · invented, of another site, or with a hostile destination: the site 404', async () => {
     for (const [path, site] of [['/ir/inventado/', 'uno'], ['/ir/hosting/', 'dos'], ['/ir/hostil/', 'uno'], ['/ir/con-clave/', 'uno'], ['/en/ir/hosting/', 'dos']]) {
       const r = await get(path, site, READER);
@@ -146,6 +153,7 @@ test.describe('referrals', () => {
     expect(r.status).toBe(200);
     expect(r.body).toContain('<a href="/ir/hosting/" rel="sponsored nofollow">');
     expect(r.body).toContain('<a href="https://uno.localhost/ir/hosting/" rel="sponsored nofollow">');
+    expect(r.body).toContain('<a href="https://www.uno.localhost/ir/hosting/" rel="sponsored nofollow">');
     expect(r.body).toContain('<a href="/blog/numero-lote/">otra lectura</a>');
     expect(r.body).toContain('<a href="https://otro.example/ir/hosting/">');
     expect(count(r.body, 'data-referral-notice')).toBe(1);
@@ -297,4 +305,48 @@ test('SCM-02 CA-1 · past two minutes the answer is asked for, not handed out ol
     globalThis.fetch = real;
     __testing.editorials.reset();
   }
+});
+
+/** Runs `body` with a Core that answers what `answer` says, counting the reads it gets. */
+async function withCore(answer: (url: string) => Promise<Response> | Response, body: (reads: string[]) => Promise<void>) {
+  const { __testing } = await import('../src/lib/site-blog');
+  const real = globalThis.fetch;
+  const reads: string[] = [];
+  globalThis.fetch = (async (url: string) => { reads.push(String(url)); await new Promise((r) => setTimeout(r, 5)); return answer(String(url)); }) as typeof fetch;
+  const reset = () => { __testing.editorials.reset(); __testing.standardPages.reset(); };
+  reset();
+  try { await body(reads); } finally { globalThis.fetch = real; reset(); }
+}
+const json = (data: unknown, status = 200) => new Response(JSON.stringify({ data }), { status });
+
+test('100 readers when the two minutes are up cost ONE read; a removed block is forgotten and remembered as absent', async () => {
+  const { resolveEditorial, resolveEditorialWithin } = await import('../src/lib/site-blog');
+  let gone = false;
+  await withCore(() => (gone ? json({ code: 'site_unresolved' }, 404) : json({ categories: [], palette: {} })), async (reads) => {
+    const at = Date.now() - 400_000;
+    await resolveEditorialWithin('cien', 'es', 120_000, at);
+    expect(reads).toHaveLength(1);
+    const many = (now: number) => Promise.all(Array.from({ length: 100 }, () => resolveEditorialWithin('cien', 'es', 120_000, now)));
+    expect((await many(at + 130_000)).every((r) => r.outcome === 'resolved')).toBe(true);
+    expect(reads).toHaveLength(2);
+    gone = true;
+    expect((await many(at + 400_000)).every((r) => r.outcome === 'absent')).toBe(true);
+    expect(reads).toHaveLength(3);
+    // Nobody gets the old copy, and nobody asks again, for half a minute.
+    expect((await resolveEditorial('cien', 'es')).outcome).toBe('absent');
+    expect(reads).toHaveLength(3);
+  });
+});
+
+test('an edited privacy page reaches its first reader after hours without visits', async () => {
+  const { resolveStandardPage } = await import('../src/lib/site-blog');
+  let body = 'ANTES';
+  await withCore(() => json({ title: 'Privacidad', body }), async (reads) => {
+    const at = Date.now();
+    const read = async (now: number) => JSON.stringify(await resolveStandardPage('horas', 'es', 'privacy', now));
+    expect(await read(at)).toContain('ANTES');
+    body = 'DESPUES';
+    expect(await read(at + 5 * 3_600_000)).toContain('DESPUES');
+    expect(reads).toHaveLength(2);
+  });
 });

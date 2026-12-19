@@ -27,8 +27,10 @@ const searchable = fold(q).split(/[^\p{L}\p{N}]+/u).some((word) => word.length >
 
 const summary = await resolveDirectory(tenant.slug);
 const found = q && searchable ? await searchListings(tenant.slug, q, page) : null;
-const failed = !module || !editorial || summary.outcome !== 'resolved' || (found !== null && found.outcome === 'unavailable');
-const status = failed ? refuse(Astro, summary.outcome === 'absent' ? 'absent' : 'unavailable') : 200;
+// A page of results past the last one: there is no such page, as in any other list.
+const pastTheEnd = page > 1 && (!found || (found.outcome === 'resolved' && found.value.items.length === 0));
+const failed = !module || !editorial || summary.outcome !== 'resolved' || found?.outcome === 'unavailable' || pastTheEnd;
+const status = failed ? refuse(Astro, summary.outcome === 'absent' || pastTheEnd ? 'absent' : 'unavailable') : 200;
 const directory = summary.outcome === 'resolved' ? summary.value : null;
 const results = found?.outcome === 'resolved' ? found.value : null;
 
@@ -41,7 +43,7 @@ const indexable = !failed && !q && isIndexableList(directory?.indexableCount ?? 
 ---
 
 <EditorialLayout
-  title={status === 200 ? `${title} · ${tenant.brand_name}` : s.directoryError}
+  title={status === 200 ? `${title} · ${tenant.brand_name}` : status === 404 ? s.pageNotFoundTitle : s.directoryError}
   description={status === 200 ? s.directoryIntro(amount) : ''}
   editorial={editorial}
   route={path}

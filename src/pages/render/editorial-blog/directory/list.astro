@@ -12,7 +12,8 @@ import Unavailable from '@components/editorial/directory/Unavailable.astro';
 import EditorialLayout from '@layouts/EditorialLayout.astro';
 import { loadDirectoryPage, refuse } from '@lib/directory-page';
 import { capitalise, directoryPath, isIndexableList, pageOf, type Crumb } from '@lib/directory-view';
-import { resolveDirectory, resolveListings } from '@lib/site-directory';
+import type { Resolved } from '@lib/site-blog';
+import { listMayExist, resolveDirectory, resolveListings, type ListingPage } from '@lib/site-directory';
 import { editorialStrings } from '@i18n/editorial';
 
 const { tenant, locale, directoryRoute: route } = Astro.locals;
@@ -21,11 +22,11 @@ const s = editorialStrings(locale);
 const page = pageOf(Astro.url.searchParams);
 const { editorial, module, base, names } = await loadDirectoryPage(Astro);
 const { kind: _kind, ...where } = route;
-const [found, summary] = await Promise.all([
-  resolveListings(tenant.slug, { ...where, page }),
-  // Only a state needs it: the cities to go down to. Its absence never breaks the list.
-  route.kind === 'state' ? resolveDirectory(tenant.slug) : null,
-]);
+// The directory's counts say whether there is anything to ask for; without them, ask.
+const summary = await resolveDirectory(tenant.slug);
+const query = { ...where, page };
+const found: Resolved<ListingPage> =
+  summary.outcome === 'resolved' && !listMayExist(summary.value, query) ? { outcome: 'absent' } : await resolveListings(tenant.slug, query);
 const list = found.outcome === 'resolved' ? found.value : null;
 // A page past the end, or a category with nothing in that city, has nothing to show: 404.
 const empty = list !== null && list.items.length === 0;
@@ -46,7 +47,7 @@ if (list?.category) crumbs.push({ name: list.category.name, path: to({ kind: 'ca
 if (state && route.kind !== 'category-city') crumbs.push({ name: state.name, path: to({ kind: 'state', state: state.slug }) });
 if (state && city) crumbs.push({ name: route.kind === 'category-city' ? place : city.name, path: route.kind === 'category-city' ? path : to({ kind: 'city', state: state.slug, city: city.slug }) });
 
-const cities = summary?.outcome === 'resolved' ? summary.value.states.find((x) => x.slug === state?.slug)?.cities ?? [] : [];
+const cities = route.kind === 'state' && summary.outcome === 'resolved' ? summary.value.states.find((x) => x.slug === state?.slug)?.cities ?? [] : [];
 // Inside a city every category has its own address there.
 const categories = state && city
   ? (list?.categories ?? [])
@@ -58,7 +59,7 @@ const indexable = !failed && isIndexableList(list?.completeTotal ?? 0, page);
 ---
 
 <EditorialLayout
-  title={failed ? (status === 404 ? s.listingNotFound : s.directoryError) : `${heading}${page > 1 ? ` · ${s.pageN(page)}` : ''} · ${tenant.brand_name}`}
+  title={failed ? (status === 404 ? s.pageNotFoundTitle : s.directoryError) : `${heading}${page > 1 ? ` · ${s.pageN(page)}` : ''} · ${tenant.brand_name}`}
   description={failed ? '' : s.listDescription(amount, place || tenant.brand_name)}
   editorial={editorial}
   route={path}

@@ -7,25 +7,38 @@
  * are renewed. The price is declared: with the Core down the directory answers 503 after
  * two minutes, while the blog lives on its 24-hour copy.
  *
- * ONE read per key at a time, and a budget of 600 reads a minute PER SITE that only cache
- * misses spend: a directory being crawled cannot leave the other sites unread (R-6).
- * Every key starts with the site.
+ * ONE read per key at a time, and budgets PER SITE that only cache misses spend, so a
+ * directory being crawled cannot leave the other sites unread (R-6). There are three,
+ * because two of them can be spent by anyone with invented text: searches, and listings
+ * this process has no reason to believe exist. Neither can touch the one real pages use.
+ *
+ * A read that failed is not repeated for 30 s: with the Core hanging, every visit would
+ * otherwise wait out its whole deadline. Every key starts with the site.
  */
 import { SiteApiUnavailable } from './site-api'
-import { getJson, resolveCached, type Resolved } from './site-blog'
+import { ReadBudgetSpent, getJson, resolveCached, type Resolved } from './site-blog'
 import { isSlug, outboundUrl, readNamed, schemaTypeOf, text } from './site-modules'
-import { MissBudget, TenantCache } from './tenant-cache'
+import { SiteBudgets, TenantCache } from './tenant-cache'
 
 const FRESH_MS = 60_000
 const MAX_AGE_MS = 120_000
 const NEGATIVE_MS = 30_000
 const MAX_ENTRIES = 2_000
+const FAILURE_PAUSE_MS = 30_000
 const READS_PER_MINUTE = 600
+const SEARCHES_PER_MINUTE = 120
+const UNKNOWN_LISTINGS_PER_MINUTE = 120
+/** How long a page that can do without the directory waits for it. */
+const SOON_MS = 300
+/** Addresses of listings seen in an answer of the Core, all sites. */
+const MAX_KNOWN = 60_000
+const PRIME_INTERVAL_MS = 10 * 60_000
 /** Fewer letters than this match nothing in the Core (D-16): not worth a read. */
 export const MIN_QUERY = 3
 /** A list is indexed from this many complete listings on (D-13). */
 export const INDEXABLE_FROM = 5
 export const SITEMAP_PAGE = 1_000
+const LIST_PAGE = 24
 
 export interface Place { slug: string; name: string }
 export interface Counted { count: number; complete: number }
@@ -181,7 +194,7 @@ function listingPage(value: unknown): ListingPage {
   return {
     items: cards(raw.items),
     page: count(raw.page) || 1,
-    pages: Math.max(1, Math.ceil(total / (count(raw.page_size) || 24))),
+    pages: Math.max(1, Math.ceil(total / (count(raw.page_size) || LIST_PAGE))),
     total,
     completeTotal: count(raw.complete_total),
     state: place(raw.state),
@@ -241,22 +254,67 @@ function sitemapPage(value: unknown): SitemapPage {
 
 // ── cache and budget ────────────────────────────────────────────────────────
 const cache = new TenantCache<unknown>(FRESH_MS, MAX_AGE_MS, NEGATIVE_MS, MAX_ENTRIES)
-/** One per site that asked; its size is the number of sites with a directory. */
-const budgets = new Map<string, MissBudget>()
+const reads = new SiteBudgets(READS_PER_MINUTE)
+const searches = new SiteBudgets(SEARCHES_PER_MINUTE)
+const unknownListings = new SiteBudgets(UNKNOWN_LISTINGS_PER_MINUTE)
 
-function spend(site: string): void {
-  let budget = budgets.get(site)
-  if (!budget) budgets.set(site, (budget = new MissBudget(READS_PER_MINUTE)))
-  if (!budget.allow(Date.now())) throw new SiteApiUnavailable(`directory read budget spent for ${site}`)
+type Budget = Pick<SiteBudgets, 'allow'>
+
+function spend(budget: Budget, site: string): void {
+  if (!budget.allow(site)) throw new ReadBudgetSpent(`directory read budget spent for ${site}`)
 }
 
 async function read<T>(site: string, path: string, parse: (data: unknown) => T): Promise<T | null> {
-  const data = await getJson(`/sites/${encodeURIComponent(site)}/directory${path}`)
+  const data = await getJson(`/sites/${encodeURIComponent(site)}/directory${path}`, { invalidIsAbsent: true })
   return data === null ? null : parse(data)
 }
 
+// ── listings known to exist ─────────────────────────────────────────────────
+/**
+ * `site/listing` of every listing the Core has named: in a list, a search, the sitemap or
+ * a listing's neighbours. Readers and crawlers arrive through those, so a real address is
+ * almost always here, and an invented one never is. Only the Core adds to it.
+ */
+const known = new Set<string>()
+const lastPrimed = new Map<string, number>()
+
+function learn(site: string, listings: readonly { slug: string }[]): void {
+  for (const { slug } of listings) {
+    const key = `${site}/${slug}`
+    known.delete(key)
+    known.add(key)
+  }
+  for (const oldest of known) {
+    if (known.size <= MAX_KNOWN) break
+    known.delete(oldest)
+  }
+}
+
+/**
+ * Learns every indexed listing of a site from its sitemap. Only when the allowance for
+ * unknown ones ran out — someone is inventing addresses — and at most every 10 minutes:
+ * from then on the real ones stop depending on that allowance.
+ */
+function prime(site: string, now: number): void {
+  if (now - (lastPrimed.get(site) ?? 0) < PRIME_INTERVAL_MS) return
+  lastPrimed.set(site, now)
+  void (async () => {
+    for (let page = 1, pages = 1; page <= pages; page++) {
+      spend(reads, site)
+      const found = await read(site, `/sitemap?page=${page}`, sitemapPage)
+      if (!found) return
+      learn(site, found.items)
+      pages = Math.min(20, Math.ceil(found.total / SITEMAP_PAGE))
+    }
+  })().catch((err: unknown) => {
+    // Try again in half a minute, not on the next invented address.
+    lastPrimed.set(site, now - PRIME_INTERVAL_MS + FAILURE_PAUSE_MS)
+    console.warn('[directory] could not learn the listings of slug=%s reason=%s', site, String(err))
+  })
+}
+
 /** A 404 while renewing drops the copy (a hidden listing), and is remembered for 30 s. */
-function cached<T>(site: string, path: string, parse: (data: unknown) => T): Promise<Resolved<T>> {
+function cached<T>(site: string, path: string, parse: (data: unknown) => T, budget: Budget = reads): Promise<Resolved<T>> {
   const key = `${site}:${path}`
   const now = Date.now()
   // Only a key with no usable copy costs budget; renewing one behind a reader does not.
@@ -265,16 +323,44 @@ function cached<T>(site: string, path: string, parse: (data: unknown) => T): Pro
     cache as TenantCache<T>,
     key,
     async () => {
-      if (isMiss) spend(site)
+      if (isMiss) spend(budget, site)
       return read(site, path, parse)
     },
     now,
-    true,
-    true,
+    { rememberAbsent: true, evictWhenAbsent: true, failurePauseMs: FAILURE_PAUSE_MS },
   )
 }
 
 export const resolveDirectory = (site: string): Promise<Resolved<DirectorySummary>> => cached(site, '', summary)
+
+/**
+ * The same, for a page that is whole without it (the home): it waits a moment and goes on.
+ * The read is not dropped — it fills the cache for the next visit.
+ */
+export async function resolveDirectorySoon(site: string): Promise<Resolved<DirectorySummary>> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<Resolved<DirectorySummary>>((resolve) => {
+    timer = setTimeout(() => resolve({ outcome: 'unavailable', reason: 'the directory took too long for this page' }), SOON_MS)
+  })
+  try {
+    return await Promise.race([resolveDirectory(site), late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/**
+ * Could this list have anything in it, by the directory's own counts? Decided before
+ * asking for it, so invented places and page numbers cost nothing.
+ */
+export function listMayExist(directory: DirectorySummary, query: ListingQuery): boolean {
+  const state = query.state ? directory.states.find((s) => s.slug === query.state) : undefined
+  const city = query.city ? state?.cities.find((c) => c.slug === query.city) : undefined
+  const category = query.category ? directory.categories.find((c) => c.id === query.category) : undefined
+  if ((query.state && !state) || (query.city && !city) || (query.category && !category)) return false
+  const most = Math.min(...[state, city, category].flatMap((x) => (x ? [x.count] : [])), directory.total)
+  return query.page <= Math.ceil(most / LIST_PAGE)
+}
 
 export interface ListingQuery { state?: string; city?: string; category?: string; page: number }
 
@@ -284,24 +370,62 @@ export function resolveListings(site: string, query: ListingQuery): Promise<Reso
   if (query.state) params.set('state', query.state)
   if (query.city) params.set('city', query.city)
   params.set('page', String(query.page))
-  return cached(site, `/listings?${params}`, listingPage)
+  return cached(site, `/listings?${params}`, (data) => learned(site, listingPage(data)))
+}
+
+function learned(site: string, page: ListingPage): ListingPage {
+  learn(site, page.items)
+  return page
 }
 
 /** Search results are never kept (D-16): a query is anyone's text, and keys are finite. */
 export async function searchListings(site: string, q: string, page: number): Promise<Resolved<ListingPage>> {
   try {
-    spend(site)
-    const found = await read(site, `/listings?${new URLSearchParams({ q, page: String(page) })}`, listingPage)
+    spend(searches, site)
+    const found = await read(site, `/listings?${new URLSearchParams({ q, page: String(page) })}`, (data) => learned(site, listingPage(data)))
     return found ? { outcome: 'resolved', value: found } : { outcome: 'absent' }
   } catch (err) {
     return { outcome: 'unavailable', reason: err instanceof Error ? err.message : String(err) }
   }
 }
 
-export const resolveListing = (site: string, slug: string): Promise<Resolved<ListingDetail>> =>
-  cached(site, `/listings/${encodeURIComponent(slug)}`, detail)
+/** The allowance of listings nobody named yet; running out of it is what sets `prime` off. */
+const unknown: Budget = {
+  allow(site) {
+    const allowed = unknownListings.allow(site)
+    if (!allowed) prime(site, Date.now())
+    return allowed
+  },
+}
+
+export async function resolveListing(site: string, slug: string): Promise<Resolved<ListingDetail>> {
+  const found = await cached(
+    site,
+    `/listings/${encodeURIComponent(slug)}`,
+    (data) => {
+      const value = detail(data)
+      learn(site, [value.listing, ...value.nearby])
+      return value
+    },
+    known.has(`${site}/${slug}`) ? reads : unknown,
+  )
+  if (found.outcome === 'absent') known.delete(`${site}/${slug}`)
+  return found
+}
 
 export const resolveSitemapPage = (site: string, page: number): Promise<Resolved<SitemapPage>> =>
-  cached(site, `/sitemap?page=${page}`, sitemapPage)
+  cached(site, `/sitemap?page=${page}`, (data) => {
+    const value = sitemapPage(data)
+    learn(site, value.items)
+    return value
+  })
 
-export const __testing = { cache, budgets, reset: () => { cache.reset(); budgets.clear() } }
+export const __testing = {
+  cache,
+  reset: () => {
+    cache.reset()
+    for (const budget of [reads, searches, unknownListings]) budget.reset()
+    known.clear()
+    lastPrimed.clear()
+  },
+}

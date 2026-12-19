@@ -27,7 +27,8 @@ export interface FakeDirectory {
   reads?: string[];
   reports?: Record<string, unknown>[];
   reportStatus?: () => number | null;
-  failWith?: () => number | null;
+  /** Answer every read with this status; `'hang'` never answers. */
+  failWith?: () => number | 'hang' | null;
 }
 
 export interface FakeModules {
@@ -43,6 +44,8 @@ export interface FakeModules {
 }
 
 type Answer = { status: number; data?: unknown } | 'hang';
+const RANK = { complete: 0, partial: 1, basic: 2 };
+const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const ORDER: Record<string, number> = { about: 0, contact: 1, privacy: 2 };
 const PAGE = 24;
 const live = (d: FakeDirectory) => d.listings.filter((l) => l.status === 'published');
@@ -79,7 +82,7 @@ function group<T extends { slug: string; name: string }>(items: FakeListing[], o
     entry.items.push(l);
     out.set(place.slug, entry);
   }
-  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return [...out.values()].sort((a, b) => compare(a.slug, b.slug));
 }
 
 const categoryCounts = (d: FakeDirectory, items: FakeListing[]) =>
@@ -91,16 +94,24 @@ const categoryCounts = (d: FakeDirectory, items: FakeListing[]) =>
 function directoryAnswer(d: FakeDirectory, path: string, query: URLSearchParams, method: string, body: string): Answer {
   const missing: Answer = { status: 404, data: { code: 'site_listing_not_found' } };
   const failure = d.failWith?.();
-  if (failure) return { status: failure };
-  const place = (l: FakeListing) => `${l.state.slug}/${l.city.slug}/${l.name}`;
-  const all = live(d).sort((a, b) => place(a).localeCompare(place(b)));
+  if (failure) return failure === 'hang' ? 'hang' : { status: failure };
+  // Complete first, then by place and name (`PUBLIC_SORT` of the Core).
+  const all = live(d).sort(
+    (a, b) =>
+      RANK[a.quality] - RANK[b.quality] || compare(a.state.slug, b.state.slug) || compare(a.city.slug, b.city.slug) || compare(a.name, b.name) || compare(a.slug, b.slug),
+  );
+  // FastAPI's own refusal of a value out of its limits, before any code of the Core runs.
+  const invalid: Answer = { status: 422 };
+  const fits = (value: string | null, max: number) => value === null || (value.length >= 1 && value.length <= max);
+  const number = query.get('page') ?? '1';
+  if (!/^\d+$/.test(number) || Number(number) < 1 || Number(number) > 1000) return invalid;
 
   if (path === '/reports' && method === 'POST') {
     const status = d.reportStatus?.();
     if (status) return { status, data: { code: 'site_listing_report_limit' } };
     const report = JSON.parse(body || '{}');
     if (!all.some((l) => l.slug === report.listing)) return missing;
-    if (!['data', 'claim'].includes(report.kind) || String(report.message ?? '').length < 3) return { status: 422, data: { code: 'site_listing_invalid' } };
+    if (!['data', 'claim'].includes(report.kind) || String(report.message ?? '').trim().length < 3 || /</.test(report.message) || (report.email && !/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(report.email))) return { status: 422, data: { code: 'site_listing_invalid' } };
     (d.reports ??= []).push(report);
     return { status: 202, data: { code: 'site_listing_report_received' } };
   }
@@ -120,6 +131,7 @@ function directoryAnswer(d: FakeDirectory, path: string, query: URLSearchParams,
   }
   if (path === '/listings') {
     const [state, city, category, q] = ['state', 'city', 'category', 'q'].map((k) => query.get(k));
+    if (!fits(state, 60) || !fits(city, 60) || !fits(category, 40) || (q ?? '').length > 80) return invalid;
     if (city && !state) return missing;
     const inPlace = all.filter((l) => (!state || l.state.slug === state) && (!city || l.city.slug === city));
     let items = category ? inPlace.filter((l) => l.categories.includes(category)) : inPlace;
@@ -128,7 +140,7 @@ function directoryAnswer(d: FakeDirectory, path: string, query: URLSearchParams,
       const words = fold(q).split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
       const names = new Map(d.categories.map((c) => [c.id, c.name]));
       items = items.filter((l) => {
-        const tokens = fold([l.name, l.city.name, ...l.categories.map((c) => names.get(c) ?? '')].join(' ')).split(/[^a-z0-9]+/);
+        const tokens = fold([l.name, l.city.name, l.state.name, ...l.categories.map((c) => names.get(c) ?? '')].join(' ')).split(/[^a-z0-9]+/);
         return words.length > 0 && words.every((w) => tokens.some((t) => t.startsWith(w)));
       });
     }
@@ -142,32 +154,36 @@ function directoryAnswer(d: FakeDirectory, path: string, query: URLSearchParams,
       data: {
         items: items.slice((page - 1) * PAGE, page * PAGE).map(card), page, page_size: PAGE, total: items.length, complete_total: complete(items),
         state: state ? inPlace[0].state : null, city: city ? inPlace[0].city : null,
-        category: d.categories.find((c) => c.id === category) ?? null, categories: state ? categoryCounts(d, inPlace) : [],
+        category: d.categories.find((c) => c.id === category) ?? null, categories: state ? categoryCounts(d, inPlace).sort((a, b) => compare(a.id, b.id)) : [],
       },
     };
   }
   const one = /^\/listings\/([^/]+)$/.exec(path);
   if (one) {
+    if (!fits(decodeURIComponent(one[1]), 100)) return invalid;
     const l = all.find((x) => x.slug === one[1]);
     if (!l) return missing;
     const { lat, lng, website, description, attributes, faq, facts, updated_at } = l;
-    const nearby = all.filter((x) => x.slug !== l.slug && x.state.slug === l.state.slug && x.city.slug === l.city.slug).slice(0, 5).map(card);
+    // One category at a time in the city, then the city, then the state.
+    const inCity = (x: FakeListing) => x.state.slug === l.state.slug && x.city.slug === l.city.slug;
+    const steps = [...l.categories.map((c) => (x: FakeListing) => inCity(x) && x.categories.includes(c)), inCity, (x: FakeListing) => x.state.slug === l.state.slug];
+    const others = all.filter((x) => x.slug !== l.slug);
+    const nearby = [...new Set(steps.flatMap((step) => others.filter(step)))].slice(0, 5).map(card);
     return { status: 200, data: { listing: { ...card(l), lat, lng, website, description, attributes, faq, facts, updated_at }, nearby } };
   }
   if (path === '/sitemap') {
     const page = Number(query.get('page') ?? '1');
-    const items = all.filter((l) => l.quality === 'complete');
+    const items = all.filter((l) => l.quality === 'complete').sort((a, b) => compare(a.slug, b.slug));
     const lists: { category: string | null; state: string | null; city: string | null }[] = [];
     const add = (subset: FakeListing[], entry: (typeof lists)[number]) => { if (complete(subset) >= 5) lists.push(entry); };
     if (page === 1) {
-      for (const s of group(all, (l) => l.state)) {
-        add(s.items, { category: null, state: s.slug, city: null });
-        for (const c of group(s.items, (l) => l.city)) {
-          add(c.items, { category: null, state: s.slug, city: c.slug });
-          for (const k of d.categories) add(c.items.filter((l) => l.categories.includes(k.id)), { category: k.id, state: s.slug, city: c.slug });
-        }
-      }
-      for (const k of d.categories) add(all.filter((l) => l.categories.includes(k.id)), { category: k.id, state: null, city: null });
+      const states = group(all, (l) => l.state);
+      const cities = states.flatMap((s) => group(s.items, (l) => l.city).map((c) => ({ state: s.slug, city: c.slug, items: c.items })));
+      const categories = d.categories.map((k) => k.id).sort(compare);
+      for (const s of states) add(s.items, { category: null, state: s.slug, city: null });
+      for (const c of cities) add(c.items, { category: null, state: c.state, city: c.city });
+      for (const k of categories) add(all.filter((l) => l.categories.includes(k)), { category: k, state: null, city: null });
+      for (const k of categories) for (const c of cities) add(c.items.filter((l) => l.categories.includes(k)), { category: k, state: c.state, city: c.city });
     }
     return {
       status: 200,

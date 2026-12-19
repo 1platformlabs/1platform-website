@@ -93,7 +93,7 @@ const outcome = takeReportOutcome(Astro);
   adsEligible={Boolean(listing?.complete)}
 >
   <div class="wrap">
-    {failed || !listing || !module ? <Unavailable status={status === 404 ? 404 : 503} base={base} /> : (
+    {failed || !listing || !module ? <Unavailable status={status === 404 ? 404 : 503} base={base} what="listing" /> : (
       <>
         <Crumbs crumbs={crumbs} />
         <article class="listing" data-listing-page={listing.slug} data-quality={listing.complete ? 'complete' : 'partial'}>

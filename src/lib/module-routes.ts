@@ -16,12 +16,10 @@
  */
 import reserved from '../data/reserved_site_paths.json' with { type: 'json' }
 import type { SiteTenant } from './site-api'
-import { resolveEditorialWithin } from './site-blog'
+import { MODULES_MAX_AGE_MS, resolveEditorialWithin } from './site-blog'
 import { localeForRequest, makeLocalizePath } from './site-locale'
 import { STANDARD_PAGE_KEYS, isSlug, modulesOf, type SiteModules, type StandardPageKey } from './site-modules'
 
-/** A change made in the panel is visible within this, even on a site nobody visits. */
-const MODULES_MAX_AGE_MS = 120_000
 const RESERVED = new Set<string>(reserved)
 
 export type ModulesFound = { outcome: 'resolved'; modules: SiteModules } | { outcome: 'unavailable' }
@@ -49,8 +47,21 @@ export type DirectoryRoute =
 export const categorySegment = (locale: string): string => (locale === 'en' ? 'category' : 'categoria')
 const CATEGORY_SEGMENTS = new Set(['categoria', 'category'])
 
+/** The longest each name can be in the Core; past it the address names nothing. */
+const MAX_PLACE = 60
+const MAX_CATEGORY = 40
+const MAX_LISTING = 100
+
 /** `null` when the segments are not a directory address at all. */
 export function parseDirectory(rest: readonly string[], locale: string): DirectoryRoute | null {
+  const route = splitDirectory(rest, locale)
+  if (!route) return null
+  const { state = '', city = '', category = '', listing = '' } = route as Partial<Record<'state' | 'city' | 'category' | 'listing', string>>
+  const fits = state.length <= MAX_PLACE && city.length <= MAX_PLACE && category.length <= MAX_CATEGORY && listing.length <= MAX_LISTING
+  return fits ? route : null
+}
+
+function splitDirectory(rest: readonly string[], locale: string): DirectoryRoute | null {
   if (rest.length === 0) return { kind: 'home' }
   const [first, second, third, fourth] = rest
   if (CATEGORY_SEGMENTS.has(first)) {

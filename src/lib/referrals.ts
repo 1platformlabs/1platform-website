@@ -7,11 +7,10 @@
  * redirect.
  */
 import { API_TIMEOUT_MS, apiBaseUrl } from './site-api'
-import { MissBudget } from './tenant-cache'
+import { SiteBudgets } from './tenant-cache'
 
 /** Same ceiling the Core applies per site; past it a call would only collect a 429. */
-const HITS_PER_MINUTE = 600
-const budgets = new Map<string, MissBudget>()
+const budgets = new SiteBudgets(600)
 
 /** `cubot` is a phone maker, not a robot. */
 const ROBOT = /(?<!cu)bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|monitor|curl|wget|python|httpclient|headless|lighthouse/i
@@ -31,9 +30,7 @@ export function countsAsClick(request: Request): boolean {
  * prevents it here is a listener of the adapter this module should not depend on.
  */
 export function reportHit(siteSlug: string, name: string, now = Date.now()): void {
-  let budget = budgets.get(siteSlug)
-  if (!budget) budgets.set(siteSlug, (budget = new MissBudget(HITS_PER_MINUTE)))
-  if (!budget.allow(now)) return
+  if (!budgets.allow(siteSlug, now)) return
   fetch(`${apiBaseUrl()}/api/v1/sites/${encodeURIComponent(siteSlug)}/referrals/${encodeURIComponent(name)}/hit`, {
     method: 'POST',
     signal: AbortSignal.timeout(API_TIMEOUT_MS),
@@ -51,14 +48,15 @@ export function reportHit(siteSlug: string, name: string, now = Date.now()): voi
 /**
  * Marks every link to `/ir/…` of a body ALREADY accepted by `renderedBodyIsSafe` — never
  * before: that check refuses any attribute but `href`, and must keep doing so. The full
- * address of the same site counts too.
+ * address of the same site counts too, with or without `www.` (the server redirects it).
  */
 export function decorateReferrals(html: string, domain: string): { html: string; found: boolean } {
   let found = false
-  const own = `https://${domain}/ir/`
+  const bare = domain.toLowerCase().replace(/^www\./, '')
+  const own = [`https://${bare}/ir/`, `https://www.${bare}/ir/`]
   const out = html.replace(/<a href=(["'])([^"'<>]*)\1>/g, (whole, quote: string, href: string) => {
     const target = href.trim()
-    if (!target.startsWith('/ir/') && !target.toLowerCase().startsWith(own)) return whole
+    if (!target.startsWith('/ir/') && !own.some((address) => target.toLowerCase().startsWith(address))) return whole
     found = true
     return `<a href=${quote}${href}${quote} rel="sponsored nofollow">`
   })

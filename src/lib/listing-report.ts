@@ -8,11 +8,15 @@
 import type { AstroGlobal } from 'astro'
 import { sameOrigin } from './editorial-page'
 import { API_TIMEOUT_MS, apiBaseUrl } from './site-api'
+import { SiteBudgets } from './tenant-cache'
 
 const REPORT_COOKIE = 'ed_report'
+/** The Core takes 60 an hour per site; a flood is refused here, without a call for each one. */
+const budgets = new SiteBudgets(30)
 export type ReportOutcome = 'ok' | 'limit' | 'error'
 
 async function send(site: string, report: Record<string, string>): Promise<number> {
+  if (!budgets.allow(site)) return 429
   try {
     const response = await fetch(`${apiBaseUrl()}/api/v1/sites/${encodeURIComponent(site)}/directory/reports`, {
       method: 'POST',
@@ -54,3 +58,5 @@ export function takeReportOutcome(astro: AstroGlobal): ReportOutcome | null {
   if (value) astro.cookies.delete(REPORT_COOKIE, { path: '/' })
   return value === 'ok' || value === 'limit' || value === 'error' ? value : null
 }
+
+export const __testing = { reset: () => budgets.reset() }
