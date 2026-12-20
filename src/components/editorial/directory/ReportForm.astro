@@ -44,7 +44,11 @@ const said = { ok: s.reportOk, limit: s.reportLimit, error: s.reportError };
       status.textContent = '';
       let outcome = 'error';
       try {
-        const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          headers: { accept: 'application/json', 'content-type': 'application/json' },
+        });
         outcome = response.status === 202 ? 'ok' : response.status === 429 ? 'limit' : 'error';
         if (outcome === 'ok') form.reset();
       } catch {

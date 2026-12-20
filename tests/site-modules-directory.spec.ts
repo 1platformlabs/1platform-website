@@ -523,6 +523,20 @@ test.describe('reports', () => {
     expect(main.reports).toEqual([]);
   });
 
+  test('E2E · a reader whose browser sends no Sec-Fetch-Site (plain http, older browsers) is heard', async () => {
+    // Behind the proxy the adapter builds `request.url` on localhost; the reader's Origin is
+    // the site's own host. Measured on the bench: 403 «Cross-site POST form submissions…».
+    main.reports!.length = 0;
+    const json = JSON.stringify({ kind: 'claim', message: 'Este negocio es mío', email: 'duena@example.com' });
+    const own = { accept: 'application/json', 'content-type': 'application/json', origin: 'http://salud.localhost' };
+    expect((await post(FICHA, 'salud', json, own)).status).toBe(202);
+    expect(main.reports).toEqual([{ listing: 'sonrisa-norte', kind: 'claim', message: 'Este negocio es mío', email: 'duena@example.com' }]);
+    // Another site's page, same body, no Sec-Fetch-Site: still refused, and the Core never hears.
+    expect([400, 403]).toContain((await post(FICHA, 'salud', json, { ...own, origin: 'https://evil.example' })).status);
+    expect((await post(FICHA, 'salud', json, { accept: 'application/json', 'content-type': 'application/json' })).status).toBe(400);
+    expect(main.reports!.length).toBe(1);
+  });
+
   test('the handler refuses another origin by itself, before the Core hears of it', async () => {
     // The framework answers 403 first on the served site, so this barrier is measured alone.
     const { handleReportPost } = await import('../src/lib/listing-report');
@@ -575,6 +589,8 @@ test.describe('reports', () => {
   });
 
   test('with JavaScript it answers in place', async () => {
+    // `*.localhost` is a secure context, so Chromium sends `Sec-Fetch-Site` here; the reader whose
+    // browser does not is covered request by request in the test above (E2E bench, 2026-12-20).
     const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP *.localhost 127.0.0.1'] });
     try {
       const page = await (await browser.newContext()).newPage();

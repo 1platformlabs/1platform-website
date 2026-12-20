@@ -43,8 +43,13 @@ export function sameOrigin(request: Request): boolean {
   if (site) return site === 'same-origin'
   const origin = request.headers.get('origin')
   if (!origin) return false
+  // The site's address is the Host the reader asked for (nginx forwards it), never
+  // `request.url`: without `allowedDomains` the adapter builds that one on `localhost`, so a
+  // reader whose browser sends no `Sec-Fetch-Site` (plain http, older browsers) was refused.
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host')
+  if (!host) return false
   try {
-    return new URL(origin).host === new URL(request.url).host
+    return new URL(origin).host === host.split(',')[0].trim()
   } catch {
     return false
   }

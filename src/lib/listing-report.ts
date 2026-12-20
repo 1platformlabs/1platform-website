@@ -31,11 +31,25 @@ async function send(site: string, report: Record<string, string>): Promise<numbe
   }
 }
 
+/**
+ * The form posted without JavaScript, or the same fields as JSON from the script. JSON is not a
+ * form content type, so the framework's own cross-site check (which reads `request.url`, built on
+ * `localhost` behind the proxy) does not refuse a reader whose browser sends no `Sec-Fetch-Site`;
+ * a cross-site page cannot send it either without a CORS preflight, and `sameOrigin` still runs.
+ */
+async function readReport(request: Request): Promise<{ get(key: string): unknown } | null> {
+  if ((request.headers.get('content-type') ?? '').includes('application/json')) {
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
+    return body && typeof body === 'object' ? { get: (key: string) => body[key] } : null
+  }
+  return request.formData().catch(() => null)
+}
+
 export async function handleReportPost(astro: AstroGlobal, listing: string, backTo: string): Promise<Response> {
   const { request } = astro
   let status = 400
   if (sameOrigin(request)) {
-    const form = await request.formData().catch(() => null)
+    const form = await readReport(request)
     const message = String(form?.get('message') ?? '').trim().slice(0, 1_000)
     const email = String(form?.get('email') ?? '').trim().slice(0, 254)
     const kind = form?.get('kind') === 'claim' ? 'claim' : 'data'
