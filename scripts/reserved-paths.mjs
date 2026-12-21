@@ -46,7 +46,8 @@ export async function reservedPaths(root = ROOT) {
     names.add(first)
     if (locales.includes(first) && second) names.add(second)
   }
-  return [...names].sort()
+  // Same order as the default sort (UTF-16 code units), spelled out: the file is copied to the Core byte for byte.
+  return [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 }
 
 export const serialise = (names) => `${JSON.stringify(names, null, 2)}\n`
