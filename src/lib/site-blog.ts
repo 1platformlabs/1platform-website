@@ -21,6 +21,7 @@ import { manifestSource } from '../data/site-tenants'
 import { bodyHasRawHtml } from './body-safety'
 import { repoPage, repoPost } from './blog-repo-source'
 import { apiBaseUrl, API_TIMEOUT_MS, SiteApiUnavailable } from './site-api'
+import { visitorHeaders } from './site-visitor'
 import { MissBudget, TenantCache } from './tenant-cache'
 
 export interface BlogCard {
@@ -91,7 +92,11 @@ async function getJson(path: string): Promise<unknown | null> {
   const url = `${apiBaseUrl()}/api/v1${path}`
   let response: Response
   try {
-    response = await fetch(url, { signal: AbortSignal.timeout(API_TIMEOUT_MS), headers: { accept: 'application/json' } })
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
+      // api#1294: the visitor this read is for, signed, so the Core's ceiling is theirs.
+      headers: { accept: 'application/json', ...visitorHeaders('GET', url) },
+    })
   } catch (cause) {
     throw new SiteApiUnavailable(`could not reach the site API for ${path}`, cause)
   }

@@ -6,6 +6,7 @@
  */
 import type { AstroGlobal } from 'astro'
 import { apiBaseUrl, API_TIMEOUT_MS } from './site-api'
+import { visitorHeaders } from './site-visitor'
 import { resolveArchive, resolveEditorial, type BlogCard, type Editorial } from './site-blog'
 
 export const FLASH_COOKIE = 'ed_newsletter'
@@ -64,12 +65,14 @@ export async function handleNewsletterPost(astro: AstroGlobal): Promise<Response
     const email = String(form?.get('email') ?? '').slice(0, 254)
     const consent = form?.get('consent') === 'true'
     try {
+      const endpoint = `${apiBaseUrl()}/api/v1/sites/${encodeURIComponent(astro.locals.tenant.slug)}/blog/newsletter`
       const response = await fetch(
-        `${apiBaseUrl()}/api/v1/sites/${encodeURIComponent(astro.locals.tenant.slug)}/blog/newsletter`,
+        endpoint,
         {
           method: 'POST',
           signal: AbortSignal.timeout(API_TIMEOUT_MS),
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          // api#1294: the Core counts the newsletter ceiling per signed visitor.
+          headers: { 'content-type': 'application/json', accept: 'application/json', ...visitorHeaders('POST', endpoint) },
           body: JSON.stringify({ email, locale: astro.locals.locale, consent }),
         },
       )
