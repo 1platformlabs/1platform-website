@@ -11,6 +11,7 @@ import { resolveContent } from './lib/site-content'
 import { isPublishedRequest, notFoundRouteOf, physicalRouteOf } from './lib/site-routes'
 import { blogGateFor } from './lib/blog-gate'
 import { moduleRouteFor } from './lib/module-routes'
+import { visitorFromHeaders, withVisitor } from './lib/site-visitor'
 import {
   UnsupportedTenantLocale,
   localeForRequest,
@@ -417,7 +418,7 @@ function stampAges(response: Response, manifestAgeMs: number | null, contentAgeM
   }
 }
 
-export const onRequest: MiddlewareHandler = async (context, next) => {
+const handleRequest: MiddlewareHandler = async (context, next) => {
   const { url } = context
 
   const unacceptableImage = refuseUnacceptableImage(url)
@@ -484,3 +485,10 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   stampAges(response, resolution.stale ? resolution.ageMs : null, copy.value.ageMs)
   return response
 }
+
+/**
+ * Everything this request asks the Core for carries ITS visitor (api#1294),
+ * resolved from our own hops — see `lib/site-visitor.ts`.
+ */
+export const onRequest: MiddlewareHandler = (context, next) =>
+  withVisitor(visitorFromHeaders(context.request.headers), () => handleRequest(context, next))
