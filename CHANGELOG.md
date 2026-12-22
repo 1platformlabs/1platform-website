@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Content sites solution page (EN `/solutions/content-sites/`, ES `/es/soluciones/sitios-de-contenido/`), its card in Solutions and its menu entries: a blog or a directory with nothing to install, its theme, three ways to earn, the agent that writes and the directory with its sources and import. Merge only once the capability is ON in production AND its copy is loaded in the API (a missing key is a 503); the route stays hidden until it is published in the tenant's pages (epic `sitios-de-contenido-monetizables`, SCM-10).
+
 - Content sites (`editorial-blog`) can earn from what they publish (epic `sitios-de-contenido-monetizables`), every module off until its owner switches it on in the panel:
   - **Ads.** The owner's account goes in `/ads.txt` and in every page's account mark; the ad code loads only in articles and in a home with articles, never in errors, searches, legal pages or pages that are not indexed.
   - **Referral links.** `/ir/<name>/` answers a 302 to the current destination and counts it without making the reader wait. Articles mark those links `sponsored nofollow` and say they contain them.
