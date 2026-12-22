@@ -4,6 +4,7 @@
 
 - Forms sent without JavaScript (newsletter, listing report) are no longer refused with a 403 when the browser sends no `Sec-Fetch-Site` (older browsers, plain http). The cross-site barrier moved from Astro's `checkOrigin` to the middleware: same requests and verdicts, with `Origin` compared against the `Host` the reader asked for. `X-Forwarded-Host` is no longer read (#225).
 - The shared catalogues (shell, blog and changelog, 404) write `{brand}` and show each tenant's own `brand_name`; 1platform.pro reads as before (#190).
+- Shared buttons are at least 48 px tall up to 768 px wide (#198).
 
 - Content sites (`editorial-blog`) can earn from what they publish (epic `sitios-de-contenido-monetizables`), every module off until its owner switches it on in the panel:
   - **Ads.** The owner's account goes in `/ads.txt` and in every page's account mark; the ad code loads only in articles and in a home with articles, never in errors, searches, legal pages or pages that are not indexed.
