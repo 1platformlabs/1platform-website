@@ -12,49 +12,49 @@
       "route": "/",
       "status": 200,
       "file": "index.html",
-      "sha256": "7e8453856535c6a5800c1a7f7892c880808581bec102e1a35585fe66fc25b5b7",
+      "sha256": "ff728bf88ec5600fff4b921b9135063a8276fb5e14611ce3a5027c9639fea110",
       "bytes": 43450
     },
     {
       "route": "/404.html",
       "status": 404,
       "file": "404.html",
-      "sha256": "ce137658ee42be6e70ebe8bb33f166bb3167e58391b8426e341e7f0466d7cbec",
-      "bytes": 21776
+      "sha256": "02a29ccd314068e82e591b53e672a0555fda55b9d04c0644c3747cdc2e80efac",
+      "bytes": 21852
     },
     {
       "route": "/about/",
       "status": 200,
       "file": "about/index.html",
-      "sha256": "d7ac655876fcda50b8694ec5579de7fa918815e6183cbeb886e3740a0ab3acd8",
+      "sha256": "9ca7fa7f2ff94541dab8f371d79af6c54ceb85b585624da140b0c797b825a647",
       "bytes": 44005
     },
     {
       "route": "/blog/",
       "status": 200,
       "file": "blog/index.html",
-      "sha256": "bb5c1f600d2040f4b487cf1259bd9e546f66f9378ca266d42125642a0fbf13e0",
+      "sha256": "4787212074c5cb294321398830901c09588d968c5372bc28516a2b5cd16a6393",
       "bytes": 29755
     },
     {
       "route": "/blog/1platform-vs-custom-toolchain/",
       "status": 200,
       "file": "blog/1platform-vs-custom-toolchain/index.html",
-      "sha256": "cf6d7ded193ec6543b253b98808e8ddd6556ddc90c147580e7427f76cef93ef8",
+      "sha256": "c4aba2b1a20fcf8546545e38835d239fac8f04b0492b5fe0d9cff28133c87354",
       "bytes": 21719
     },
     {
       "route": "/blog/ai-content-best-practices/",
       "status": 200,
       "file": "blog/ai-content-best-practices/index.html",
-      "sha256": "bf62faba50067ee023f1585ced7cf88db9dbcffe897ffeba6c881217860f0ef3",
+      "sha256": "85d51986a11a871570f69d0530d023bfa4d986bb71ebd44c0cab8d9617853f9c",
       "bytes": 22066
     },
     {
       "route": "/blog/automate-seo-pipeline/",
       "status": 200,
       "file": "blog/automate-seo-pipeline/index.html",
-      "sha256": "bbce42d4d220ae9747b35a3220c384b3a305b62336696b55ee2f7811fbc445bd",
+      "sha256": "3a2654db6b73edad6cad34db9f194ca2f0842330538c426c0482407a03d52cb3",
       "bytes": 23630
     },
     {
@@ -91,42 +91,42 @@
       "route": "/blog/electronic-invoicing-online-business/",
       "status": 200,
       "file": "blog/electronic-invoicing-online-business/index.html",
-      "sha256": "61c29530e34580ddbe6d5d373f21f4d602f18055d0ad2035a52efacff9bbe5ba",
+      "sha256": "d9979c15519fb7e2458022e5b81bfa412efe7ea9eb6d0f0625c4fb7417cbd98a",
       "bytes": 33643
     },
     {
       "route": "/blog/getting-started-5-minutes/",
       "status": 200,
       "file": "blog/getting-started-5-minutes/index.html",
-      "sha256": "25bdc378af8359e261f5c6a1bd54c92a38da230ec64ca807d203d1adf48b20db",
+      "sha256": "6e20302867799ac63cc434c3d05d3f7b70ac39bc9610836aecdd6f7343b3acce",
       "bytes": 23848
     },
     {
       "route": "/blog/integrating-payments-into-your-saas/",
       "status": 200,
       "file": "blog/integrating-payments-into-your-saas/index.html",
-      "sha256": "4cdc1af2c27b43a312b816856e1f321f4229b54bdf7ab9dedd6a93a475406490",
+      "sha256": "3db0751827332ce6e7b6023f20a584658e48b015a1f61c45adf58f758db82b5d",
       "bytes": 36575
     },
     {
       "route": "/blog/launch-online-store-30-minutes/",
       "status": 200,
       "file": "blog/launch-online-store-30-minutes/index.html",
-      "sha256": "c2849daef9f3f31fac3f2824af93b610d0377c78060e0088eaad1145dd694279",
+      "sha256": "438ad7a4edec71312cce4d52fcb11e2df7bacf422d2fd49f13a50ed88323c706",
       "bytes": 32433
     },
     {
       "route": "/blog/programmatic-link-building/",
       "status": 200,
       "file": "blog/programmatic-link-building/index.html",
-      "sha256": "82e66e523ad3abe7f95a49b0fa1d97800cdb08204579829e45825356f84e625e",
+      "sha256": "5e8ca1ca82368eb92dcdceea5c465a2deb8e1761de1b3e3ab2a09a97f903a283",
       "bytes": 21674
     },
     {
       "route": "/changelog/",
       "status": 200,
       "file": "changelog/index.html",
-      "sha256": "8c5fdbef9e0a5f714e883e7d7a5d124bbaf8c0c90731fe28baab22ee60acd5e3",
+      "sha256": "c127dd15c7e82fe5b35ac7be7969c28c346d327e9e6a06dca11fe23ade937914",
       "bytes": 35645
     },
     {
@@ -148,21 +148,21 @@
       "route": "/contact/",
       "status": 200,
       "file": "contact/index.html",
-      "sha256": "1bcfa740f4e3674505ce81da1d12340d2eef73571206eed1664431f0e76489e3",
-      "bytes": 26105
+      "sha256": "d7c08c3065c525c405b5277fdeadfc99e348ad00e19a232dc5c4417a770e386d",
+      "bytes": 26215
     },
     {
       "route": "/cookies/",
       "status": 200,
       "file": "cookies/index.html",
-      "sha256": "f70e79576f1f1d0a77efc5f34893e200f0d40704c66dcd198c2d245d85576f3d",
+      "sha256": "166ed2e9202c9e902745c99ca83a4e9d253c3ab2aa449c9bb6732b6718f7f536",
       "bytes": 22642
     },
     {
       "route": "/es/",
       "status": 200,
       "file": "es/index.html",
-      "sha256": "669b9ea2eabd8af4a5e9ff1d589df2b632d8f25cb10d63ed21747b9fadc4a1fa",
+      "sha256": "19c46dd055d03734ade9463053b400a424a34fd368ae988b708cb855df735d10",
       "bytes": 43994
     },
     {
@@ -174,7 +174,7 @@
       "route": "/es/blog/",
       "status": 200,
       "file": "es/blog/index.html",
-      "sha256": "1f531c23ba8151a18e3f8127f153dcd2cd6dd40166567b40f260b9bfd447291d",
+      "sha256": "552cfee5ffb1cef6321e866c33a297f6257c74d80ad662fdfb7f8ee8bd93c547",
       "bytes": 30382
     },
     {
@@ -186,7 +186,7 @@
       "route": "/es/blog/1platform-vs-herramientas-seo-propias/",
       "status": 200,
       "file": "es/blog/1platform-vs-herramientas-seo-propias/index.html",
-      "sha256": "c3d157712ba620b13fcae6e3441a48b1b43fffb015f21aeb8db0e1e523008ae6",
+      "sha256": "c749ce4c2c199131c3bb4f02c008041bb4fc926d230061eda712c64bea9cb9e6",
       "bytes": 22736
     },
     {
@@ -203,7 +203,7 @@
       "route": "/es/blog/automatizar-el-pipeline-de-seo/",
       "status": 200,
       "file": "es/blog/automatizar-el-pipeline-de-seo/index.html",
-      "sha256": "1a35d5899aba58a616c440782ec3a4fa7d72d7228d2d037a575b8cc44e0188d7",
+      "sha256": "74765a27e1a1d52d2610e37202cb864ca8a120d08bf77f7fecefe3d2fdbe2643",
       "bytes": 24420
     },
     {
@@ -240,7 +240,7 @@
       "route": "/es/blog/contenido-con-ia-buenas-practicas-seo/",
       "status": 200,
       "file": "es/blog/contenido-con-ia-buenas-practicas-seo/index.html",
-      "sha256": "213e2a82c49afed9cda94b3e0deafbe518ccf6c407cfe95f21cfae6ea103e056",
+      "sha256": "ef63c5226643166403ed089b9abd0caa5c6f9594e89adc4db468c5ef6a6df3a9",
       "bytes": 22834
     },
     {
@@ -252,7 +252,7 @@
       "route": "/es/blog/facturacion-electronica-para-negocios-online/",
       "status": 200,
       "file": "es/blog/facturacion-electronica-para-negocios-online/index.html",
-      "sha256": "b399d27071b7982cd9a6cfe247184c52731058dcf5b805cc5067ba72fa47b79e",
+      "sha256": "a42e40bb936b9c7e3a5c087a3966d6559ca5687197f1aeddcf8f4869fee06071",
       "bytes": 35704
     },
     {
@@ -264,7 +264,7 @@
       "route": "/es/blog/integrar-pagos-en-tu-saas/",
       "status": 200,
       "file": "es/blog/integrar-pagos-en-tu-saas/index.html",
-      "sha256": "7c52f3e6eae18e34a52bd32d6bbd9587080477e845c3f2911471af5a7a95d7a9",
+      "sha256": "28f30d2d7638f4c0659da9567a0cfdc6a4c8ded15777944136b62e4a1808ea0d",
       "bytes": 38207
     },
     {
@@ -276,7 +276,7 @@
       "route": "/es/blog/lanzar-una-tienda-online-en-30-minutos/",
       "status": 200,
       "file": "es/blog/lanzar-una-tienda-online-en-30-minutos/index.html",
-      "sha256": "8796b1038714fcdc1409cc570442f1802a36085f350e897d56b731b4e8dc8ffd",
+      "sha256": "557a78868bd468a1d585bb2c9ed19c4093ff66186a3d21b2cf4d0b7609ff094c",
       "bytes": 34132
     },
     {
@@ -288,14 +288,14 @@
       "route": "/es/blog/link-building-programatico/",
       "status": 200,
       "file": "es/blog/link-building-programatico/index.html",
-      "sha256": "1ba0b25252629e10c66465315b10fff60db10b9186e5e23125ea6acb323cd9d0",
+      "sha256": "d946e5bda33eda3c8e54b99e163e643981c740d3661ddedf913b52da13636c71",
       "bytes": 22436
     },
     {
       "route": "/es/blog/primeros-pasos-en-5-minutos/",
       "status": 200,
       "file": "es/blog/primeros-pasos-en-5-minutos/index.html",
-      "sha256": "3c30c2db37ac2399a4a833e90c44ea6dcb180f7633601b2579ae5a7810466c43",
+      "sha256": "9eb74848b3b9eece60429f4451f08f36577a9727c7ba019eb0acc5471612faa3",
       "bytes": 24348
     },
     {
@@ -332,14 +332,14 @@
       "route": "/es/contacto/",
       "status": 200,
       "file": "es/contacto/index.html",
-      "sha256": "313d272e4a96c212838f2b33ceeb24b56cae8439118e56bbca67aeace3d79081",
-      "bytes": 26491
+      "sha256": "a7ce5dea575c4e688e08eb2994d26641f837e8f3e42fc0e0dac6d20a3fa3496a",
+      "bytes": 26601
     },
     {
       "route": "/es/cookies/",
       "status": 200,
       "file": "es/cookies/index.html",
-      "sha256": "01fc1c5361de8f683f0585ba8173692832649d8733652854a3321a99d5a5b812",
+      "sha256": "f3954521629ef652f82bebf7e37fa1454dc68905c940f6ceb9c68e74d8b686f5",
       "bytes": 23205
     },
     {
@@ -361,28 +361,28 @@
       "route": "/es/nosotros/",
       "status": 200,
       "file": "es/nosotros/index.html",
-      "sha256": "4e990ea4e5e3c5adacd6761e7c1c480a63594e9fa866cc6068451e6e54983202",
+      "sha256": "846cfc5c3b13c1b28040341269bbd1eb0fb004bb2fbbc5e09bac20cc98fbdbdb",
       "bytes": 44631
     },
     {
       "route": "/es/novedades/",
       "status": 200,
       "file": "es/novedades/index.html",
-      "sha256": "98ab35059a448dfee36073b26d8b919871a0b6105925f0895b3a79d574e4f082",
+      "sha256": "3e8a70a10b4fb118f0ea1c64853fb5bc9dbb04bc0f7e0b3d1e9f07f2523b86a1",
       "bytes": 38593
     },
     {
       "route": "/es/pagos-y-facturacion/",
       "status": 200,
       "file": "es/pagos-y-facturacion/index.html",
-      "sha256": "e8de30085a8817e0d2ddb5f31faff0dde29fdcd4c4c1901f4e061bafc9deb80f",
+      "sha256": "489875181e8fd60d1fee8bccc171bd3c715cdf760b0fb5818408f14dc8b95b5a",
       "bytes": 40422
     },
     {
       "route": "/es/para-agencias/",
       "status": 200,
       "file": "es/para-agencias/index.html",
-      "sha256": "dc0440d90c0543ca73adfc72cc9ccb4b1336247117fc1676af0601ea6005c8eb",
+      "sha256": "f3784a10500195d7dbba7667fe29c5b85afee93c6cd457b7445120c4f3b11341",
       "bytes": 36138
     },
     {
@@ -399,7 +399,7 @@
       "route": "/es/precios/",
       "status": 200,
       "file": "es/precios/index.html",
-      "sha256": "46b021ddfaf636e0084cb06d44a82f39954f3c4c0f273003eb2d7fd19ffc9410",
+      "sha256": "cb0d05fd3eb10a497b12286f8f83102477493f0b92d2b7f8e93bc2a02e159dae",
       "bytes": 53761
     },
     {
@@ -411,7 +411,7 @@
       "route": "/es/privacidad/",
       "status": 200,
       "file": "es/privacidad/index.html",
-      "sha256": "ce8f15d47d97229f6edc2d016e4b8e7b7936bb553eeb0b0c9c6c7cf5289904dc",
+      "sha256": "f8d04e03fbd316af30730896f851956ed1794a1becb3e7609e82fba464d2ec3d",
       "bytes": 39004
     },
     {
@@ -423,14 +423,14 @@
       "route": "/es/soluciones/",
       "status": 200,
       "file": "es/soluciones/index.html",
-      "sha256": "5f6d75038d2333656d48e36233575b3407a87815e315441c2e7b62ed500f67b6",
+      "sha256": "75e56cfc6d36f6dff80acdf401af08bfa344123284af3950bab19d1af37992e5",
       "bytes": 79447
     },
     {
       "route": "/es/soluciones/base-de-conocimiento/",
       "status": 200,
       "file": "es/soluciones/base-de-conocimiento/index.html",
-      "sha256": "1c1a726434c70046dd6d23449db9c4f2ea54e7534678ead94f9f10c9ea35161c",
+      "sha256": "1018c85371503aa625579533738206cb4205c5f46c68c6ace94ccc72e45dd9a4",
       "bytes": 36742
     },
     {
@@ -442,63 +442,63 @@
       "route": "/es/soluciones/cupones/",
       "status": 200,
       "file": "es/soluciones/cupones/index.html",
-      "sha256": "abf12e169c7dd1335a413eb0ae9189efe672e3d6f1f22ff3ef98310d759f7ed5",
+      "sha256": "154a9946443059fa3e34e21265f543adec621c960086c150a2ce0d290605286c",
       "bytes": 37808
     },
     {
       "route": "/es/soluciones/envios/",
       "status": 200,
       "file": "es/soluciones/envios/index.html",
-      "sha256": "1ce32ad1d0d29f06d5d388702b28ffc445f9fd44df62512aa4711c4ec6fc960b",
+      "sha256": "0b324a75324eb408afadb27aa73651d9eb5ecf29872a8351b7622fff928e8415",
       "bytes": 50606
     },
     {
       "route": "/es/soluciones/marca-blanca/",
       "status": 200,
       "file": "es/soluciones/marca-blanca/index.html",
-      "sha256": "26eb1343c8f442da7c6ee2eb175aeb84616a2d4aa7076ff98661e59574133eb1",
+      "sha256": "1481f7445df8c8a43e7aadb1ad83139628bf792532e7e124721e0f9078e9bf9a",
       "bytes": 37131
     },
     {
       "route": "/es/soluciones/placas/",
       "status": 200,
       "file": "es/soluciones/placas/index.html",
-      "sha256": "c58b9e1556ebbc3d0a4cff4d3b7c6609d7fe906cc08cfb8d191959108f58fd2a",
+      "sha256": "618874f13e8bc755965a8fc7541724aaac7baeeef3b13d5ebec18f50cfaf6f87",
       "bytes": 37167
     },
     {
       "route": "/es/soluciones/prospeccion/",
       "status": 200,
       "file": "es/soluciones/prospeccion/index.html",
-      "sha256": "633a5dce4ba6215ffb2f24a7eedae2f559796cd999b524e7188a509c17bc217a",
+      "sha256": "7641a153209f972352c3c865c3d7d12a1ea299dcc263f0c444684390c1454ab6",
       "bytes": 37268
     },
     {
       "route": "/es/soluciones/publicidad/",
       "status": 200,
       "file": "es/soluciones/publicidad/index.html",
-      "sha256": "273bd9eb9d50f7126b656aa2edb0202e5dec120a9f392d24e48047021b80f3cd",
+      "sha256": "eb282f30cac7d7d0b21971837c1a2a6fa61cd98a16cc4956af47e4510a9f1ed4",
       "bytes": 50486
     },
     {
       "route": "/es/soluciones/redes-sociales/",
       "status": 200,
       "file": "es/soluciones/redes-sociales/index.html",
-      "sha256": "a7320dfa3a51d66d3bacb2db91db03b1348e2a3f5516e3261ed91e9788e5861a",
+      "sha256": "523a98b12e56a50e6ec4d6bdbfea2de1f5780b2fc8fd282802bff88b7470e710",
       "bytes": 35840
     },
     {
       "route": "/es/soluciones/sitio-web-y-contenido/",
       "status": 200,
       "file": "es/soluciones/sitio-web-y-contenido/index.html",
-      "sha256": "bc29cc6fe9428abe86f83d29f7380a0f07baeb472427ebc2f2080ae22c2b65b8",
+      "sha256": "50c6b889599062f45a3a9e8ead985230826ef1f2bff6d72a4fca37342be7e689",
       "bytes": 45260
     },
     {
       "route": "/es/soluciones/tienda-online/",
       "status": 200,
       "file": "es/soluciones/tienda-online/index.html",
-      "sha256": "f36a6253512e935aaac3921ce196bcf3bd23296e55afa8c60a79695564c5dcbb",
+      "sha256": "8ec8796f66085c0e939ff2017cf7bd27ebe2557afd6b15082b4133f959449b21",
       "bytes": 41575
     },
     {
@@ -540,7 +540,7 @@
       "route": "/es/terminos/",
       "status": 200,
       "file": "es/terminos/index.html",
-      "sha256": "1e6cc133d9d10725b2fce6fb283e8fc1a48f89aaeb175a86618bb6c0fc45aff8",
+      "sha256": "6eaa57fcae9cea07afb0109fd2b9d1b87b0662b9a65c45fad84b8047aac3253a",
       "bytes": 28233
     },
     {
@@ -557,7 +557,7 @@
       "route": "/for-agencies/",
       "status": 200,
       "file": "for-agencies/index.html",
-      "sha256": "f41d73f3497b1e33e1202d3ab9d61acb89cb3c88d22e1e837d46b84981834ca8",
+      "sha256": "cd9e1d16beabdbb84d23c68e03665c7c25e2be08cf7f2b27a2b074df3b1abe89",
       "bytes": 35685
     },
     {
@@ -576,56 +576,56 @@
       "route": "/payments-invoicing/",
       "status": 200,
       "file": "payments-invoicing/index.html",
-      "sha256": "b50d033468c72780357e011432b0fc4272e2334baab781fffa5ba07d3a63d322",
+      "sha256": "40526ba8431fe4611bb967f94f4c71bd884b39807ed12406b7d68e0151aad94f",
       "bytes": 39751
     },
     {
       "route": "/pricing/",
       "status": 200,
       "file": "pricing/index.html",
-      "sha256": "21007199f8bf25af4a7a6780c4d17327231a995d375e5fdde83f151fd3bd7011",
+      "sha256": "365d85c86a2284b0312140ff3d387dba00770ecbd2b4298c974780064bf8180f",
       "bytes": 52780
     },
     {
       "route": "/privacy/",
       "status": 200,
       "file": "privacy/index.html",
-      "sha256": "db1587d0d7ebc4af95acbbab802758627510e0a1e5abb8ce81bc685e4b7662d7",
+      "sha256": "e9fcd57fa19db9ce1a8d1fec30e143ac657d2c54da45ad82c53951cc73359ae9",
       "bytes": 36371
     },
     {
       "route": "/solutions/",
       "status": 200,
       "file": "solutions/index.html",
-      "sha256": "412ff753e054e7097e793eb9a5ffb25f3faddded4ccb4de2e7eed504b70dbd0c",
+      "sha256": "f3564e60c55afe47cbf60d41fbf62e83f3e1e7030ae8139882b690ce2939b7dc",
       "bytes": 77336
     },
     {
       "route": "/solutions/ads/",
       "status": 200,
       "file": "solutions/ads/index.html",
-      "sha256": "3530e44c47c74f53311ca264f853673a1a74bf72d0009c58279a251353c29953",
+      "sha256": "2a37ffcb4075b2bee4423b4b86ad5a9c71e87fba8a3184ace0b3e2dbde461b55",
       "bytes": 49788
     },
     {
       "route": "/solutions/content/",
       "status": 200,
       "file": "solutions/content/index.html",
-      "sha256": "8060763787abb5cf3189a921c84e92151fa9b9ad87fd8e8bdd56c30bfa65ad8e",
+      "sha256": "455c5f5e9df6a3fef3dfc14cdbe5749f120116b6da1109f83ede1dc793b52bd5",
       "bytes": 44567
     },
     {
       "route": "/solutions/coupons/",
       "status": 200,
       "file": "solutions/coupons/index.html",
-      "sha256": "f6d4e72179d345a69e9c3e1a9acbc9f21fa6e5d01f5fae7409212cdf610d76c4",
+      "sha256": "6e19581c7e01a37e63a8c40b6d53b68a4be00ce52a2efd4054b3eb01b0a37e53",
       "bytes": 37515
     },
     {
       "route": "/solutions/deliveries/",
       "status": 200,
       "file": "solutions/deliveries/index.html",
-      "sha256": "a15f90becc331357b6638da5c28f975797318018141f7921404e091e43daf53b",
+      "sha256": "b7ba3cd4c4af00f4a5ca2d82c1a0398b4fe577bbbf7121f6b7c7cb6a834bdc17",
       "bytes": 49853
     },
     {
@@ -637,35 +637,35 @@
       "route": "/solutions/knowledge-base/",
       "status": 200,
       "file": "solutions/knowledge-base/index.html",
-      "sha256": "e9b13f704e52783e6b2b0403f29f94737df900f75a4bf3ff4e4c0617943869a2",
+      "sha256": "db0feeed0217420cecdc3965f8e84b5a964b7644397b797bb2468462c8313e40",
       "bytes": 36072
     },
     {
       "route": "/solutions/online-store/",
       "status": 200,
       "file": "solutions/online-store/index.html",
-      "sha256": "3faab4fd4e94001f1d4ff279a7b50e030bb2f52bf70b5e48b0cbeaf93ad4c413",
+      "sha256": "cba71b7083ea310cd38d2e0f6a62b2fa5c650049e301a3574e3c26ba83937137",
       "bytes": 41102
     },
     {
       "route": "/solutions/prospecting/",
       "status": 200,
       "file": "solutions/prospecting/index.html",
-      "sha256": "1c4d0412231283227a015246d18c32908d96b858d8171e6dee0e9e2585cf67a5",
+      "sha256": "fbb3bb75ebeea81e4bab7a33263fa8eab542dfdf0f3ce5ebb3ddbc60cc7b8d8f",
       "bytes": 36843
     },
     {
       "route": "/solutions/review-plates/",
       "status": 200,
       "file": "solutions/review-plates/index.html",
-      "sha256": "6d294121a7fc44e5c76cebd32a65823c55de9ec90579e0bc3a0c760c4457e51c",
+      "sha256": "6025418d0ef6357a89d5d221e206dd55cafb27121cb8a36937c1df57501c468c",
       "bytes": 36911
     },
     {
       "route": "/solutions/social-media/",
       "status": 200,
       "file": "solutions/social-media/index.html",
-      "sha256": "10b9ff160bb8ee9e2ac05896a42c98a20ed6ababccead95fb9e17336833e43d8",
+      "sha256": "ce5e036c69008e9692ab66cb9112145e1e847e443e73b355b81cbde1cc387e1e",
       "bytes": 35234
     },
     {
@@ -677,14 +677,14 @@
       "route": "/solutions/whitelabel/",
       "status": 200,
       "file": "solutions/whitelabel/index.html",
-      "sha256": "17787bd92aaa6d171e6fe313dbdc1508ced5cc57b05f3999ad1d32b27ef6740d",
+      "sha256": "cded7faf6534d9b55400d60d2853216a0a6dc8731baf700300c73e8804235088",
       "bytes": 36410
     },
     {
       "route": "/terms/",
       "status": 200,
       "file": "terms/index.html",
-      "sha256": "30f4e4eed2edf18eeb37e6237d071fdeaf5f5fe5ea2cad3f507bee6c758869bf",
+      "sha256": "644ecdd3595f997afeb31f708ead3890290598cb848ab539594ee789479ced57",
       "bytes": 26649
     },
     {

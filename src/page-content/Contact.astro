@@ -366,6 +366,10 @@ const expectations: { icon: IconName; term: string; detail: string }[] = [
     min-height: 44px;
   }
 
+  @media (max-width: 768px) {
+    .panel__actions .btn { min-height: 48px; }
+  }
+
   .panel__hint {
     color: var(--color-text-secondary);
     font-size: var(--text-sm);
