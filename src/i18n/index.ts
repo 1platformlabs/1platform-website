@@ -19,6 +19,8 @@ export * from '@i18n/ui';
  * satisfies it.
  */
 export type I18nLocals = {
+  /** Whose brand `{brand}` stands for in the shared catalogues. */
+  tenant?: { brand_name: string };
   locale: Locale;
   messages: Record<string, string>;
   localizePath: (href: string, locale: Locale) => string;
@@ -240,7 +242,7 @@ export function useI18n(localeOrPath: Locale | string, locals?: I18nLocals): Pag
 
   return {
     locale,
-    t: createTranslator(locale, dictionary),
+    t: createTranslator(locale, dictionary, locals?.tenant && { brand: locals.tenant.brand_name }),
     l: (href: string) => localise(href, locale),
   };
 }

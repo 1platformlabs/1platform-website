@@ -31,9 +31,9 @@ interface Props {
 const { label, class: className } = Astro.props;
 const tenant = Astro.locals.tenant;
 const translatedLabel = t('layout.logoLabel');
-// Keep tenant #1's historical, localised label byte-for-byte. A tenant whose
-// catalogue accidentally carries somebody else's label still gets its own
-// complete name instead of leaking that copy into the accessible surface.
+// The localised label names this tenant (`{brand}` in the shared catalogue). A
+// tenant whose stored copy accidentally carries somebody else's label still gets
+// its own complete name instead of leaking that copy into the accessible surface.
 const accessibleLabel =
   label ?? (translatedLabel.includes(tenant.brand_name) ? translatedLabel : tenant.brand_name);
 const mark = tenant.brand_mark?.trim() || null;

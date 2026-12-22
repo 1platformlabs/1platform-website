@@ -151,6 +151,8 @@ export type Translator = {
 export function createTranslator(
   locale: Locale,
   dictionary: Record<string, string>,
+  /** Placeholders every string may use without the caller passing them (`{brand}`). */
+  defaults?: Record<string, string>,
 ): Translator {
   const t = ((key: string, vars?: Record<string, string | number>): string => {
     // `Object.hasOwn`, not `dictionary[key] !== undefined`: a plain object
@@ -165,7 +167,7 @@ export function createTranslator(
           'Keys must exist in both languages; there is no fallback by design.',
       );
     }
-    return vars ? interpolate(value, vars) : value;
+    return vars || defaults ? interpolate(value, { ...defaults, ...vars }) : value;
   }) as Translator;
 
   t.plural = (n, one, other) => t(n === 1 ? one : other, { n });
