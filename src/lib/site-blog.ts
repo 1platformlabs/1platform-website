@@ -64,11 +64,22 @@ export interface Editorial {
   newsletter: { available: false } | { available: true; title: string; body: string; consent_text: string; button: string }
   palette: { canvas: string; ink: string; highlight: string }
   reading_font: 'system-serif' | 'system-sans'
+  /** Raw on purpose: absent from an older API, possibly rotten. Read it through `modulesOf()`. */
+  modules?: unknown
+}
+
+/** The body of a standard page (privacy, about, contact). */
+export interface StandardPage {
+  title: string
+  body: string
 }
 
 export const ILLUSTRATIONS = [
   'chain', 'connections', 'grid', 'labels', 'lines', 'orbit', 'pages', 'pairs', 'questions',
 ] as const
+
+/** A change made in the panel is visible within this, even on a site nobody visits. */
+export const MODULES_MAX_AGE_MS = 120_000
 
 const PAGE_SIZE = 50
 const MAX_PAGES = 10
@@ -80,6 +91,7 @@ const POST_READ_BUDGET_PER_MINUTE = 240
 const lists = new TenantCache<BlogCard[]>()
 const posts = new TenantCache<BlogPost>()
 const editorials = new TenantCache<Editorial>()
+const standardPages = new TenantCache<StandardPage>()
 const lastRescue = new Map<string, number>()
 const rescueFlights = new Map<string, Promise<void>>()
 const rescueBudget = new MissBudget(RESCUE_BUDGET_PER_MINUTE)
@@ -88,7 +100,7 @@ const postReadBudget = new MissBudget(POST_READ_BUDGET_PER_MINUTE)
 export const listKey = (slug: string, locale: string) => `${slug}:${locale}`
 export const postKey = (slug: string, locale: string, post: string) => `${slug}:${locale}:${post}`
 
-async function getJson(path: string): Promise<unknown | null> {
+export async function getJson(path: string, options: { invalidIsAbsent?: boolean } = {}): Promise<unknown | null> {
   const url = `${apiBaseUrl()}/api/v1${path}`
   let response: Response
   try {
@@ -100,6 +112,8 @@ async function getJson(path: string): Promise<unknown | null> {
   } catch (cause) {
     throw new SiteApiUnavailable(`could not reach the site API for ${path}`, cause)
   }
+  // An address the API refuses as malformed (too long, out of range) names nothing.
+  if (response.status === 422 && options.invalidIsAbsent) return null
   if (response.status === 404) {
     // Only the Core's OWN 404 (a typed `data.code`: no such site, post or language) means
     // "absent". A bare 404 is a route the API does not have — an older or rolled-back
@@ -162,22 +176,35 @@ function dedupe(cards: BlogCard[]): BlogCard[] {
 
 export type Resolved<T> = { outcome: 'resolved'; value: T } | { outcome: 'absent' } | { outcome: 'unavailable'; reason: string }
 
-async function resolveCached<T>(
+/** Refused by the site itself, without asking the Core. */
+export class ReadBudgetSpent extends SiteApiUnavailable {}
+
+export interface CachePolicy {
+  /** Answer «absent» from memory for a while after a typed 404. */
+  rememberAbsent?: boolean
+  /** A typed 404 while renewing drops the copy. */
+  evictWhenAbsent?: boolean
+  /** After a failure with no copy, answer «unavailable» at once for this long. */
+  failurePauseMs?: number
+}
+
+export async function resolveCached<T>(
   cache: TenantCache<T>,
   key: string,
   fetcher: () => Promise<T | null>,
   now = Date.now(),
-  rememberAbsent = false,
+  { rememberAbsent = false, evictWhenAbsent = false, failurePauseMs = 0 }: CachePolicy = {},
 ): Promise<Resolved<T>> {
   const hit = cache.lookup(key, now)
   if (hit.value && hit.age === 'fresh') return { outcome: 'resolved', value: hit.value }
   if (hit.value && hit.age === 'stale') {
-    cache.refreshInBackground(key, fetcher, now)
+    cache.refreshInBackground(key, fetcher, now, { evictWhenAbsent })
     return { outcome: 'resolved', value: hit.value }
   }
   // A site with no blog is asked again in 30 s, not on every request. Bodies are
   // not remembered as missing: a post republished a second ago must show.
   if (rememberAbsent && cache.isKnownMissing(key, now)) return { outcome: 'absent' }
+  if (cache.failedWithin(key, now, failurePauseMs)) return { outcome: 'unavailable', reason: `a read of ${key} failed moments ago` }
   // ONE read per key on a miss: concurrent requests for the same key share it. Without
   // this a cold start (deploy, restart) sent N reads to the Core for N simultaneous
   // visitors and spent the shared budgets into 503s (red team, deploy-prod 2026-11-10).
@@ -193,6 +220,8 @@ async function resolveCached<T>(
         cache.store(key, value, now)
         return { outcome: 'resolved', value }
       } catch (err) {
+        // A site over its own budget says nothing about the Core: not a failure to remember.
+        if (!(err instanceof ReadBudgetSpent)) cache.rememberFailure(key, now)
         return { outcome: 'unavailable', reason: err instanceof Error ? err.message : String(err) }
       }
     })().finally(() => missesOf(cache).delete(key))
@@ -209,17 +238,72 @@ function missesOf(cache: object): Map<string, Promise<unknown>> {
 }
 
 export function resolveArchive(slug: string, locale: string): Promise<Resolved<BlogCard[]>> {
-  return resolveCached(lists, listKey(slug, locale), () => fetchArchive(slug, locale), Date.now(), true)
+  return resolveCached(lists, listKey(slug, locale), () => fetchArchive(slug, locale), Date.now(), { rememberAbsent: true })
 }
 
+async function fetchEditorial(slug: string, locale: string): Promise<Editorial | null> {
+  const data = (await getJson(`/sites/${enc(slug)}/blog/editorial?locale=${enc(locale)}`)) as Editorial | null
+  if (data !== null && (!Array.isArray(data.categories) || typeof data.palette !== 'object')) {
+    throw new SiteApiUnavailable(`site API returned an unrecognised editorial block for ${slug}/${locale}`)
+  }
+  return data
+}
+
+/** A 404 means the block is gone: the copy goes with it and is not asked for during 30 s. */
+const EDITORIAL_POLICY: CachePolicy = { rememberAbsent: true, evictWhenAbsent: true }
+
 export function resolveEditorial(slug: string, locale: string): Promise<Resolved<Editorial>> {
-  return resolveCached(editorials, listKey(slug, locale), async () => {
-    const data = (await getJson(`/sites/${enc(slug)}/blog/editorial?locale=${enc(locale)}`)) as Editorial | null
-    if (data !== null && (!Array.isArray(data.categories) || typeof data.palette !== 'object')) {
-      throw new SiteApiUnavailable(`site API returned an unrecognised editorial block for ${slug}/${locale}`)
-    }
-    return data
-  })
+  return resolveCached(editorials, listKey(slug, locale), () => fetchEditorial(slug, locale), Date.now(), EDITORIAL_POLICY)
+}
+
+/** After a failed wait, the old copy is served without waiting again for this long. */
+const FAILED_REFRESH_PAUSE_MS = 30_000
+
+/**
+ * A copy no older than `maxAgeMs` while the Core answers.
+ *
+ * `resolveCached` hands out a stale copy and refreshes behind it, so on a site nobody
+ * visited for hours the FIRST reader gets an hours-old answer. That is fine for a colour
+ * and wrong for a paused referral or a corrected privacy page (SCM-02 CA-1: two minutes).
+ * Past the limit this waits for the refresh — the ONE in flight for that key, shared with
+ * every other reader. A Core that does not answer still leaves the old copy.
+ */
+async function resolveWithin<T>(
+  cache: TenantCache<T>,
+  key: string,
+  fetcher: () => Promise<T | null>,
+  maxAgeMs: number,
+  now: number,
+  policy: CachePolicy,
+): Promise<Resolved<T>> {
+  const hit = cache.lookup(key, now)
+  if (!hit.value || (hit.ageMs ?? 0) <= maxAgeMs) return resolveCached(cache, key, fetcher, now, policy)
+  if (!cache.failedWithin(key, now, FAILED_REFRESH_PAUSE_MS)) {
+    cache.refreshInBackground(key, fetcher, now, { evictWhenAbsent: true })
+    await cache.flight(key)
+  }
+  const value = cache.lookup(key, now).value
+  if (value) return { outcome: 'resolved', value }
+  return { outcome: 'absent' }
+}
+
+export function resolveEditorialWithin(slug: string, locale: string, maxAgeMs: number, now = Date.now()): Promise<Resolved<Editorial>> {
+  return resolveWithin(editorials, listKey(slug, locale), () => fetchEditorial(slug, locale), maxAgeMs, now, EDITORIAL_POLICY)
+}
+
+async function fetchStandardPage(slug: string, locale: string, page: string): Promise<StandardPage | null> {
+  const data = (await getJson(`/sites/${enc(slug)}/blog/pages/${enc(page)}?locale=${enc(locale)}`)) as StandardPage | null
+  if (data === null) return null
+  if (typeof data.title !== 'string' || typeof data.body !== 'string') {
+    throw new SiteApiUnavailable(`site API returned an unrecognised page for ${slug}/${locale}/${page}`)
+  }
+  if (bodyHasRawHtml(data.body)) throw new SiteApiUnavailable(`page ${slug}/${locale}/${page} carries raw HTML; refusing to render it`)
+  return data
+}
+
+/** An edited page reaches its first reader within two minutes, like the rest of the modules. */
+export function resolveStandardPage(slug: string, locale: string, page: string, now = Date.now()): Promise<Resolved<StandardPage>> {
+  return resolveWithin(standardPages, postKey(slug, locale, page), () => fetchStandardPage(slug, locale, page), MODULES_MAX_AGE_MS, now, { evictWhenAbsent: true })
 }
 
 export type Listed = 'listed' | 'absent' | 'unavailable'
@@ -305,4 +389,4 @@ export function searchCards(cards: BlogCard[], query: string, categoryName: (id:
   })
 }
 
-export const __testing = { lists, posts, editorials, lastRescue, resetRescue: () => { rescueBudget.reset(); postReadBudget.reset() } }
+export const __testing = { lists, posts, editorials, standardPages, lastRescue, resetRescue: () => { rescueBudget.reset(); postReadBudget.reset() } }

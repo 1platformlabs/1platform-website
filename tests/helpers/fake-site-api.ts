@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 
+import { answerModules, projectModules, type FakeModules } from './fake-modules';
 import { getWithHost } from './http-host';
 
 /**
@@ -34,6 +35,10 @@ export interface FakeSite {
    * `/blog*` read answers 404, like an API site without a blog.
    */
   blog?: FakeBlog;
+  /** sitios-de-contenido-monetizables: ads, referrals, pages, directory, store. */
+  modules?: FakeModules;
+  /** The whole Core is unreachable for this site: every read of it answers 503. */
+  down?: () => boolean;
 }
 
 export interface FakeBlog {
@@ -136,7 +141,7 @@ export function answerBlog(site: FakeSite, url: URL, method: string, body: strin
   const published = blog.posts
     .filter((p) => p.locale === locale && p.status === 'published' && Date.parse(p.published_at) <= now)
     .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at) || a.slug.localeCompare(b.slug));
-  if (sub === 'editorial') return blog.editorial ? { status: 200, data: projectEditorial(blog.editorial, locale) } : { status: 404, data: { code: 'site_unresolved' } };
+  if (sub === 'editorial') return blog.editorial ? { status: 200, data: { ...projectEditorial(blog.editorial, locale), modules: projectModules(site.modules, locale) } } : { status: 404, data: { code: 'site_unresolved' } };
   if (sub) {
     blog.detailReads = [...(blog.detailReads ?? []), `${locale}:${sub}`];
     const post = published.find((p) => p.slug === sub);
@@ -200,6 +205,21 @@ export async function startFakeSiteStack(sites: FakeSite[], readyProbe: { host: 
   const api = createServer(async (request, response) => {
     const url = new URL(request.url ?? '/', 'http://contract');
     response.setHeader('content-type', 'application/json; charset=utf-8');
+    const owner = bySlug.get(/\/sites\/([^/]+)\//.exec(url.pathname)?.[1] ?? '') ?? byHost.get(url.searchParams.get('host') ?? '');
+    if (owner?.down?.()) {
+      response.statusCode = 503;
+      return response.end(JSON.stringify({ success: false, data: null, msg: 'down' }));
+    }
+    if (owner && /\/sites\/[^/]+\/(blog\/pages\/|referrals\/|directory(\/|$))/.test(url.pathname)) {
+      let body = '';
+      for await (const chunk of request) body += String(chunk);
+      const answer = answerModules(owner.modules, url, request.method ?? 'GET', body);
+      if (answer === 'hang') return;
+      if (answer) {
+        response.statusCode = answer.status;
+        return response.end(JSON.stringify({ success: answer.status < 400, data: answer.data ?? null, msg: 'modules' }));
+      }
+    }
     const blogSlug = /\/sites\/([^/]+)\/blog/.exec(url.pathname)?.[1];
     if (blogSlug) {
       let body = '';
@@ -265,6 +285,7 @@ export async function startFakeSiteStack(sites: FakeSite[], readyProbe: { host: 
         app.kill('SIGTERM');
       });
     }
+    api.closeAllConnections();
     await close(api);
   };
 

@@ -1,0 +1,30 @@
+---
+/** States with their cities, as links: the way down from the directory's home (SCM-07 CA-3). */
+import { directoryPath } from '@lib/directory-view';
+import type { State } from '@lib/site-directory';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props {
+  states: State[];
+  base: string;
+  headingLevel?: 'h3';
+}
+const { states, base, headingLevel: Heading = 'h3' } = Astro.props;
+const CITIES = 8;
+const s = editorialStrings(Astro.locals.locale);
+const path = (state: string, city?: string) =>
+  directoryPath(base, Astro.locals.locale, city ? { kind: 'city', state, city } : { kind: 'state', state });
+const busiest = (state: State) => [...state.cities].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, CITIES);
+---
+
+<ul class="place-grid">
+  {states.map((state) => (
+    <li data-state-place={state.slug}>
+      <Heading><a href={path(state.slug)}>{state.name} <span class="tally">{state.count}</span></a></Heading>
+      <ul>
+        {busiest(state).map((city) => <li><a href={path(state.slug, city.slug)}>{city.name} <span class="tally">{city.count}</span></a></li>)}
+      </ul>
+      {state.cities.length > CITIES && <a class="more" href={path(state.slug)}>{s.moreCities(state.cities.length - CITIES)}</a>}
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,41 @@
+---
+/**
+ * The directory on the home: search it, or go in by category or place. Drawn only for a
+ * site that has one. Its read never takes the home down nor makes it wait: without it,
+ * the search and the categories are still here.
+ */
+import Places from '@components/editorial/directory/Places.astro';
+import SearchForm from '@components/editorial/directory/SearchForm.astro';
+import Icon from '@components/editorial/EditorialIcon.astro';
+import { capitalise, directoryPath } from '@lib/directory-view';
+import { resolveDirectorySoon } from '@lib/site-directory';
+import type { DirectoryModule } from '@lib/site-modules';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props {
+  directory: DirectoryModule;
+}
+const STATES = 6;
+const { directory } = Astro.props;
+const { tenant, locale } = Astro.locals;
+const s = editorialStrings(locale);
+const summary = await resolveDirectorySoon(tenant.slug);
+const found = summary.outcome === 'resolved' ? summary.value : null;
+const states = [...(found?.states ?? [])].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, STATES);
+// With the counts at hand, a category with nothing in it is not offered: it would be a 404.
+const categories = found ? found.categories : directory.categories;
+---
+
+<section class="wrap home-directory" aria-labelledby="ed-directory-title" data-home-directory>
+  <div class="section-heading">
+    <h2 id="ed-directory-title">{s.directoryTitle(capitalise(directory.plural))}</h2>
+    <a href={`/${directory.base}/`}>{s.directoryAll} <Icon name="arrow-up-right" size={16} /></a>
+  </div>
+  <SearchForm base={directory.base} plural={directory.plural} />
+  {categories.length > 0 && (
+    <nav class="filters" aria-label={s.byCategory}>
+      {categories.map((c) => <a href={directoryPath(directory.base, locale, { kind: 'category', category: c.id })}>{c.name}</a>)}
+    </nav>
+  )}
+  {states.length > 0 && <Places states={states} base={directory.base} />}
+</section>
