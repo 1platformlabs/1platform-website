@@ -382,6 +382,7 @@ test('the English tree kept every address it had before the epic', async () => {
     '/solutions/growth/',
     '/solutions/knowledge-base/',
     '/solutions/social-media/',
+    '/solutions/content-sites/',
     '/solutions/ads/',
     '/payments-invoicing/',
     '/for-agencies/',
