@@ -6,7 +6,7 @@
  * The answer never reveals whether somebody reported before. The e-mail is not logged.
  */
 import type { AstroGlobal } from 'astro'
-import { sameOrigin } from './editorial-page'
+import { sameOrigin } from './same-origin'
 import { API_TIMEOUT_MS, apiBaseUrl } from './site-api'
 import { SiteBudgets } from './tenant-cache'
 
@@ -33,9 +33,8 @@ async function send(site: string, report: Record<string, string>): Promise<numbe
 
 /**
  * The form posted without JavaScript, or the same fields as JSON from the script. JSON is not a
- * form content type, so the framework's own cross-site check (which reads `request.url`, built on
- * `localhost` behind the proxy) does not refuse a reader whose browser sends no `Sec-Fetch-Site`;
- * a cross-site page cannot send it either without a CORS preflight, and `sameOrigin` still runs.
+ * form content type, so the site-wide gate (`isCrossSiteForm`) does not look at it; a cross-site
+ * page cannot send it either without a CORS preflight, and `sameOrigin` still runs.
  */
 async function readReport(request: Request): Promise<{ get(key: string): unknown } | null> {
   if ((request.headers.get('content-type') ?? '').includes('application/json')) {

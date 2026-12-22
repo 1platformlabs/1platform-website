@@ -9,8 +9,8 @@ import { defineMessages } from '@i18n/ui';
  * soluciones. Where that site and this one name the same thing, they now name
  * it with the same word.
  *
- * One thing deliberately stays in English in both trees because it is brand,
- * not copy: the product name "One Platform". The slogan ("One platform. Every
+ * The product name is not copy: it is written `{brand}` and `useI18n` fills it
+ * with the tenant's own `brand_name`. The slogan ("One platform. Every
  * solution.") lives with the home copy (`pages/home.ts`), where the section
  * that carries it is.
  */
@@ -70,8 +70,8 @@ export default defineMessages({
 
     // — Layout chrome —————————————————————————————————————————
     'layout.skipToContent': 'Skip to main content',
-    'layout.logoLabel': 'One Platform Home',
-    'layout.rssTitle': 'One Platform Blog',
+    'layout.logoLabel': '{brand} Home',
+    'layout.rssTitle': '{brand} Blog',
 
     // — Shared components —————————————————————————————————————
     'check.yes': 'Yes',
@@ -172,8 +172,8 @@ export default defineMessages({
 
     // — Estructura de la página ———————————————————————————————
     'layout.skipToContent': 'Saltar al contenido principal',
-    'layout.logoLabel': 'Inicio de One Platform',
-    'layout.rssTitle': 'Blog de One Platform',
+    'layout.logoLabel': 'Inicio de {brand}',
+    'layout.rssTitle': 'Blog de {brand}',
 
     // — Componentes compartidos ———————————————————————————————
     'check.yes': 'Sí',

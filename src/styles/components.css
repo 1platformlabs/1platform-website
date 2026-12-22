@@ -67,6 +67,15 @@
   min-height: 44px;
 }
 
+/* The project's mobile tap target is 48px (#198). After `.btn--sm`, which shares its
+   specificity, so this wins for every size. */
+@media (max-width: 768px) {
+  .btn,
+  .btn--sm {
+    min-height: 48px;
+  }
+}
+
 .btn--full {
   width: 100%;
   margin-top: var(--space-6);

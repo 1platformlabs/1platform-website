@@ -5,6 +5,7 @@
  * the request HOST through the Core — never from anything the browser sends.
  */
 import type { AstroGlobal } from 'astro'
+import { sameOrigin } from './same-origin'
 import { apiBaseUrl, API_TIMEOUT_MS } from './site-api'
 import { visitorHeaders } from './site-visitor'
 import { resolveArchive, resolveEditorial, type BlogCard, type Editorial } from './site-blog'
@@ -37,23 +38,6 @@ export function takeFlash(astro: AstroGlobal): 'ok' | 'error' | null {
   const value = astro.cookies.get(FLASH_COOKIE)?.value
   if (value) astro.cookies.delete(FLASH_COOKIE, { path: '/' })
   return value === 'ok' || value === 'error' ? value : null
-}
-
-export function sameOrigin(request: Request): boolean {
-  const site = request.headers.get('sec-fetch-site')
-  if (site) return site === 'same-origin'
-  const origin = request.headers.get('origin')
-  if (!origin) return false
-  // The site's address is the Host the reader asked for (nginx forwards it), never
-  // `request.url`: without `allowedDomains` the adapter builds that one on `localhost`, so a
-  // reader whose browser sends no `Sec-Fetch-Site` (plain http, older browsers) was refused.
-  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host')
-  if (!host) return false
-  try {
-    return new URL(origin).host === host.split(',')[0].trim()
-  } catch {
-    return false
-  }
 }
 
 /**
