@@ -20,6 +20,11 @@ export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
 
+  // NOT switched off: moved to `src/middleware.ts` (`isCrossSiteForm`). The built-in check
+  // compares `Origin` with `request.url`, which behind the proxy is `localhost` unless
+  // `allowedDomains` names every host, and one build serves domains unknown at build time.
+  security: { checkOrigin: false },
+
   // English stays at the root because its ~26 URLs are already indexed; Spanish
   // lives under /es/. Note that this block does NOT generate the Spanish tree —
   // it only supplies `Astro.currentLocale` and the `astro:i18n` helpers. Every

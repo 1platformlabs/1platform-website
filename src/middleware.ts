@@ -4,6 +4,7 @@ import { manifestSource, repoContentOverrides } from './data/site-tenants'
 import { dictionaryFor } from './i18n'
 import type { Locale } from './i18n/ui'
 import { resolveTenant } from './lib/resolve-tenant'
+import { isCrossSiteForm } from './lib/same-origin'
 import { HEALTH_PATHS } from './lib/served-health'
 import type { SiteTenant } from './lib/site-api'
 import { REDIRECT_MAX_AGE_SECONDS, decideRedirect } from './lib/site-redirect'
@@ -177,6 +178,19 @@ function refuseUnacceptableImage(url: URL): Response | null {
   return new Response(`Unacceptable image transform: ${verdict.why}\n`, {
     status: 400,
     headers: { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff' },
+  })
+}
+
+/** A form another site's page submitted, refused before anything reads it. */
+function refuseCrossSiteForm(request: Request): Response | null {
+  if (!isCrossSiteForm(request)) return null
+  return new Response(`Cross-site ${request.method} form submissions are forbidden\n`, {
+    status: 403,
+    headers: {
+      'content-type': 'text/plain; charset=utf-8',
+      'x-content-type-options': 'nosniff',
+      'cache-control': 'no-store',
+    },
   })
 }
 
@@ -421,8 +435,8 @@ function stampAges(response: Response, manifestAgeMs: number | null, contentAgeM
 const handleRequest: MiddlewareHandler = async (context, next) => {
   const { url } = context
 
-  const unacceptableImage = refuseUnacceptableImage(url)
-  if (unacceptableImage) return unacceptableImage
+  const refused = refuseCrossSiteForm(context.request) ?? refuseUnacceptableImage(url)
+  if (refused) return refused
 
   // The served-version probe answers BEFORE the tenant is resolved: it is a
   // property of the container, not of a site, and the platform reads it with
