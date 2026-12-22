@@ -1,0 +1,23 @@
+---
+/** Breadcrumb trail, and the same trail as structured data. The last one is this page. */
+import { breadcrumbJsonLd, safeJson, type Crumb } from '@lib/directory-view';
+import { siteOrigin } from '@lib/site-origin';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props {
+  crumbs: Crumb[];
+}
+const { crumbs } = Astro.props;
+const s = editorialStrings(Astro.locals.locale);
+const last = crumbs.length - 1;
+---
+
+<nav class="breadcrumbs" aria-label={s.breadcrumbs}>
+  {crumbs.map((crumb, i) => (
+    <>
+      {i > 0 && <span aria-hidden="true">/</span>}
+      {i === last ? <span aria-current="page">{crumb.name}</span> : <a href={crumb.path}>{crumb.name}</a>}
+    </>
+  ))}
+</nav>
+<script is:inline type="application/ld+json" set:html={safeJson(breadcrumbJsonLd(crumbs, siteOrigin(Astro.locals)))} />

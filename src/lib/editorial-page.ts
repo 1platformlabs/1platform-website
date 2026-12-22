@@ -6,6 +6,7 @@
  */
 import type { AstroGlobal } from 'astro'
 import { apiBaseUrl, API_TIMEOUT_MS } from './site-api'
+import { visitorHeaders } from './site-visitor'
 import { resolveArchive, resolveEditorial, type BlogCard, type Editorial } from './site-blog'
 
 export const FLASH_COOKIE = 'ed_newsletter'
@@ -38,13 +39,18 @@ export function takeFlash(astro: AstroGlobal): 'ok' | 'error' | null {
   return value === 'ok' || value === 'error' ? value : null
 }
 
-function sameOrigin(request: Request): boolean {
+export function sameOrigin(request: Request): boolean {
   const site = request.headers.get('sec-fetch-site')
   if (site) return site === 'same-origin'
   const origin = request.headers.get('origin')
   if (!origin) return false
+  // The site's address is the Host the reader asked for (nginx forwards it), never
+  // `request.url`: without `allowedDomains` the adapter builds that one on `localhost`, so a
+  // reader whose browser sends no `Sec-Fetch-Site` (plain http, older browsers) was refused.
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host')
+  if (!host) return false
   try {
-    return new URL(origin).host === new URL(request.url).host
+    return new URL(origin).host === host.split(',')[0].trim()
   } catch {
     return false
   }
@@ -64,12 +70,14 @@ export async function handleNewsletterPost(astro: AstroGlobal): Promise<Response
     const email = String(form?.get('email') ?? '').slice(0, 254)
     const consent = form?.get('consent') === 'true'
     try {
+      const endpoint = `${apiBaseUrl()}/api/v1/sites/${encodeURIComponent(astro.locals.tenant.slug)}/blog/newsletter`
       const response = await fetch(
-        `${apiBaseUrl()}/api/v1/sites/${encodeURIComponent(astro.locals.tenant.slug)}/blog/newsletter`,
+        endpoint,
         {
           method: 'POST',
           signal: AbortSignal.timeout(API_TIMEOUT_MS),
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          // api#1294: the Core counts the newsletter ceiling per signed visitor.
+          headers: { 'content-type': 'application/json', accept: 'application/json', ...visitorHeaders('POST', endpoint) },
           body: JSON.stringify({ email, locale: astro.locals.locale, consent }),
         },
       )

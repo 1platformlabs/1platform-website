@@ -1,0 +1,63 @@
+---
+/**
+ * Privacy, about or contact of a content site (SCM-03). Reached only through the
+ * middleware, which already checked that THIS site publishes it in THIS language. The text
+ * is the customer's, in the posts' grammar; the platform's own legal pages are never an
+ * answer here (D-6).
+ */
+import EditorialLayout from '@layouts/EditorialLayout.astro';
+import { loadEditorial } from '@lib/editorial-page';
+import { renderBody, renderedBodyIsSafe } from '@lib/editorial-render';
+import { decorateReferrals } from '@lib/referrals';
+import { resolveStandardPage } from '@lib/site-blog';
+import type { StandardPageKey } from '@lib/site-modules';
+import { standardPageAlternates } from '@lib/standard-pages';
+import { editorialStrings } from '@i18n/editorial';
+
+const key = Astro.params.key as StandardPageKey;
+const { tenant, locale, localizePath } = Astro.locals;
+const s = editorialStrings(locale);
+const [data, resolved] = await Promise.all([loadEditorial(Astro), resolveStandardPage(tenant.slug, locale, key)]);
+
+let page = data.ok && resolved.outcome === 'resolved' ? resolved.value : null;
+let status = page ? 200 : !data.ok ? data.status : resolved.outcome === 'absent' ? 404 : 503;
+const rendered = page ? await renderBody(page.body) : null;
+if (rendered && !renderedBodyIsSafe(rendered.html)) {
+  page = null;
+  status = 503;
+}
+if (!page) {
+  Astro.response.status = status;
+  Astro.response.headers.set('cache-control', 'no-store');
+  if (status === 503) Astro.response.headers.set('retry-after', '30');
+}
+const body = decorateReferrals(page && rendered ? rendered.html : '', tenant.domain);
+const heading = page?.title ?? (status === 404 ? s.pageNotFoundTitle : s.pageErrorTitle);
+const alternates = (page && (await standardPageAlternates(tenant, key, localizePath))) || {};
+---
+
+<EditorialLayout
+  title={`${heading} · ${tenant.brand_name}`}
+  description={page ? `${page.title} · ${tenant.brand_name}` : ''}
+  editorial={data.ok ? data.editorial : null}
+  route={`/${key}/`}
+  current={key}
+  alternates={alternates}
+  noIndex={!page}
+>
+  <div class="wrap">
+    {page ? (
+      <article class="standard-page" data-standard-page={key}>
+        <header class="category-heading"><h1 style="font-family:var(--display)">{page.title}</h1></header>
+        {body.found && <p class="referral-notice" data-referral-notice>{s.referralNotice}</p>}
+        <div class="prose" data-body set:html={body.html} />
+      </article>
+    ) : (
+      <section class="empty-state" data-state={status === 404 ? 'not-found' : 'error'}>
+        <h1>{heading}</h1>
+        {status === 503 && <p>{s.errorBody}</p>}
+        <a class="button" href={localizePath('/', locale)}>{s.backHome}</a>
+      </section>
+    )}
+  </div>
+</EditorialLayout>

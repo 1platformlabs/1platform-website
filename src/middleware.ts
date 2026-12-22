@@ -10,6 +10,8 @@ import { REDIRECT_MAX_AGE_SECONDS, decideRedirect } from './lib/site-redirect'
 import { resolveContent } from './lib/site-content'
 import { isPublishedRequest, notFoundRouteOf, physicalRouteOf } from './lib/site-routes'
 import { blogGateFor } from './lib/blog-gate'
+import { moduleRouteFor } from './lib/module-routes'
+import { visitorFromHeaders, withVisitor } from './lib/site-visitor'
 import {
   UnsupportedTenantLocale,
   localeForRequest,
@@ -315,14 +317,27 @@ async function renderFor(
   tenant: SiteTenant,
   url: URL,
   host: string,
+  locals: App.Locals,
 ): Promise<Response> {
   let published = isPublishedRequest(url.pathname, tenant)
+
+  // D-21: an address a module owns (a standard page, the directory). Asked before the
+  // manifest's page set has the last word, because neither it nor `physicalRouteOf` knows
+  // them. With no copy of the modules and no Core, an address ONLY a module could answer
+  // is a 503: a 404 would tell a crawler that the customer's pages are gone.
+  const moduleRoute = await moduleRouteFor(url.pathname, tenant, 'page')
+  if (moduleRoute.outcome === 'unavailable' && !published) return edgeFailure(503, 'Service Unavailable')
+  const modulePath = moduleRoute.outcome === 'serve' ? moduleRoute.physical : null
+  if (moduleRoute.outcome === 'serve') {
+    published = true
+    locals.directoryRoute = moduleRoute.directory
+  }
 
   // D-7: a blog address is accepted by SHAPE above; whether the slug exists is
   // asked of the site's cached archive here (one list read per site and locale,
   // not per request). No data and no cache is a 503, never another site's post.
   let blogMiss = false
-  if (published) {
+  if (published && !modulePath) {
     const gate = await blogGateFor(url.pathname, tenant)
     if (gate === 'unavailable') return edgeFailure(503, 'Service Unavailable')
     if (gate === 'absent') {
@@ -334,7 +349,7 @@ async function renderFor(
   let rendered: Response
   try {
     if (published) {
-      const physicalPath = physicalRouteOf(url.pathname, tenant)
+      const physicalPath = modulePath ?? physicalRouteOf(url.pathname, tenant)
       rendered =
         physicalPath === url.pathname ? await next() : await next(`${physicalPath}${url.search}`)
     } else {
@@ -403,7 +418,7 @@ function stampAges(response: Response, manifestAgeMs: number | null, contentAgeM
   }
 }
 
-export const onRequest: MiddlewareHandler = async (context, next) => {
+const handleRequest: MiddlewareHandler = async (context, next) => {
   const { url } = context
 
   const unacceptableImage = refuseUnacceptableImage(url)
@@ -452,11 +467,28 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   context.locals.locale = language.value
   context.locals.localizePath = makeLocalizePath(tenant)
 
+  // D-21, first stop: `/ads.txt`, `/ir/<name>/` and the directory's sitemap files need no
+  // copy, so a site whose texts cannot be fetched still answers them (T-27).
+  const early = await moduleRouteFor(url.pathname, tenant, 'early')
+  if (early.outcome === 'unavailable') return edgeFailure(503, 'Service Unavailable')
+  if (early.outcome === 'serve') {
+    const answered = await next()
+    stampAges(answered, resolution.stale ? resolution.ageMs : null, null)
+    return answered
+  }
+
   const copy = await copyFor(tenant, language.value, host)
   if (!copy.ok) return copy.response
   context.locals.messages = copy.value.messages
 
-  const response = await renderFor(next, tenant, url, host)
+  const response = await renderFor(next, tenant, url, host, context.locals)
   stampAges(response, resolution.stale ? resolution.ageMs : null, copy.value.ageMs)
   return response
 }
+
+/**
+ * Everything this request asks the Core for carries ITS visitor (api#1294),
+ * resolved from our own hops — see `lib/site-visitor.ts`.
+ */
+export const onRequest: MiddlewareHandler = (context, next) =>
+  withVisitor(visitorFromHeaders(context.request.headers), () => handleRequest(context, next))

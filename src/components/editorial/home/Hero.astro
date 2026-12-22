@@ -1,0 +1,50 @@
+---
+/** The home's opening: its title and the featured post. No <style> here: the preset owns
+ * its CSS, and a scoped rule would change the document of every existing blog (T-5). */
+import Icon from '@components/editorial/EditorialIcon.astro';
+import { ILLUSTRATIONS, type BlogCard, type Editorial } from '@lib/site-blog';
+import { editorialStrings, formatEditorialDate } from '@i18n/editorial';
+
+interface Props {
+  editorial: Editorial | null;
+  featured: BlogCard | null;
+  categoryName: (id: string) => string;
+  /** The reading paths are on this page, so the button that jumps to them has a target. */
+  hasPaths: boolean;
+}
+const { editorial, featured, categoryName: name, hasPaths } = Astro.props;
+const locale = Astro.locals.locale;
+const l = (path: string) => Astro.locals.localizePath(path, locale);
+const s = editorialStrings(locale);
+const home = editorial?.home ?? null;
+const illustration = home && (ILLUSTRATIONS as readonly string[]).includes(home.illustration) ? home.illustration : 'connections';
+---
+
+<section class="wrap editorial-hero" aria-labelledby="ed-hero-title">
+  <div class="hero-copy">
+    {home?.kicker && <span class="eyebrow"><span class="status-dot" aria-hidden="true"></span>{home.kicker}</span>}
+    <h1 id="ed-hero-title" style="font-family:var(--display)">{home?.title}</h1>
+    {home?.intro && <p class="hero-lead">{home.intro}</p>}
+    <div class="hero-actions">
+      {hasPaths && <a class="button" href="#rutas">{s.findReading}<Icon name="chevron-down" size={16} /></a>}
+      <a class="text-link" href={l('/blog/')}>{s.exploreLibrary} <Icon name="arrow-up-right" size={16} /></a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <img src={`/editorial/${illustration}.svg`} width="720" height="720" alt="" />
+    {featured && (
+      <article class="hero-feature" data-featured={featured.slug}>
+        <div class="featured-kicker">
+          <a class="eyebrow" href={`${l('/blog/')}?category=${encodeURIComponent(featured.category)}#resultados`}>{name(featured.category)}</a>
+          <span class="small">{s.featured}</span>
+        </div>
+        <h2><a href={l(`/blog/${featured.slug}/`)}>{featured.title} <Icon name="arrow-up-right" size={16} /></a></h2>
+        <div class="meta">
+          {featured.published_at && <time datetime={featured.published_at}>{formatEditorialDate(featured.published_at, locale)}</time>}
+          {featured.reading_minutes && (<><span aria-hidden="true">·</span><span>{s.readingMinutes(featured.reading_minutes)}</span></>)}
+        </div>
+        {(featured.author ?? editorial?.byline) && <p class="feature-author">{featured.author ?? editorial?.byline}</p>}
+      </article>
+    )}
+  </div>
+</section>

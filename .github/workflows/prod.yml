@@ -637,12 +637,15 @@ jobs:
           SITE_API_BASE_URL: ${{ vars.SITE_API_BASE_URL }}
           SITE_MANIFEST_SOURCE: ${{ vars.SITE_MANIFEST_SOURCE }}
           SITE_MISS_BUDGET_PER_MINUTE: ${{ vars.SITE_MISS_BUDGET_PER_MINUTE }}
+          # api#1294: éste SÍ es secreto (firma la dirección del visitante ante el
+          # Core; mismo valor que el secreto homónimo del API). Vacío ⇒ sin firma.
+          SITE_VISITOR_SIGNING_SECRET: ${{ secrets.SITE_VISITOR_SIGNING_SECRET }}
         with:
           host: ${{ secrets.HETZNER_SSH_HOST }}
           username: ${{ secrets.HETZNER_SSH_USER }}
           key: ${{ secrets.HETZNER_SSH_KEY }}
           port: ${{ vars.HETZNER_SSH_PORT }}
-          envs: DEPLOY_GH_TOKEN,VERSION,SITE_API_BASE_URL,SITE_MANIFEST_SOURCE,SITE_MISS_BUDGET_PER_MINUTE
+          envs: DEPLOY_GH_TOKEN,VERSION,SITE_API_BASE_URL,SITE_MANIFEST_SOURCE,SITE_MISS_BUDGET_PER_MINUTE,SITE_VISITOR_SIGNING_SECRET
           script: |
             set -euo pipefail
             APP_DIR="/home/apps/1platform-website"
@@ -717,6 +720,7 @@ jobs:
               [ -n "${SITE_API_BASE_URL:-}" ] && echo "SITE_API_BASE_URL=${SITE_API_BASE_URL}"
               [ -n "${SITE_MANIFEST_SOURCE:-}" ] && echo "SITE_MANIFEST_SOURCE=${SITE_MANIFEST_SOURCE}"
               [ -n "${SITE_MISS_BUDGET_PER_MINUTE:-}" ] && echo "SITE_MISS_BUDGET_PER_MINUTE=${SITE_MISS_BUDGET_PER_MINUTE}"
+              [ -n "${SITE_VISITOR_SIGNING_SECRET:-}" ] && echo "SITE_VISITOR_SIGNING_SECRET=${SITE_VISITOR_SIGNING_SECRET}"
               # La versión servida en `GET /api/health` (TSD-01): el mismo commit
               # al que se acaba de resetear el árbol. `VERSION` ya viaja en `envs:`.
               echo "GIT_SHA=${VERSION}"

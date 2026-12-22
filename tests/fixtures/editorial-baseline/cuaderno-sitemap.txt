@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<url><loc>https://cuaderno.localhost/</loc><xhtml:link rel="alternate" hreflang="es" href="https://cuaderno.localhost/"/><xhtml:link rel="alternate" hreflang="en" href="https://cuaderno.localhost/en/"/></url>
+<url><loc>https://cuaderno.localhost/blog/</loc><xhtml:link rel="alternate" hreflang="es" href="https://cuaderno.localhost/blog/"/><xhtml:link rel="alternate" hreflang="en" href="https://cuaderno.localhost/en/blog/"/></url>
+<url><loc>https://cuaderno.localhost/blog/cuaderno-de-notas/</loc></url>
+<url><loc>https://cuaderno.localhost/blog/despensa-basica/</loc></url>
+<url><loc>https://cuaderno.localhost/blog/frijoles-de-olla/</loc></url>
+<url><loc>https://cuaderno.localhost/blog/leer-documentacion/</loc><xhtml:link rel="alternate" hreflang="es" href="https://cuaderno.localhost/blog/leer-documentacion/"/><xhtml:link rel="alternate" hreflang="en" href="https://cuaderno.localhost/en/blog/read-the-recipe/"/></url>
+<url><loc>https://cuaderno.localhost/en/</loc><xhtml:link rel="alternate" hreflang="es" href="https://cuaderno.localhost/"/><xhtml:link rel="alternate" hreflang="en" href="https://cuaderno.localhost/en/"/></url>
+<url><loc>https://cuaderno.localhost/en/blog/</loc><xhtml:link rel="alternate" hreflang="es" href="https://cuaderno.localhost/blog/"/><xhtml:link rel="alternate" hreflang="en" href="https://cuaderno.localhost/en/blog/"/></url>
+<url><loc>https://cuaderno.localhost/en/blog/read-the-recipe/</loc><xhtml:link rel="alternate" hreflang="es" href="https://cuaderno.localhost/blog/leer-documentacion/"/><xhtml:link rel="alternate" hreflang="en" href="https://cuaderno.localhost/en/blog/read-the-recipe/"/></url>
+</urlset>
