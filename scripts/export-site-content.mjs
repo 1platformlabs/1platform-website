@@ -80,6 +80,7 @@ const ROUTE_OF = {
   // Copy is available to seed, but routes require an explicit tenant opt-in.
   'pages/access.ts': '@tenant-access',
   'pages/request-access.ts': '@tenant-request-access',
+  'pages/payment-link.ts': '@tenant-payment-link',
   'pages/contact.ts': '/contact/',
   'pages/cookies.ts': '/cookies/',
   'pages/for-agencies.ts': '/for-agencies/',

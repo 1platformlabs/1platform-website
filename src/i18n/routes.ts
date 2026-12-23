@@ -47,6 +47,7 @@ export const ES_PATHS: Readonly<Record<string, string>> = {
   '/about/': '/es/nosotros/',
   '/access/': '/es/acceso/',
   '/request-access/': '/es/solicitar-acceso/',
+  '/payment-link/': '/es/link-de-pago/',
   '/contact/': '/es/contacto/',
   '/pricing/': '/es/precios/',
   '/privacy/': '/es/privacidad/',

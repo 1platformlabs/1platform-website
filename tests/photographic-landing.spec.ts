@@ -10,6 +10,7 @@ import { repoTenantForHost } from '../src/data/site-tenants';
 import { getWithHost } from './helpers/http-host';
 import accessMessages from '../src/i18n/messages/pages/access';
 import requestAccessMessages from '../src/i18n/messages/pages/request-access';
+import paymentLinkMessages from '../src/i18n/messages/pages/payment-link';
 
 /**
  * Built Astro/Node integration with contractual HTTP responses and actual Host
@@ -98,6 +99,19 @@ for (const locale of ['es', 'en'] as const) {
     accessTransitions.push(candidate);
   }
 }
+// The payment link page is opt-in: route and copy live in the tenant's content.
+const PAYMENT_LINK_HOST = 'payment-link.example';
+const PAYMENT_LINK_STALE_HOST = 'payment-link-stale.example';
+const paymentLink: SiteFixture = structuredClone(accessFixture);
+Object.assign(paymentLink.tenant, { slug: 'payment-link', domain: PAYMENT_LINK_HOST, pages: ['/', '/payment-link/'] });
+paymentLink.pagesResponse.data.slug = paymentLink.tenant.slug;
+Object.assign(paymentLink.pagesResponse.data.messages, {
+  'photographic.calculator.commissionBasisPoints': '653', 'photographic.calculator.fixed.cents': '168',
+});
+const paymentLinkStale: SiteFixture = structuredClone(paymentLink);
+Object.assign(paymentLinkStale.tenant, { slug: 'payment-link-stale', domain: PAYMENT_LINK_STALE_HOST });
+paymentLinkStale.pagesResponse.data.slug = paymentLinkStale.tenant.slug;
+Object.assign(paymentLink.pagesResponse.data.messages, paymentLinkMessages.es);
 // A commerce tenant with every optional block: Delivery, the named advertising
 // channel, seven shortcuts, the sales route and a visitor-entered percentage.
 const COMMERCE_HOST = 'vendefacil.1platform.pro';
@@ -214,7 +228,7 @@ test.beforeAll(async () => {
       if (host === INFRA_STALE_HOST) return response.end(JSON.stringify({ success: true, data: infrastructureStaleTenant, msg: 'Site resolved' }));
       const transition = accessTransitions.find(candidate => candidate.tenant.domain === host);
       if (transition) return response.end(JSON.stringify({ success: true, data: transition.tenant, msg: 'Site resolved' }));
-      const selected = ({ [HOST]: fixture, [ALTERNATE_HOST]: alternate, [ACCESS_HOST]: accessFixture, [COMMERCE_HOST]: commerce, [PLAIN_COMMERCE_HOST]: plainCommerce, [BEFORE_SERVICES_HOST]: beforeServices } as Record<string, SiteFixture>)[host] ?? null;
+      const selected = ({ [HOST]: fixture, [ALTERNATE_HOST]: alternate, [ACCESS_HOST]: accessFixture, [COMMERCE_HOST]: commerce, [PLAIN_COMMERCE_HOST]: plainCommerce, [BEFORE_SERVICES_HOST]: beforeServices, [PAYMENT_LINK_HOST]: paymentLink, [PAYMENT_LINK_STALE_HOST]: paymentLinkStale } as Record<string, SiteFixture>)[host] ?? null;
       if (selected) return response.end(JSON.stringify({ success: true, data: selected.tenant, msg: 'Site resolved' }));
     } else {
       const match = /\/sites\/([^/]+)\/pages$/.exec(url.pathname);
@@ -227,7 +241,7 @@ test.beforeAll(async () => {
       }
       const content = match?.[1] === platformTenant.slug ? platformContent.get(url.searchParams.get('locale') ?? '') : null;
       if (content) return response.end(JSON.stringify(content));
-      const selected = [fixture, alternate, accessFixture, commerce, plainCommerce, beforeServices, ...accessTransitions].find((candidate) => candidate.tenant.slug === match?.[1]);
+      const selected = [fixture, alternate, accessFixture, commerce, plainCommerce, beforeServices, paymentLink, paymentLinkStale, ...accessTransitions].find((candidate) => candidate.tenant.slug === match?.[1]);
       if (selected && url.searchParams.get('locale') === selected.tenant.default_locale) {
         return response.end(JSON.stringify(selected.pagesResponse));
       }
@@ -262,7 +276,7 @@ test.beforeAll(async () => {
     try { return (await getWithHost(`${appBaseUrl}/`, HOST)).status; } catch { return 0; }
   }, { timeout: 30_000, message: 'The built tenant route must start' }).toBe(200);
   tenantBrowser = await chromium.launch({
-    args: [`--host-resolver-rules=${[HOST, ALTERNATE_HOST, PLATFORM_HOST, INFRA_ACCESS_HOST, INFRA_STALE_HOST, ACCESS_HOST, COMMERCE_HOST, PLAIN_COMMERCE_HOST, BEFORE_SERVICES_HOST, ...accessTransitions.map(candidate => candidate.tenant.domain)].map((name) => `MAP ${name} 127.0.0.1`).join(', ')}`],
+    args: [`--host-resolver-rules=${[HOST, ALTERNATE_HOST, PLATFORM_HOST, INFRA_ACCESS_HOST, INFRA_STALE_HOST, ACCESS_HOST, COMMERCE_HOST, PLAIN_COMMERCE_HOST, BEFORE_SERVICES_HOST, PAYMENT_LINK_HOST, PAYMENT_LINK_STALE_HOST, ...accessTransitions.map(candidate => candidate.tenant.domain)].map((name) => `MAP ${name} 127.0.0.1`).join(', ')}`],
   });
 });
 
@@ -1221,4 +1235,41 @@ test('a non-WhatsApp support destination does not acquire a WhatsApp control', a
   await page.goto(`http://${ALTERNATE_HOST}:${appPort}/`);
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('[data-whatsapp-contact]')).toHaveCount(0);
+});
+
+test('payment link page is reachable from the home and states the fee the site publishes', async ({ landingPage: page }) => {
+  for (const [width, height] of [[320, 740], [390, 844], [844, 390], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await gotoLanding(page, PAYMENT_LINK_HOST);
+    await page.locator('[data-payment-link-entry]').click();
+    await expect(page).toHaveURL(/\/link-de-pago\/$/);
+    await expect(page.locator('h1')).toHaveText(paymentLinkMessages.es['payment-link.heading']);
+    await checkOverflow(page);
+    if (width === 390 || width === 1440) expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  }
+  await expect(page.locator('#comision tbody tr')).toHaveText([
+    /Q\s?100\.00\s*Q\s?8\.21\s*Q\s?91\.79/, /Q\s?250\.00\s*Q\s?18\.00\s*Q\s?232\.00/,
+    /Q\s?500\.00\s*Q\s?34\.33\s*Q\s?465\.67/, /Q\s?1,000\.00\s*Q\s?66\.98\s*Q\s?933\.02/,
+  ]);
+  await expect(page.locator('#comision')).toContainText(/6\.53\s?% \+ Q\s?1\.68/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://${PAYMENT_LINK_HOST}/link-de-pago/`);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page).toHaveTitle('Link de pago en Guatemala: cobre con tarjeta | Comercio Aurora');
+  for (const link of await page.locator('[data-support-cta="payment-link"]').all()) {
+    const target = new URL((await link.getAttribute('href'))!);
+    expect(target.origin + target.pathname).toBe(paymentLink.tenant.destinations.support);
+    expect(target.searchParams.get('text')).toBe(paymentLinkMessages.es['payment-link.contactMessage']);
+  }
+  const sitemap = await getWithHost(`${appBaseUrl}/sitemap-0.xml`, PAYMENT_LINK_HOST);
+  expect(sitemap.body).toContain(`https://${PAYMENT_LINK_HOST}/link-de-pago/`);
+  await page.locator('.payment-link-home').click();
+  await expect(page).toHaveURL(new RegExp(`${PAYMENT_LINK_HOST}:${appPort}/$`));
+});
+
+test('payment link page stays opt-in and its missing copy never takes the home down', async ({ landingPage: page }) => {
+  expect((await getWithHost(`${appBaseUrl}/link-de-pago/`, ACCESS_HOST)).status).toBe(404);
+  await gotoLanding(page, ACCESS_HOST);
+  await expect(page.locator('[data-payment-link-entry]')).toHaveCount(0);
+  await gotoLanding(page, PAYMENT_LINK_STALE_HOST);
+  await expect(page.locator('[data-payment-link-entry]')).toHaveCount(0);
 });

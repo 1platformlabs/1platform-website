@@ -1,0 +1,119 @@
+---
+import TenantBrand from '@components/TenantBrand.astro';
+import TagManager from '@components/TagManager.astro';
+import { Image } from 'astro:assets';
+import { useI18n } from '@i18n';
+import { photographicContent, safeJson } from '@lib/photographic-content';
+import { PAYMENT_LINK_ROUTE, paymentLinkPage } from '@lib/payment-link-page';
+import { siteOrigin } from '@lib/site-origin';
+import { alternatesForTenantPath, defaultLocaleOf, ogLocaleOf } from '@lib/site-locale';
+import { iconMimeType, resolveIcon, resolveSocial, socialImageIsAvailable } from '@lib/tenant-brand-assets';
+import consultorio from '@assets/photographic/consultorio-hero.webp';
+import commerce from '@assets/product/showcase-store-bg.webp';
+import '@styles/photographic-service.css';
+import '@styles/payment-link.css';
+
+const tenant = Astro.locals.tenant;
+const messages = Astro.locals.messages;
+const { locale, l } = useI18n(Astro.url.pathname, Astro.locals);
+const formatLocale = tenant.region ? `${locale}-${tenant.region}` : locale;
+const { copy, fees, contactHref, steps, uses, faqs } = paymentLinkPage(tenant, messages, formatLocale);
+const { brandStyle, palette, fontKey } = photographicContent(messages, tenant);
+const photo = messages['photographic.hero.image'] === 'commerce' ? commerce : consultorio;
+const origin = siteOrigin(Astro.locals);
+const canonical = new URL(l(PAYMENT_LINK_ROUTE), origin).toString();
+const alternates = alternatesForTenantPath(tenant, l(PAYMENT_LINK_ROUTE));
+const defaultAlternate = alternates[defaultLocaleOf(tenant)];
+const icon = resolveIcon(tenant);
+const socialImage = await socialImageIsAvailable(tenant) ? new URL(resolveSocial(tenant), origin).toString() : null;
+const title = copy('title');
+const description = copy('description');
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'Service', name: copy('heading'), description, url: canonical, provider: { '@type': 'Organization', name: tenant.brand_name, url: new URL(l('/'), origin).toString() } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((item) => ({ '@type': 'Question', name: item.title, acceptedAnswer: { '@type': 'Answer', text: item.text } })) },
+];
+---
+
+<!doctype html>
+<html lang={formatLocale}>
+  <head>
+    <meta charset="utf-8" />
+    <TagManager part="head" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content={tenant.theme.accent} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!tenant.indexable && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    {Object.entries(alternates).map(([language, path]) => <link rel="alternate" hreflang={language} href={new URL(path!, origin).toString()} />)}
+    {defaultAlternate && <link rel="alternate" hreflang="x-default" href={new URL(defaultAlternate, origin).toString()} />}
+    <link rel="icon" href={icon} type={iconMimeType(icon)} />
+    {fontKey === 'manrope' && <link rel="preload" href="/fonts/manrope-variable.woff2" as="font" type="font/woff2" crossorigin />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={tenant.brand_name} />
+    <meta property="og:locale" content={ogLocaleOf(locale, tenant)} />
+    {socialImage && <meta property="og:image" content={socialImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={safeJson(jsonLd)} />
+  </head>
+  <body class="photographic-service payment-link-page" data-palette={palette} style={brandStyle}>
+    <TagManager part="body" />
+    <a class="skip-link" href="#contenido">{copy('skip')}</a>
+    <header class="site-header">
+      <a class="brand" href={l('/')} aria-label={copy('brandHome')}>
+        <TenantBrand tone="white"><span class="brand-mark" aria-hidden="true">{tenant.brand_mark ?? tenant.brand_name}</span>
+        <span class="wordmark">{tenant.brand_wordmark ?? tenant.brand_name}</span></TenantBrand>
+      </a>
+      <a class="payment-link-home" href={l('/')}>{copy('home')}</a>
+    </header>
+    <main id="contenido">
+      <section class="payment-link-hero" aria-labelledby="payment-link-title">
+        <Image class="payment-link-photo" src={photo} alt="" width={1672} loading="eager" fetchpriority="high" format="webp" />
+        <div class="wrap">
+          <h1 id="payment-link-title">{copy('heading')}</h1>
+          <p>{copy('intro')}</p>
+          <div class="payment-link-actions">
+            <a class="button button-white" data-support-cta="payment-link" href={contactHref}>{copy('contact')}</a>
+            <a class="button button-outline" href="#como-funciona">{copy('seeHow')}</a>
+          </div>
+        </div>
+      </section>
+      <section class="payment-link-section payment-link-dark" id="como-funciona" aria-labelledby="payment-link-how">
+        <div class="wrap payment-link-columns">
+          <div><h2 id="payment-link-how">{copy('how.title')}</h2><p>{copy('how.intro')}</p></div>
+          <ol>{steps.map((step) => <li><div><h3>{step.title}</h3><p>{step.text}</p></div></li>)}</ol>
+        </div>
+      </section>
+      {fees && <section class="payment-link-section" id="comision" aria-labelledby="payment-link-fee">
+        <div class="wrap payment-link-columns">
+          <div><h2 id="payment-link-fee">{copy('fee.title')}</h2><p>{copy('fee.intro')}</p></div>
+          <table>
+            <caption>{copy('fee.caption')}</caption>
+            <thead><tr><th scope="col">{copy('fee.amount')}</th><th scope="col">{copy('fee.fee')}</th><th scope="col">{copy('fee.net')}</th></tr></thead>
+            <tbody>{fees.rows.map((row) => <tr><th scope="row">{row.amount}</th><td>{row.fee}</td><td>{row.net}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>}
+      <section class="payment-link-section payment-link-wash" aria-labelledby="payment-link-uses">
+        <div class="wrap payment-link-columns">
+          <h2 id="payment-link-uses">{copy('uses.title')}</h2>
+          <ul>{uses.map((use) => <li><h3>{use.title}</h3><p>{use.text}</p></li>)}</ul>
+        </div>
+      </section>
+      <section class="payment-link-section" id="preguntas" aria-labelledby="payment-link-faq">
+        <div class="wrap payment-link-columns">
+          <h2 id="payment-link-faq">{copy('faq.title')}</h2>
+          <div>{faqs.map((item) => <details><summary>{item.title}</summary><p>{item.text}</p></details>)}</div>
+        </div>
+      </section>
+      <section class="payment-link-closing" aria-labelledby="payment-link-closing">
+        <div class="wrap"><h2 id="payment-link-closing">{copy('closing.title')}</h2><a class="button button-teal" data-support-cta="payment-link" href={contactHref}>{copy('contact')}</a></div>
+      </section>
+    </main>
+    <footer class="payment-link-footer"><div class="wrap"><span>© {new Date().getFullYear()} {tenant.brand_name}</span><a href={l('/')}>{copy('home')}</a></div></footer>
+  </body>
+</html>

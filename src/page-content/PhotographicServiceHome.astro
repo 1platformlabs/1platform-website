@@ -13,6 +13,7 @@ import PhotographicCommerceCards from '@components/PhotographicCommerceCards.ast
 import LandingReviews from '@components/LandingReviews.astro';
 import { resolveSiteReviews } from '@lib/site-reviews';
 import { ACCESS_ROUTE, REQUEST_ACCESS_ROUTE, tenantAccessChrome } from '@lib/tenant-access';
+import { PAYMENT_LINK_ROUTE, paymentLinkEntry } from '@lib/payment-link-page';
 import { calculateCollectionAmount, calculateLandingAmount } from '@lib/landing-calculator';
 import { siteOrigin } from '@lib/site-origin';
 import { alternatesForTenantPath, defaultLocaleOf, makeLocalizePath, ogLocaleOf } from '@lib/site-locale';
@@ -43,6 +44,7 @@ const locale = Astro.locals.locale;
 const localize = makeLocalizePath(tenant);
 const access = tenantAccessChrome(tenant, Astro.locals.messages);
 const requestAccessLabel = access?.request;
+const paymentLinkLabel = paymentLinkEntry(tenant, Astro.locals.messages);
 const pricingHref = tenant.pages.includes('/pricing/') ? localize('/pricing/', locale) : contactHref('calculator');
 // Card anchors exist only for a tenant that publishes shortcuts to them.
 const cardId = (id: string) => solutionLinks.length > 0 ? id : undefined;
@@ -751,6 +753,7 @@ const jsonLd = [
 <a href="#como-cobras">{copy('hero.feature2')}</a>
 <a href="#como-funciona">{copy('hero.feature3')}</a>
 </>}
+{paymentLinkLabel && <a data-payment-link-entry href={localize(PAYMENT_LINK_ROUTE, locale)}>{paymentLinkLabel}</a>}
 </nav>
 <nav aria-label={copy('ui.footer_column_aria_label63')} class="footer-column">
 <h2>{tenant.brand_name}</h2>
