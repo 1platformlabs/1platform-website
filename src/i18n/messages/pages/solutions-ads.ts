@@ -69,6 +69,8 @@ export default defineMessages({
       'Results per keyword. See the impressions, clicks, cost and conversions of each search term you bid on, with the age of the data attached.',
     'solutions-ads.search.admin':
       'Linked by an administrator of the workspace, with their own authorisation. A workspace has one search account, and it can be unlinked whenever nothing is left unsettled on it.',
+    'solutions-ads.search.acceptableUse':
+      'Used only for the campaigns you ask for. The linked account is used to create, run and report your search campaigns and nothing else, and campaigns that promote intimate images of anyone without their consent are not allowed.',
 
     'solutions-ads.vsRevenue.eyebrow': 'Not the same thing',
     'solutions-ads.vsRevenue.title': 'This is not ad revenue tracking',
@@ -174,6 +176,8 @@ export default defineMessages({
       'Resultados por palabra clave. Mira las impresiones, los clics, el costo y las conversiones de cada búsqueda por la que pujas, con la antigüedad del dato incluida.',
     'solutions-ads.search.admin':
       'La vincula un administrador del espacio de trabajo, con su propia autorización. Un espacio tiene una cuenta de búsqueda y se puede desvincular cuando no queda nada sin liquidar en ella.',
+    'solutions-ads.search.acceptableUse':
+      'Sólo para las campañas que pides. La cuenta vinculada se usa para crear, publicar e informar tus campañas de búsqueda y para nada más, y no se permiten campañas que promocionen imágenes íntimas de nadie sin su consentimiento.',
 
     'solutions-ads.vsRevenue.eyebrow': 'No es lo mismo',
     'solutions-ads.vsRevenue.title': 'Esto no es seguimiento de ingresos publicitarios',

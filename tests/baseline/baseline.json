@@ -411,8 +411,8 @@
       "route": "/es/privacidad/",
       "status": 200,
       "file": "es/privacidad/index.html",
-      "sha256": "f8d04e03fbd316af30730896f851956ed1794a1becb3e7609e82fba464d2ec3d",
-      "bytes": 39004
+      "sha256": "cfd5ceb2addc789dd2d50205f273017db0cbe20c9232522d3586ef53aad87342",
+      "bytes": 40985
     },
     {
       "route": "/es/privacy/",
@@ -477,8 +477,8 @@
       "route": "/es/soluciones/publicidad/",
       "status": 200,
       "file": "es/soluciones/publicidad/index.html",
-      "sha256": "eb282f30cac7d7d0b21971837c1a2a6fa61cd98a16cc4956af47e4510a9f1ed4",
-      "bytes": 50486
+      "sha256": "5c16141a52d0df937da57171a5608d782c47d7509186571739793db1c7186d43",
+      "bytes": 51088
     },
     {
       "route": "/es/soluciones/redes-sociales/",
@@ -547,8 +547,8 @@
       "route": "/es/terminos/",
       "status": 200,
       "file": "es/terminos/index.html",
-      "sha256": "6eaa57fcae9cea07afb0109fd2b9d1b87b0662b9a65c45fad84b8047aac3253a",
-      "bytes": 28233
+      "sha256": "fb39441d5ecc612077b38611036aa353e567e901b5540b185e8c2f83ab4ec14e",
+      "bytes": 28482
     },
     {
       "route": "/es/terms/",
@@ -597,8 +597,8 @@
       "route": "/privacy/",
       "status": 200,
       "file": "privacy/index.html",
-      "sha256": "e9fcd57fa19db9ce1a8d1fec30e143ac657d2c54da45ad82c53951cc73359ae9",
-      "bytes": 36371
+      "sha256": "2052741d474b62443b9692f32a7e7508850f44f21bf2662d5b88f646534015b3",
+      "bytes": 38154
     },
     {
       "route": "/solutions/",
@@ -611,8 +611,8 @@
       "route": "/solutions/ads/",
       "status": 200,
       "file": "solutions/ads/index.html",
-      "sha256": "2a37ffcb4075b2bee4423b4b86ad5a9c71e87fba8a3184ace0b3e2dbde461b55",
-      "bytes": 49788
+      "sha256": "5f3a0e5ffda3c51df82a0cccb0111a9f7bd359603d4fb7c58652f73a0a419dc4",
+      "bytes": 50382
     },
     {
       "route": "/solutions/content-sites/",
@@ -698,8 +698,8 @@
       "route": "/terms/",
       "status": 200,
       "file": "terms/index.html",
-      "sha256": "644ecdd3595f997afeb31f708ead3890290598cb848ab539594ee789479ced57",
-      "bytes": 26649
+      "sha256": "a1aa7902ef3543610bbb66ff1d892205b2a2d66210625f47e3c913fce35635cb",
+      "bytes": 26891
     },
     {
       "route": "/why-1platform/",
