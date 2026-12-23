@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
 import { loadEditorialFixture, startFakeSiteStack, type FakeSite, type FakeSiteStack } from './helpers/fake-site-api';
 import { getWithHost } from './helpers/http-host';
+import { ILLUSTRATIONS } from '../src/lib/site-blog';
 
 const fixture = loadEditorialFixture();
 const [peptidos, cuaderno] = fixture;
@@ -49,14 +50,42 @@ const lleno = site(cuaderno, {
   domain: 'lleno.localhost',
   blog: { editorial: cuaderno.editorial, posts: cuaderno.posts, failWith: () => 429 },
 });
+// A clinic blog: the cover with a subject, and a name the renderer does not ship.
+const salud = site(cuaderno, {
+  slug: 'salud-demo',
+  domain: 'salud.localhost',
+  blog: { editorial: { ...cuaderno.editorial, illustration: 'health' }, posts: [] },
+});
+const desconocida = site(cuaderno, {
+  slug: 'desconocida-demo',
+  domain: 'desconocida.localhost',
+  blog: { editorial: { ...cuaderno.editorial, illustration: 'no-such-drawing' }, posts: [] },
+});
 
 let stack: FakeSiteStack;
-const sites = [site(peptidos), cuadernoSite, vacio, roto, html, lleno];
+const sites = [site(peptidos), cuadernoSite, vacio, roto, html, lleno, salud, desconocida];
 
 test.beforeAll(async () => {
   stack = await startFakeSiteStack(sites, { host: 'peptidos.localhost', path: '/' });
 });
 test.afterAll(async () => stack?.stop());
+
+test('every illustration a site can choose is a file, and every file can be chosen', () => {
+  const files = readdirSync('public/editorial').filter((f) => f.endsWith('.svg')).map((f) => f.replace('.svg', ''));
+  expect(files.sort()).toEqual([...ILLUSTRATIONS].sort());
+});
+
+test('the home draws the chosen illustration, and an unknown name falls back', async () => {
+  const chosen = await getWithHost(`${stack.baseUrl}/`, 'salud.localhost');
+  expect(chosen.status).toBe(200);
+  expect(chosen.body).toContain('src="/editorial/health.svg"');
+  const image = await getWithHost(`${stack.baseUrl}/editorial/health.svg`, 'salud.localhost');
+  expect(image.status).toBe(200);
+  expect(image.body).toContain('<svg');
+  const unknown = await getWithHost(`${stack.baseUrl}/`, 'desconocida.localhost');
+  expect(unknown.body).toContain('src="/editorial/connections.svg"');
+  expect(unknown.body).not.toContain('no-such-drawing');
+});
 
 const get = (path: string, host: string) => getWithHost(`${stack.baseUrl}${path}`, host);
 
