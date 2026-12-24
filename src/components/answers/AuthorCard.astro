@@ -1,0 +1,19 @@
+---
+/** Who signs: photograph (or initials), role and a few lines. On an article it leads to the page. */
+import { type Author, authorHref } from '@lib/site-authors';
+interface Props { author: Author; full?: boolean }
+const { author, full = false } = Astro.props;
+const { locale, localizePath } = Astro.locals;
+const initials = author.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const Name = full ? 'h1' : 'p';
+---
+
+<div class:list={['an-author', full && 'an-author-full']} data-author={author.slug}>
+  {author.photo ? <img src={author.photo.url} alt={author.photo.alt} width="96" height="96" loading={full ? 'eager' : 'lazy'} /> : <span class="an-initials" aria-hidden="true">{initials}</span>}
+  <div>
+    <Name class="an-author-name">{full ? author.name : <a href={authorHref(localizePath('/blog/', locale), author.slug)}>{author.name}</a>}</Name>
+    {author.role && <p class="an-meta">{author.role}</p>}
+    <p>{author.bio}</p>
+    {full && author.links.length > 0 && <ul>{author.links.map((l) => <li><a href={l.url} rel="me noopener">{l.name}</a></li>)}</ul>}
+  </div>
+</div>

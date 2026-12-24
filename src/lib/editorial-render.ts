@@ -98,3 +98,8 @@ export async function renderBody(markdown: string): Promise<RenderedBody> {
   const headings = (out.metadata?.headings ?? []) as RenderedBody['headings']
   return { html: out.code, headings: headings.filter((h) => h.depth === 2 || h.depth === 3) }
 }
+
+/** A table wider than a phone scrolls inside its own box, which a keyboard can also reach.
+ * Runs on HTML already proved safe; `label` is ours. */
+export const scrollableTables = (html: string, label: string): string =>
+  html.replace(/<table>[\s\S]*?<\/table>/g, (table) => `<div class="an-scroll" role="region" aria-label="${label}" tabindex="0">${table}</div>`)

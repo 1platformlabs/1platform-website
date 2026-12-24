@@ -64,6 +64,8 @@ export interface Editorial {
   newsletter: { available: false } | { available: true; title: string; body: string; consent_text: string; button: string }
   palette: { canvas: string; ink: string; highlight: string }
   reading_font: 'system-serif' | 'system-sans'
+  /** Who signs. Raw: absent from an older API. Read it through `authorsOf()`. */
+  authors?: unknown
   /** Raw on purpose: absent from an older API, possibly rotten. Read it through `modulesOf()`. */
   modules?: unknown
 }

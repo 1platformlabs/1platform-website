@@ -8,6 +8,7 @@
 import AnswersLayout from '@layouts/AnswersLayout.astro';
 import Drawing from '@components/answers/Drawing.astro';
 import RelatedLinks from '@components/answers/RelatedLinks.astro';
+import AuthorCard from '@components/answers/AuthorCard.astro';
 import PostList from '@components/answers/PostList.astro';
 import Cta from '@components/editorial/Cta.astro';
 import Newsletter from '@components/editorial/Newsletter.astro';
@@ -16,10 +17,11 @@ import { ILLUSTRATIONS, postIsListed, resolvePost } from '@lib/site-blog';
 import { drawingFor } from '@lib/answers-visual';
 import { articleJsonLd, categoryHref, crumbList, moreInCategory, pageTitle, updatedLater } from '@lib/answers-seo';
 import { categoryNamer, loadEditorial, takeFlash } from '@lib/editorial-page';
-import { renderBody, renderedBodyIsSafe } from '@lib/editorial-render';
+import { renderBody, renderedBodyIsSafe, scrollableTables } from '@lib/editorial-render';
 import { capitalise, directoryPath } from '@lib/directory-view';
 import { resolveDirectorySoon } from '@lib/site-directory';
 import { modulesOf } from '@lib/site-modules';
+import { authorHref, authorsOf, personJsonLd } from '@lib/site-authors';
 import { siteOrigin } from '@lib/site-origin';
 import { decorateReferrals } from '@lib/referrals';
 import { editorialStrings, formatEditorialDate } from '@i18n/editorial';
@@ -51,7 +53,7 @@ if (status !== 200) {
   Astro.response.status = status;
   Astro.response.headers.set('cache-control', 'no-store');
 }
-const body = decorateReferrals(post && rendered ? rendered.html : '', tenant.domain);
+const body = decorateReferrals(post && rendered ? scrollableTables(rendered.html, s.table) : '', tenant.domain);
 const editorial = data.ok ? data.editorial : null;
 const modules = modulesOf(editorial);
 const topic = post && editorial ? { name: categoryNamer(editorial)(post.category), path: categoryHref(l('/blog/'), post.category) } : null;
@@ -59,7 +61,8 @@ const sections = (rendered?.headings ?? []).filter((h) => h.depth === 2);
 const updated = post && updatedLater(post);
 const more = post && data.ok ? moreInCategory(post, data.archive) : [];
 const byline = post?.author ?? editorial?.byline ?? tenant.brand_name;
-const about = modules.pages.some((p) => p.key === 'about') ? l('/about/') : null;
+const author = authorsOf(editorial).find((a) => a.name === post?.author) ?? null;
+const about = author ? authorHref(l('/blog/'), author.slug) : modules.pages.some((p) => p.key === 'about') ? l('/about/') : null;
 // The abstract drawings of the other themes have no subject: without a real picture, the topic's own drawing.
 const picture = post?.image && !(ILLUSTRATIONS as readonly string[]).some((i) => post.image?.endsWith(`/editorial/${i}.svg`)) ? post.image : null;
 const path = post ? l(`/blog/${post.slug}/`) : l('/blog/');
@@ -81,7 +84,7 @@ const flash = takeFlash(Astro);
   description={post?.description ?? ''} editorial={editorial} path={path} current={post?.category} alternates={alternates}
   index={post ? 'yes' : 'none'} adsEligible={Boolean(post)} ogType={post ? 'article' : 'website'} ogImage={post?.og_image ?? picture}
   crumbs={post ? crumbList({ name: s.home, path: l('/') }, topic, { name: post.title, path }) : []}
-  jsonLd={post ? [articleJsonLd(post, { name: tenant.brand_name, origin, url: `${origin}${path}`, locale, editorial })] : []}
+  jsonLd={post ? [articleJsonLd(post, { name: tenant.brand_name, origin, url: `${origin}${path}`, locale, author: author && personJsonLd(author, `${origin}${authorHref(l('/blog/'), author.slug)}`) })] : []}
 >
   {!post ? (
     <section class="an-state" data-state={status === 404 ? 'not-found' : 'error'}>
@@ -119,6 +122,7 @@ const flash = takeFlash(Astro);
             {post.faq.map((f) => <><h3>{f.question}</h3><p>{f.answer}</p></>)}
           </section>
         )}
+        {author && <AuthorCard author={author} />}
         <RelatedLinks id="an-cities" title={s.byCity(capitalise(directory?.plural ?? ''))} links={cities} />
         {modules.store && <StoreProducts products={modules.store.products} />}
         {editorial?.cta && <Cta cta={editorial.cta} />}

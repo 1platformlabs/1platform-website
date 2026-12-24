@@ -47,7 +47,7 @@ export interface FakeModules {
 type Answer = { status: number; data?: unknown } | 'hang';
 const RANK = { complete: 0, partial: 1, basic: 2 };
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-const ORDER: Record<string, number> = { about: 0, contact: 1, privacy: 2 };
+const ORDER: Record<string, number> = { about: 0, contact: 1, faq: 2, privacy: 3 };
 const PAGE = 24;
 const live = (d: FakeDirectory) => d.listings.filter((l) => l.status === 'published');
 const complete = (items: FakeListing[]) => items.filter((l) => l.quality === 'complete').length;

@@ -10,6 +10,8 @@ import { startFakeSiteStack, type FakeSiteStack } from './helpers/fake-site-api'
 import { getWithHost } from './helpers/http-host';
 import { moduleSite, standardPage } from './helpers/module-sites';
 import { categoryHref, fittingTitle, guidesFor, moreInCategory, pageTitle, updatedLater } from '../src/lib/answers-seo';
+import { readQuestions } from '../src/lib/faq-page';
+import { authorsOf } from '../src/lib/site-authors';
 import { readModules } from '../src/lib/site-modules';
 
 const HOST = 'blanco.localhost';
@@ -22,11 +24,12 @@ const post = (i: number, category: string, extra = {}) => ({
 const posts = [
   post(0, 'guias', { updated_at: '2026-12-20T10:00:00.000Z', faq: [{ question: '¿Lleva <b>etiquetas</b>?', answer: 'No: </script> es texto.' }] }),
   ...Array.from({ length: 24 }, (_, i) => post(i + 1, 'guias')),
-  post(0, 'consejos'),
+  post(0, 'consejos', { author: 'Ana Núñez', body: '## Datos\n\n| A | B |\n|---|---|\n| 1 | 2 |\n' }),
 ];
 const layout = (structure?: string) => ({ layout: { card_style: 'border', home_sections: ['hero', 'directory', 'recent'], structure } });
-const common = { tenant: { indexable: true, region: 'MX' }, editorial: { categories, reading_paths: [], cta: null, home: { es: { kicker: null, title: 'Preguntas', intro: 'Respuestas claras.', featured_post: null } } }, posts };
-const pages = [standardPage('es', 'about', 'Acerca de', 'Quiénes somos.')];
+const common = { tenant: { indexable: true, region: 'MX' }, editorial: { authors: [{ name: 'Ana Núñez', role: 'Editora', bio: 'Escribe sobre <salud>.', links: [{ name: 'Perfil', url: 'https://ana.example/' }, { name: 'Malo', url: 'javascript:alert(1)' }] }, { name: 'Sin Textos', bio: 'Todavía no firma.' }], categories, reading_paths: [], cta: null, home: { es: { kicker: null, title: 'Preguntas', intro: 'Respuestas claras.', featured_post: null } } }, posts };
+const questions = 'Lo que más nos preguntan.\n\n## Citas\n\n### ¿Cómo pido una cita?\n\nPor **teléfono**.\n\n### ¿Qué llevo?\n\nTu identificación.\n\n## Datos\n\n### ¿De dónde salen?\n\nDe fuentes públicas.\n';
+const pages = [standardPage('es', 'about', 'Acerca de', 'Quiénes somos.'), { ...standardPage('es', 'faq', 'Preguntas frecuentes', ''), body: questions }];
 const listings = directory([
   completeListing('uno', 'Uno', { lat: 20.6767, lng: -103.3475, photo: { url: 'https://media.example/uno.webp', alt: 'La entrada' } }),
   completeListing('dos', 'Dos', { photo: { url: 'http://media.example/dos.webp', alt: null } }),
@@ -196,7 +199,72 @@ test('without an uploaded logo the header draws a mark beside the name', async (
   expect(body).toMatch(/<a class="an-name"[^>]*>\s*<svg class="an-mark"/);
 });
 
+test('the frequent questions are a page by topic, with a search that needs no script', async () => {
+  const path = '/preguntas-frecuentes/';
+  const [all, search, none, magazine, sitemap] = await Promise.all([get(path), get(`${path}?q=TELEFONO`), get(`${path}?q=zzz`), get(path, 'revista.localhost'), get('/sitemap-0.xml')]);
+  expect(all.status).toBe(200);
+  expect(all.body.match(/<details/g)).toHaveLength(3);
+  expect(all.body).toContain('Por <strong>teléfono</strong>.');
+  expect(all.body).toContain('<meta name="description" content="Lo que más nos preguntan."');
+  expect(canonical(all.body)).toBe(`https://${HOST}${path}`);
+  expect(robots(all.body)).toMatch(/^index,follow/);
+  expect(all.body).not.toMatch(/<script(?! type="application\/ld\+json")/);
+  expect(search.body.match(/<details[^>]* open/g)).toHaveLength(1);
+  expect(search.body).toContain('1 pregunta para «TELEFONO»');
+  expect(none.body).not.toContain('<details');
+  for (const r of [search, none]) expect(robots(r.body)).toBe('noindex,follow');
+  expect(magazine.status).toBe(200);
+  expect(magazine.body).toContain('¿Cómo pido una cita?');
+  expect(sitemap.body).toContain(`${path}<`);
+});
+
+test('an author with a profile has a page and signs; one without articles does not exist', async () => {
+  const [article, page, idle, invented, sitemap] = await Promise.all(['/blog/consejos-0/', '/blog/?author=ana-nunez', '/blog/?author=sin-textos', '/blog/?author=nadie', '/sitemap-0.xml'].map((p) => get(p)));
+  expect(article.body).toMatch(/<a href="\/blog\/\?author=ana-nunez" data-byline/);
+  expect(article.body).toContain('class="an-scroll" role="region"');
+  const data = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  expect(data(article.body)[0].author).toMatchObject({ '@type': 'Person', name: 'Ana Núñez', jobTitle: 'Editora', sameAs: ['https://ana.example/'] });
+  expect(data(page.body)[0]).toMatchObject({ '@type': 'ProfilePage', mainEntity: { name: 'Ana Núñez', url: `https://${HOST}/blog/?author=ana-nunez` } });
+  expect(page.body).toContain('Escribe sobre &lt;salud&gt;.');
+  expect(page.body).not.toContain('javascript:');
+  expect(page.body.match(/data-post=/g)).toHaveLength(1);
+  expect(canonical(page.body)).toBe(`https://${HOST}/blog/?author=ana-nunez`);
+  for (const r of [idle, invented]) {
+    expect(canonical(r.body)).toBe(`https://${HOST}/blog/`);
+    expect(r.body).not.toContain('ProfilePage');
+  }
+  expect(sitemap.body).toContain('author=ana-nunez<');
+  expect(sitemap.body).not.toContain('author=sin-textos');
+});
+
+test('on a phone the sections open under a button, and nothing is too small to touch', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  const base = `http://${HOST}:${new URL(stack.baseUrl).port}`;
+  await page.goto(`${base}/`);
+  const nav = page.locator('.an-nav');
+  await expect(nav).toBeHidden();
+  expect(await page.locator('.an-header').evaluate((e) => e.getBoundingClientRect().height)).toBeLessThan(80);
+  await page.getByRole('button', { name: 'Menú' }).tap();
+  await expect(nav.getByRole('link', { name: 'Preguntas' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(nav).toBeHidden();
+  for (const path of ['/', '/blog/', '/blog/consejos-0/', '/preguntas-frecuentes/', '/blog/?author=ana-nunez']) {
+    await page.goto(`${base}${path}`);
+    const small = await page.evaluate(() => [...document.querySelectorAll('a,button,summary')].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 1 && r.left > -900 && !e.closest('[aria-hidden=true],p,svg') && r.height < 43.5;
+    }).map((e) => `${e.textContent?.trim()} ${Math.round(e.getBoundingClientRect().height)}`));
+    expect(small, path).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+  }
+  await context.close();
+});
+
 test('the pure rules', () => {
+  expect(readQuestions('<p>Sin preguntas.</p>')).toEqual({ intro: '<p>Sin preguntas.</p>', topics: [] });
+  expect(authorsOf({ authors: 'roto' })).toEqual([]);
+  expect(authorsOf({ authors: [{ name: 'A', bio: 'x' }, { name: 'a', bio: 'repetida' }, { name: 'B' }, null] }).map((a) => a.slug)).toEqual(['a']);
   expect(fittingTitle(['x'.repeat(61), 'Corto', 'C'], 'Sitio')).toBe('Corto · Sitio');
   expect(fittingTitle(['x'.repeat(70), 'y'.repeat(65)], 'Sitio')).toBe('y'.repeat(65));
   const guide = (slug: string, title: string) => ({ slug, title, description: '' }) as never;

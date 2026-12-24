@@ -12,7 +12,8 @@
 .an-mark-letters{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--accent);color:var(--on);font-size:15px;letter-spacing:0}
 .an-footer .an-mark-letters{background:#fff;color:var(--deep)}
 .an-brand{min-height:56px;color:var(--accent);font-size:21px;font-weight:750;letter-spacing:-.02em;text-decoration:none}
-.an-nav{display:flex;gap:26px;max-width:100%;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.an-menu{display:none}
+.an-nav{display:flex;position:static;inset:auto;width:auto;height:auto;margin:0;padding:0;border:0;background:none;color:inherit;gap:26px;max-width:100%;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 .an-nav a{display:flex;align-items:center;min-height:48px;color:var(--fg);font-size:15px;font-weight:550;text-decoration:none;box-shadow:inset 0 0 0 transparent}
 .an-nav a:hover{color:var(--accent)}
 .an-nav a[aria-current]{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
@@ -23,10 +24,26 @@
 .an-columns p{margin:8px 0 0;max-width:44ch;color:#fff}
 .an-columns h2{margin:0 0 4px;font-size:15px;font-weight:700}
 .an-columns ul{margin:0;padding:0;list-style:none}
-.an-columns li a{display:inline-flex;align-items:center;min-height:36px}
-.an-footer .an-name{font-size:19px;font-weight:750}
+.an-columns li a{display:inline-flex;align-items:center;min-height:44px}
+.an-footer .an-name{min-height:44px;font-size:19px;font-weight:750}
 .an-footer .an-legal{margin:32px 0 0;padding-top:20px;border-top:1px solid color-mix(in srgb,#fff 28%,var(--deep));max-width:none;font-size:14px}
 @media(min-width:760px){.an-columns{grid-template-columns:2fr 1fr 1fr}.an-brand{min-height:68px}.an-nav a{min-height:68px}}
+@media(max-width:759px){
+@supports selector(:popover-open){
+.an-header .an-menu{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--accent);font:650 15px var(--head);cursor:pointer}
+.an-nav:not(:popover-open){display:none}
+.an-nav:popover-open{position:absolute;inset:62px 0 auto;flex-direction:column;gap:0;width:100%;max-width:none;padding:4px 20px 12px;border-bottom:1px solid var(--rule);background:var(--bg);color:var(--fg);box-shadow:0 16px 28px rgb(0 0 0/.16);font:16px/1.5 var(--head);white-space:normal}
+.an-nav:popover-open::backdrop{background:rgb(0 0 0/.28)}
+.an-nav:popover-open a{min-height:50px;border-top:1px solid var(--rule);font-size:17px}
+.an-nav:popover-open a:first-child{border-top:0}
+.an-nav:popover-open a[aria-current]{box-shadow:none}
+.an-header .an-wrap{flex-wrap:nowrap;column-gap:14px}
+.an-brand{min-width:0;min-height:62px;line-height:1.2}
+.an-header .an-menu{flex:none}
+.an-header .an-menu:hover{background:var(--soft)}
+}
+.ed.an-chrome .breadcrumbs a{display:inline-flex;align-items:center;min-height:44px}
+}
 /* Directory and standard pages keep the preset's sheet; these bring its scale to this one */
 .ed.an-chrome .wrap{width:min(1120px,calc(100% - 40px))}
 .ed.an-chrome .category-heading{padding-block:24px 28px}

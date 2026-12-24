@@ -15,7 +15,7 @@
 const PUBLISHER_ID = /^pub-[0-9]{16}$/
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-export const STANDARD_PAGE_KEYS = ['about', 'contact', 'privacy'] as const
+export const STANDARD_PAGE_KEYS = ['about', 'contact', 'faq', 'privacy'] as const
 export type StandardPageKey = (typeof STANDARD_PAGE_KEYS)[number]
 
 /** Today's home, in today's order. `directory` and `store` draw nothing until switched on. */

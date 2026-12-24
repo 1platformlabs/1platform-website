@@ -114,6 +114,7 @@ export type ModuleRoute =
 
 const NONE: ModuleRoute = { outcome: 'none' }
 const RENDER = '/render/editorial-blog'
+const ANSWERS_RENDER = '/render/editorial-answers'
 
 /** Does this site's module own the address? Pure: shape and modules in, route out. */
 export function matchModuleRoute(shape: Shape, modules: SiteModules): ModuleRoute {
@@ -123,7 +124,7 @@ export function matchModuleRoute(shape: Shape, modules: SiteModules): ModuleRout
     case 'referral':
       return modules.referrals.some((r) => r.name === shape.name) ? { outcome: 'serve', physical: null } : NONE
     case 'standard':
-      return modules.pages.some((p) => p.key === shape.key) ? { outcome: 'serve', physical: `${RENDER}/page/${shape.key}/` } : NONE
+      return modules.pages.some((p) => p.key === shape.key) ? { outcome: 'serve', physical: shape.key === 'faq' && modules.layout.structure === 'answers' ? `${ANSWERS_RENDER}/faq/` : `${RENDER}/page/${shape.key}/` } : NONE
     case 'directory': {
       if (modules.directory?.base !== shape.base) return NONE
       const page = shape.route.kind === 'home' ? '' : shape.route.kind === 'listing' ? 'listing/' : 'list/'
@@ -144,8 +145,6 @@ export async function moduleRouteFor(pathname: string, tenant: SiteTenant, stage
   const found = await resolveModules(tenant, localeForRequest(pathname, tenant))
   return found.outcome === 'unavailable' ? found : matchModuleRoute(shape, found.modules)
 }
-
-const ANSWERS_RENDER = '/render/editorial-answers'
 
 /**
  * The physical home, library or article for the structure the site's theme chose. They are

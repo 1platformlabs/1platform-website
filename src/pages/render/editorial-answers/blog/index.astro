@@ -2,9 +2,10 @@
 /**
  * Library of the `answers` structure. A category is a PAGE here, not a filter: its own
  * title, description and canonical, and its later pages are indexable too, so every
- * article keeps a link from an indexed list. Only a search stays out of the index.
+ * article keeps a link from an indexed list. So is the page of an author with a profile. Only a search stays out of the index.
  */
 import AnswersLayout from '@layouts/AnswersLayout.astro';
+import AuthorCard from '@components/answers/AuthorCard.astro';
 import PostList from '@components/answers/PostList.astro';
 import Search from '@components/answers/Search.astro';
 import Cta from '@components/editorial/Cta.astro';
@@ -12,6 +13,8 @@ import Newsletter from '@components/editorial/Newsletter.astro';
 import { searchCards } from '@lib/site-blog';
 import { categoryHref, crumbList, pageTitle } from '@lib/answers-seo';
 import { categoryNamer, handleNewsletterPost, loadEditorial, takeFlash } from '@lib/editorial-page';
+import { authorHref, authorsOf, personJsonLd } from '@lib/site-authors';
+import { siteOrigin } from '@lib/site-origin';
 import { editorialStrings } from '@i18n/editorial';
 
 if (Astro.request.method === 'POST') return handleNewsletterPost(Astro);
@@ -29,40 +32,44 @@ if (!data.ok) {
 const editorial = data.ok ? data.editorial : null;
 const archive = data.ok ? data.archive : [];
 const params = Astro.url.searchParams;
-const q = (params.get('q') ?? '').trim().slice(0, 100);
-const category = editorial?.categories.find((c) => c.id === params.get('category')) ?? null;
-const inCategory = category ? archive.filter((p) => p.category === category.id) : archive;
-const results = searchCards(inCategory, q, editorial ? categoryNamer(editorial) : (id: string) => id);
+const q = (params.has('author') ? '' : (params.get('q') ?? '')).trim().slice(0, 100);
+const signed = params.get('author');
+const author = (signed && authorsOf(editorial).find((a) => a.slug === signed && archive.some((p) => p.author === a.name))) || null;
+const category = author ? null : editorial?.categories.find((c) => c.id === params.get('category')) ?? null;
+const inCategory = author ? archive.filter((p) => p.author === author.name) : category ? archive.filter((p) => p.category === category.id) : archive;
+const results = searchCards(inCategory, author ? '' : q, editorial ? categoryNamer(editorial) : (id: string) => id);
 const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
 const page = Math.min(pages, Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1));
 const shown = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 const flash = takeFlash(Astro);
 
 const pageHref = (n: number) => {
-  const to = categoryHref(library, category?.id ?? null, n);
+  const to = author ? authorHref(library, author.slug, n) : categoryHref(library, category?.id ?? null, n);
   return q ? `${to}${to.includes('?') ? '&' : '?'}q=${encodeURIComponent(q)}` : to;
 };
-const heading = category?.name ?? s.library;
+const heading = author?.name ?? category?.name ?? s.library;
 const numbered = page > 1 ? `${heading}, ${s.pageN(page).toLocaleLowerCase(locale)}` : heading;
-const description = category?.description || editorial?.home?.intro || '';
-const path = categoryHref(library, category?.id ?? null, page);
+const description = author?.bio || category?.description || editorial?.home?.intro || '';
+const path = author ? pageHref(page) : categoryHref(library, category?.id ?? null, page);
+const profile = author && { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personJsonLd(author, `${siteOrigin(Astro.locals)}${authorHref(library, author.slug)}`) };
 // The other language has its own archive: a later page or a category there is not this one.
-const alternates = category || page > 1 || q ? {} : Object.fromEntries(tenant.locales.map((loc: string) => [loc, localizePath('/blog/', loc as never)]));
-const crumbs = crumbList({ name: s.home, path: l('/') }, { name: s.library, path: library }, category && { name: category.name, path: categoryHref(library, category.id) });
+const alternates = author || category || page > 1 || q ? {} : Object.fromEntries(tenant.locales.map((loc: string) => [loc, localizePath('/blog/', loc as never)]));
+const crumbs = crumbList({ name: s.home, path: l('/') }, { name: s.library, path: library }, category && { name: category.name, path: categoryHref(library, category.id) }, author && { name: author.name, path: authorHref(library, author.slug) });
 ---
 
-<AnswersLayout title={pageTitle(numbered, tenant.brand_name)} description={description} editorial={editorial} path={path} current={category?.id ?? 'library'} alternates={alternates} crumbs={crumbs}
+<AnswersLayout title={pageTitle(numbered, tenant.brand_name)} description={description} editorial={editorial} path={path} current={category?.id ?? 'library'} alternates={alternates} crumbs={crumbs} jsonLd={profile ? [profile] : []}
   index={!data.ok ? 'none' : q || shown.length === 0 ? 'follow' : 'yes'}>
   {!data.ok ? (
     <section class="an-state" data-state="error" role="alert"><h1>{s.errorTitle}</h1><p>{s.errorBody}</p><a class="button" href={library}>{s.retry}</a></section>
   ) : (
     <>
       <header class="an-hero">
-        <h1>{q ? s.resultsFor(q) : heading}</h1>
+        {author ? <AuthorCard author={author} full /> : <h1>{q ? s.resultsFor(q) : heading}</h1>}
         {!q && category?.description && <p class="an-lead">{category.description}</p>}
-        <Search q={q} category={category?.id} />
+        {!author && <Search q={q} category={category?.id} />}
         {q && <p><a href={categoryHref(library, category?.id ?? null)}>{s.clearSearch}</a></p>}
       </header>
+      {author && <h2 class="an-by">{s.signedBy(author.name)}</h2>}
       {shown.length > 0 ? <PostList posts={shown} detailed /> : (
         <section class="an-state" data-state={q ? 'no-match' : 'empty'}>
           <h2>{q ? s.noMatchTitle : category ? s.emptyCategoryTitle : s.emptyArchiveTitle}</h2>

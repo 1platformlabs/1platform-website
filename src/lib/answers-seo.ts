@@ -2,7 +2,7 @@
  * What the `answers` structure tells a search engine about a page. Pure: data in, data out.
  * Only what the page shows is claimed: no rating, no invented author, no invented image.
  */
-import type { BlogCard, BlogPost, Editorial } from './site-blog'
+import type { BlogCard, BlogPost } from './site-blog'
 import type { Crumb } from './directory-view'
 
 type Json = Record<string, unknown>
@@ -51,7 +51,7 @@ export function updatedLater(post: Pick<BlogCard, 'published_at' | 'updated_at'>
   return published && updated && updated.slice(0, 10) > published.slice(0, 10) ? updated : null
 }
 
-export function articleJsonLd(post: BlogPost, site: { name: string; origin: string; url: string; locale: string; editorial: Editorial | null }): Json {
+export function articleJsonLd(post: BlogPost, site: { name: string; origin: string; url: string; locale: string; author?: Json | null }): Json {
   const organization = { '@type': 'Organization', name: site.name, url: `${site.origin}/` }
   const image = post.image ?? post.og_image
   return {
@@ -63,7 +63,7 @@ export function articleJsonLd(post: BlogPost, site: { name: string; origin: stri
     mainEntityOfPage: site.url,
     ...(post.published_at && { datePublished: post.published_at, dateModified: post.updated_at ?? post.published_at }),
     ...(image && { image: new URL(image, site.origin).href }),
-    author: post.author && post.author !== site.name ? { '@type': 'Person', name: post.author } : organization,
+    author: site.author ?? (post.author && post.author !== site.name ? { '@type': 'Person', name: post.author } : organization),
     publisher: organization,
   }
 }
