@@ -25,9 +25,12 @@ const posts = [
   post(0, 'consejos'),
 ];
 const layout = (structure?: string) => ({ layout: { card_style: 'border', home_sections: ['hero', 'directory', 'recent'], structure } });
-const common = { tenant: { indexable: true }, editorial: { categories, reading_paths: [], cta: null, home: { es: { kicker: null, title: 'Preguntas', intro: 'Respuestas claras.', featured_post: null } } }, posts };
+const common = { tenant: { indexable: true, region: 'MX' }, editorial: { categories, reading_paths: [], cta: null, home: { es: { kicker: null, title: 'Preguntas', intro: 'Respuestas claras.', featured_post: null } } }, posts };
 const pages = [standardPage('es', 'about', 'Acerca de', 'Quiénes somos.')];
-const listings = directory([completeListing('uno', 'Uno', {})]);
+const listings = directory([
+  completeListing('uno', 'Uno', { lat: 20.6767, lng: -103.3475, photo: { url: 'https://media.example/uno.webp', alt: 'La entrada' } }),
+  completeListing('dos', 'Dos', { photo: { url: 'http://media.example/dos.webp', alt: null } }),
+]);
 
 let stack: FakeSiteStack;
 test.beforeAll(async () => {
@@ -41,7 +44,7 @@ const get = (path: string, host = HOST) => getWithHost(`${stack.baseUrl}${path}`
 const canonical = (html: string) => /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1].replace(/&(?:#38|amp);/g, '&');
 const robots = (html: string) => /<meta name="robots" content="([^"]+)"/.exec(html)?.[1];
 
-for (const path of ['/', '/blog/', '/blog/?category=guias', '/blog/guias-0/']) {
+for (const path of ['/blog/', '/blog/?category=guias', '/blog/guias-0/']) {
   test(`${path}: one document, no script, no stylesheet, no image`, async () => {
     const r = await get(path);
     expect(r.status).toBe(200);
@@ -120,6 +123,34 @@ for (const width of [390, 1280]) {
     }
   });
 }
+
+test('the home shows the country, the listings and one photograph, still in one light document', async () => {
+  const { body } = await get('/');
+  expect(body).toContain('data-country-map');
+  expect(body).toMatch(/<a href="\/clinicas\/jalisco\/" tabindex="-1">/);
+  expect(body).toMatch(/<img src="\/editorial\/consulta-640\.webp"[^>]*fetchpriority="high"/);
+  expect(body).toMatch(/data-listing="uno"[\s\S]*Lunes a viernes[\s\S]*href="tel:\+523312345678"/);
+  expect(body).not.toMatch(/<iframe|<link rel="stylesheet"|<script(?! type="application\/ld\+json")/);
+  expect(Buffer.byteLength(body)).toBeLessThan(60_000);
+});
+
+test('a listing: photo, hours and contact; its map is asked for only when opened', async ({ page }) => {
+  const asked: string[] = [];
+  await page.route(/google\.com|media\.example/, (route) => { asked.push(route.request().url()); return route.fulfill({ body: '', contentType: 'text/html' }); });
+  await page.goto(`${stack.baseUrl.replace(/\/\/[^:/]+/, `//${HOST}`)}/clinicas/jalisco/guadalajara/uno/`);
+  await expect(page.locator('[data-place-visual] img')).toHaveAttribute('alt', 'La entrada');
+  expect(asked.filter((u) => u.includes('google'))).toEqual([]);
+  await page.getByText('Ver el mapa').click();
+  await expect.poll(() => asked.filter((u) => u.includes('q=20.6767%2C-103.3475')).length).toBe(1);
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').allTextContents()).find((t) => t.includes('MedicalClinic')) ?? '{}');
+  expect(data).toMatchObject({ geo: { latitude: 20.6767, longitude: -103.3475 }, image: 'https://media.example/uno.webp' });
+});
+
+test('without a safe photograph a listing shows a drawing and says so', async () => {
+  const { body } = await get('/clinicas/jalisco/guadalajara/dos/');
+  expect(body).not.toContain('media.example/dos');
+  expect(body).toContain('Esta ficha todavía no tiene foto');
+});
 
 test('the pure rules', () => {
   expect(pageTitle('Corto', 'Sitio')).toBe('Corto · Sitio');

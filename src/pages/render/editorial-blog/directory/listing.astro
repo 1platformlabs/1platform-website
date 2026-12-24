@@ -6,7 +6,9 @@
  * is redirected. POST is the report form.
  */
 import Crumbs from '@components/editorial/directory/Crumbs.astro';
-import ListingCard from '@components/editorial/directory/ListingCard.astro';
+import AnswersCard from '@components/answers/ListingCard.astro';
+import PlaceVisual from '@components/answers/PlaceVisual.astro';
+import MagazineCard from '@components/editorial/directory/ListingCard.astro';
 import ReportForm from '@components/editorial/directory/ReportForm.astro';
 import Unavailable from '@components/editorial/directory/Unavailable.astro';
 import Icon from '@components/editorial/EditorialIcon.astro';
@@ -17,6 +19,7 @@ import {
 } from '@lib/directory-view';
 import { handleReportPost, takeReportOutcome } from '@lib/listing-report';
 import { DAYS, resolveDirectory, resolveListing } from '@lib/site-directory';
+import { modulesOf } from '@lib/site-modules';
 import { siteOrigin } from '@lib/site-origin';
 import { editorialStrings, formatEditorialDate } from '@i18n/editorial';
 
@@ -80,6 +83,13 @@ const crumbs = listing
   : [];
 const where = listing ? [listing.address, listing.city.name, listing.state.name].filter(Boolean).join(', ') : '';
 const outcome = takeReportOutcome(Astro);
+const answers = modulesOf(editorial).layout.structure === 'answers';
+const ListingCard = answers ? AnswersCard : MagazineCard;
+// Only what this structure shows: the place on its map and the owner's photograph.
+const shownToo = !answers || !listing ? {} : {
+  ...(listing.lat !== null && listing.lng !== null && { geo: { '@type': 'GeoCoordinates', latitude: listing.lat, longitude: listing.lng } }),
+  ...(listing.photo && { image: new URL(listing.photo.url, siteOrigin(Astro.locals)).href }),
+};
 ---
 
 <EditorialLayout
@@ -115,6 +125,7 @@ const outcome = takeReportOutcome(Astro);
               {listing.website && <a class="button button-quiet" href={listing.website} rel="nofollow" data-action="website"><Icon name="globe" size={18} />{s.websiteAction}</a>}
             </nav>
           </header>
+          {answers && <PlaceVisual listing={listing} kind={listing.categories.map((id) => names(id) ?? '').join(' ')} where={where} />}
 
           <div class="listing-layout">
             <div class="listing-main">
@@ -212,7 +223,7 @@ const outcome = takeReportOutcome(Astro);
             </section>
           )}
         </article>
-        <script is:inline type="application/ld+json" set:html={safeJson(listingJsonLd(listing, module.schemaType, `${siteOrigin(Astro.locals)}${path}`, tenant.region))} />
+        <script is:inline type="application/ld+json" set:html={safeJson({ ...listingJsonLd(listing, module.schemaType, `${siteOrigin(Astro.locals)}${path}`, tenant.region), ...shownToo })} />
       </>
     )}
   </div>

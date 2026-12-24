@@ -14,6 +14,7 @@ export interface FakeListing {
   description: string | null; attributes: Record<string, boolean | string | string[]>;
   faq: { question: string; answer: string }[];
   facts: Record<string, { source_id: string; checked_at: string }>;
+  photo?: { url: string; alt: string | null } | null;
   quality: 'complete' | 'partial' | 'basic'; status: 'draft' | 'published' | 'hidden'; updated_at: string;
 }
 
@@ -71,7 +72,7 @@ export function projectModules(modules: FakeModules | undefined, locale: string)
 
 const card = (l: FakeListing) => ({
   slug: l.slug, name: l.name, state: l.state, city: l.city, categories: l.categories, address: l.address,
-  phones: l.phones, whatsapp: l.whatsapp, quality: l.quality, hours: l.hours,
+  phones: l.phones, whatsapp: l.whatsapp, quality: l.quality, hours: l.hours, ...(l.photo && { photo: l.photo }),
 });
 
 function group<T extends { slug: string; name: string }>(items: FakeListing[], of: (l: FakeListing) => T) {

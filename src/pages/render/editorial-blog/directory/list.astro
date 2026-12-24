@@ -5,7 +5,8 @@
  */
 import Chips from '@components/editorial/directory/Chips.astro';
 import Crumbs from '@components/editorial/directory/Crumbs.astro';
-import ListingCard from '@components/editorial/directory/ListingCard.astro';
+import AnswersCard from '@components/answers/ListingCard.astro';
+import MagazineCard from '@components/editorial/directory/ListingCard.astro';
 import Pager from '@components/editorial/directory/Pager.astro';
 import SearchForm from '@components/editorial/directory/SearchForm.astro';
 import Unavailable from '@components/editorial/directory/Unavailable.astro';
@@ -14,6 +15,7 @@ import { loadDirectoryPage, refuse } from '@lib/directory-page';
 import { capitalise, directoryPath, isIndexableList, pageOf, type Crumb } from '@lib/directory-view';
 import type { Resolved } from '@lib/site-blog';
 import { listMayExist, resolveDirectory, resolveListings, type ListingPage } from '@lib/site-directory';
+import { modulesOf } from '@lib/site-modules';
 import { editorialStrings } from '@i18n/editorial';
 
 const { tenant, locale, directoryRoute: route } = Astro.locals;
@@ -42,6 +44,7 @@ const heading = place ? s.inPlace(what, place) : what;
 const path = directoryPath(base, locale, route);
 const to = (r: Parameters<typeof directoryPath>[2]) => directoryPath(base, locale, r);
 
+const ListingCard = modulesOf(editorial).layout.structure === 'answers' ? AnswersCard : MagazineCard;
 const crumbs: Crumb[] = [{ name: s.home, path: Astro.locals.localizePath('/', locale) }, { name: plural, path: to({ kind: 'home' }) }];
 if (list?.category) crumbs.push({ name: list.category.name, path: to({ kind: 'category', category: list.category.id }) });
 if (state && route.kind !== 'category-city') crumbs.push({ name: state.name, path: to({ kind: 'state', state: state.slug }) });

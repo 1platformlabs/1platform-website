@@ -6,11 +6,13 @@
  * 404, an unsafe body or a Core that cannot answer is a 503.
  */
 import AnswersLayout from '@layouts/AnswersLayout.astro';
+import Drawing from '@components/answers/Drawing.astro';
 import PostList from '@components/answers/PostList.astro';
 import Cta from '@components/editorial/Cta.astro';
 import Newsletter from '@components/editorial/Newsletter.astro';
 import StoreProducts from '@components/editorial/StoreProducts.astro';
 import { ILLUSTRATIONS, postIsListed, resolvePost } from '@lib/site-blog';
+import { drawingFor } from '@lib/answers-visual';
 import { articleJsonLd, categoryHref, crumbList, moreInCategory, pageTitle, updatedLater } from '@lib/answers-seo';
 import { categoryNamer, loadEditorial, takeFlash } from '@lib/editorial-page';
 import { renderBody, renderedBodyIsSafe } from '@lib/editorial-render';
@@ -55,7 +57,7 @@ const updated = post && updatedLater(post);
 const more = post && data.ok ? moreInCategory(post, data.archive) : [];
 const byline = post?.author ?? editorial?.byline ?? tenant.brand_name;
 const about = modules.pages.some((p) => p.key === 'about') ? l('/about/') : null;
-// A drawing with no subject says nothing to a reader nor to an image search: only a real picture is shown.
+// The abstract drawings of the other themes have no subject: without a real picture, the topic's own drawing.
 const picture = post?.image && !(ILLUSTRATIONS as readonly string[]).some((i) => post.image?.endsWith(`/editorial/${i}.svg`)) ? post.image : null;
 const path = post ? l(`/blog/${post.slug}/`) : l('/blog/');
 const alternates = post ? Object.fromEntries([[locale, path], ...Object.entries(post.alternates).map(([loc, other]) => [loc, localizePath(`/blog/${other}/`, loc as never)])]) : {};
@@ -88,6 +90,7 @@ const flash = takeFlash(Astro);
             {post.reading_minutes && <span>{s.readingMinutes(post.reading_minutes)}</span>}
           </p>
         </header>
+        {picture ? <img class="an-picture" src={picture} alt="" width="1200" height="630" /> : <Drawing whole class="an-cover" name={drawingFor(`${post.category} ${topic?.name ?? ''}`)} />}
         {sections.length > 1 && (
           <nav class="an-toc" aria-label={s.toc}>
             <p>{s.toc}</p>
@@ -97,7 +100,6 @@ const flash = takeFlash(Astro);
             </ol>
           </nav>
         )}
-        {picture && <img class="an-picture" src={picture} alt="" width="1200" height="630" />}
         {body.found && <p class="an-note" data-referral-notice>{s.referralNotice}</p>}
         <div class="an-prose" data-body set:html={body.html} />
         {post.faq.length > 0 && (

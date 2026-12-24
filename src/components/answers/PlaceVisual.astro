@@ -1,0 +1,26 @@
+---
+/** The picture of a place and its map. The map belongs to another site and weighs more than
+ * the whole page, so the browser asks for it only when the reader opens it. */
+import Icon from '@components/editorial/EditorialIcon.astro';
+import Drawing from '@components/answers/Drawing.astro';
+import { drawingFor, mapEmbedUrl } from '@lib/answers-visual';
+import type { Listing } from '@lib/site-directory';
+import { editorialStrings } from '@i18n/editorial';
+interface Props { listing: Listing; kind: string; where: string }
+const { listing, kind, where } = Astro.props;
+const s = editorialStrings(Astro.locals.locale);
+const map = mapEmbedUrl(listing);
+---
+
+<div class="an-visual" data-place-visual>
+  <figure>
+    {listing.photo ? <img src={listing.photo.url} alt={listing.photo.alt} width="1120" height="630" fetchpriority="high" /> : <Drawing name={drawingFor(kind, 'building')} facade />}
+    {!listing.photo && <figcaption>{s.noPhoto}</figcaption>}
+  </figure>
+  {map && (
+    <details class="an-place-map">
+      <summary><span class="an-streets" aria-hidden="true"></span><span class="an-map-label"><Icon name="pin" size={28} /><strong>{s.openMap}</strong><span>{where}</span></span></summary>
+      <iframe src={map} title={s.mapOf(listing.name)} loading="lazy" referrerpolicy="no-referrer"></iframe>
+    </details>
+  )}
+</div>

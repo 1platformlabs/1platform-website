@@ -1,0 +1,22 @@
+---
+/** Where the directory has listings, on the country. The list of states beside it is the
+ * accessible form; here each pin is the same link for whoever uses a pointer. */
+import { MAP_SIZE, countryMap } from '@lib/answers-visual';
+import { directoryPath } from '@lib/directory-view';
+import type { State } from '@lib/site-directory';
+interface Props { states: State[]; base: string }
+const { states, base } = Astro.props;
+const { tenant, locale } = Astro.locals;
+const map = countryMap(tenant.region, states);
+---
+
+{map && (
+  <svg class="an-map" viewBox={`-6 0 ${MAP_SIZE[0]} ${MAP_SIZE[1]}`} aria-hidden="true" data-country-map>
+    <path d={map.path} />
+    {map.pins.map(({ state, x, y, r }) => (
+      <a href={directoryPath(base, locale, { kind: 'state', state: state.slug })} tabindex="-1">
+        <title>{state.name}</title><circle cx={x} cy={y} r={r} /><text x={x} y={y + 6}>{state.count}</text>
+      </a>
+    ))}
+  </svg>
+)}
