@@ -9,7 +9,7 @@ import { directory, completeListing } from './helpers/directory-fixture';
 import { startFakeSiteStack, type FakeSiteStack } from './helpers/fake-site-api';
 import { getWithHost } from './helpers/http-host';
 import { moduleSite, standardPage } from './helpers/module-sites';
-import { categoryHref, moreInCategory, pageTitle, updatedLater } from '../src/lib/answers-seo';
+import { categoryHref, fittingTitle, guidesFor, moreInCategory, pageTitle, updatedLater } from '../src/lib/answers-seo';
 import { readModules } from '../src/lib/site-modules';
 
 const HOST = 'blanco.localhost';
@@ -152,7 +152,49 @@ test('without a safe photograph a listing shows a drawing and says so', async ()
   expect(body).toContain('Esta ficha todavía no tiene foto');
 });
 
+const structured = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+const shared = (html: string) => /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
+
+test('an article leads to the directory and a listing leads to the articles', async () => {
+  const article = (await get('/blog/guias-0/')).body;
+  expect(article).toMatch(/data-related="an-cities"[\s\S]*href="\/clinicas\/jalisco\/guadalajara\/"/);
+  expect((await get('/clinicas/jalisco/guadalajara/uno/')).body).toMatch(/data-related="l-guides"[\s\S]*href="\/blog\/guias-/);
+});
+
+test('a shared link has a picture that exists; a listing never borrows one', async () => {
+  for (const path of ['/', '/blog/guias-0/', '/clinicas/', '/clinicas/jalisco/guadalajara/']) expect(shared((await get(path)).body), path).toBe(`https://${HOST}/editorial/consulta-social.jpg`);
+  const picture = await getWithHost(`${stack.baseUrl}/editorial/consulta-social.jpg`, HOST);
+  expect(picture.status).toBe(200);
+  expect(shared((await get('/clinicas/jalisco/guadalajara/uno/')).body)).toBe('https://media.example/uno.webp');
+  expect(shared((await get('/clinicas/jalisco/guadalajara/dos/')).body)).toBeUndefined();
+  expect(shared((await get('/', 'revista.localhost')).body)).toBeUndefined();
+});
+
+test('the home names its publisher and a list names what it lists', async () => {
+  expect(structured((await get('/')).body)[0]['@graph'].map((x: { '@type': string }) => x['@type'])).toEqual(['WebSite', 'Organization']);
+  const list = structured((await get('/clinicas/jalisco/guadalajara/')).body).find((d) => d['@type'] === 'CollectionPage');
+  expect(list.mainEntity.itemListElement.map((x: { url: string }) => x.url).sort()).toEqual(['dos', 'uno'].map((x) => `https://${HOST}/clinicas/jalisco/guadalajara/${x}/`));
+});
+
+test('an indexed directory page allows the large preview; the others stay out', async () => {
+  expect(robots((await get('/clinicas/jalisco/guadalajara/uno/')).body)).toBe('index,follow,max-image-preview:large,max-snippet:-1');
+  expect(robots((await get('/clinicas/?q=uno')).body)).toBe('noindex,follow');
+});
+
+test('the picture of a listing and of a topic opens what it shows', async ({ page }) => {
+  const home = `${stack.baseUrl.replace(/\/\/[^:/]+/, `//${HOST}`)}/`;
+  for (const [picture, address] of [['[data-listing="uno"] .an-card-picture', '/clinicas/jalisco/guadalajara/uno/'], ['.an-topic-picture', '/blog/?category=guias']]) {
+    await page.goto(home);
+    await page.locator(picture).first().click();
+    await expect(page).toHaveURL(new RegExp(`${address.replace(/[?/]/g, '\\$&')}$`));
+  }
+});
+
 test('the pure rules', () => {
+  expect(fittingTitle(['x'.repeat(61), 'Corto', 'C'], 'Sitio')).toBe('Corto · Sitio');
+  expect(fittingTitle(['x'.repeat(70), 'y'.repeat(65)], 'Sitio')).toBe('y'.repeat(65));
+  const guide = (slug: string, title: string) => ({ slug, title, description: '' }) as never;
+  expect(guidesFor('Clínicas dentales', [guide('a', 'Otra cosa'), guide('b', 'Qué preguntar en una clínica dental')]).map((p) => p.slug)).toEqual(['b', 'a']);
   expect(pageTitle('Corto', 'Sitio')).toBe('Corto · Sitio');
   expect(pageTitle('x'.repeat(58), 'Sitio')).toBe('x'.repeat(58));
   expect(categoryHref('/blog/', null)).toBe('/blog/');

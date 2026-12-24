@@ -7,6 +7,7 @@
  */
 import AnswersLayout from '@layouts/AnswersLayout.astro';
 import Drawing from '@components/answers/Drawing.astro';
+import RelatedLinks from '@components/answers/RelatedLinks.astro';
 import PostList from '@components/answers/PostList.astro';
 import Cta from '@components/editorial/Cta.astro';
 import Newsletter from '@components/editorial/Newsletter.astro';
@@ -16,6 +17,8 @@ import { drawingFor } from '@lib/answers-visual';
 import { articleJsonLd, categoryHref, crumbList, moreInCategory, pageTitle, updatedLater } from '@lib/answers-seo';
 import { categoryNamer, loadEditorial, takeFlash } from '@lib/editorial-page';
 import { renderBody, renderedBodyIsSafe } from '@lib/editorial-render';
+import { capitalise, directoryPath } from '@lib/directory-view';
+import { resolveDirectorySoon } from '@lib/site-directory';
 import { modulesOf } from '@lib/site-modules';
 import { siteOrigin } from '@lib/site-origin';
 import { decorateReferrals } from '@lib/referrals';
@@ -61,6 +64,14 @@ const about = modules.pages.some((p) => p.key === 'about') ? l('/about/') : null
 const picture = post?.image && !(ILLUSTRATIONS as readonly string[]).some((i) => post.image?.endsWith(`/editorial/${i}.svg`)) ? post.image : null;
 const path = post ? l(`/blog/${post.slug}/`) : l('/blog/');
 const alternates = post ? Object.fromEntries([[locale, path], ...Object.entries(post.alternates).map(([loc, other]) => [loc, localizePath(`/blog/${other}/`, loc as never)])]) : {};
+// The article is where a search lands; the directory is where it ends.
+const directory = post && locale === tenant.default_locale ? modules.directory : null;
+const summary = directory && (await resolveDirectorySoon(tenant.slug));
+const cities = directory && summary?.outcome === 'resolved'
+  ? summary.value.states
+      .flatMap((state) => state.cities.filter((c) => c.count > 0).map((c) => ({ name: `${c.name}, ${state.name}`, count: c.count, path: directoryPath(directory.base, locale, { kind: 'city', state: state.slug, city: c.slug }) })))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 6)
+  : [];
 const origin = siteOrigin(Astro.locals);
 const flash = takeFlash(Astro);
 ---
@@ -68,7 +79,7 @@ const flash = takeFlash(Astro);
 <AnswersLayout
   title={post ? pageTitle(post.title, tenant.brand_name) : status === 404 ? s.notFoundTitle : s.errorTitle}
   description={post?.description ?? ''} editorial={editorial} path={path} current={post?.category} alternates={alternates}
-  index={post ? 'yes' : 'none'} adsEligible={Boolean(post)} ogType={post ? 'article' : 'website'} ogImage={post?.og_image ?? post?.image}
+  index={post ? 'yes' : 'none'} adsEligible={Boolean(post)} ogType={post ? 'article' : 'website'} ogImage={post?.og_image ?? picture}
   crumbs={post ? crumbList({ name: s.home, path: l('/') }, topic, { name: post.title, path }) : []}
   jsonLd={post ? [articleJsonLd(post, { name: tenant.brand_name, origin, url: `${origin}${path}`, locale, editorial })] : []}
 >
@@ -108,6 +119,7 @@ const flash = takeFlash(Astro);
             {post.faq.map((f) => <><h3>{f.question}</h3><p>{f.answer}</p></>)}
           </section>
         )}
+        <RelatedLinks id="an-cities" title={s.byCity(capitalise(directory?.plural ?? ''))} links={cities} />
         {modules.store && <StoreProducts products={modules.store.products} />}
         {editorial?.cta && <Cta cta={editorial.cta} />}
         {editorial && <Newsletter newsletter={editorial.newsletter} outcome={flash} />}

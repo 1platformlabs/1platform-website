@@ -18,6 +18,12 @@ export const drawingFor = (words: string, otherwise: DrawingName = 'page'): Draw
 export const openingPicture = (schemaType: string | undefined): string | null =>
   schemaType && /Medical|Dentist|Physician|Hospital|Clinic|Optician|Pharmacy/.test(schemaType) ? '/editorial/consulta' : null
 
+/** The same photograph as a JPEG of 1200 × 630, which every network shows when a link is shared. */
+export const sharePicture = (schemaType: string | undefined): string | null => {
+  const picture = openingPicture(schemaType)
+  return picture && `${picture}-social.jpg`
+}
+
 /** The general hours of a listing, only the days something is known about. */
 export const generalHours = (hours: ListingCard['hours']): HoursTable['rows'] =>
   (hoursTables(hours).find((t) => t.label === null)?.rows ?? []).filter((r) => r.spans.length > 0)

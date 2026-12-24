@@ -7,6 +7,7 @@
  */
 import Crumbs from '@components/editorial/directory/Crumbs.astro';
 import AnswersCard from '@components/answers/ListingCard.astro';
+import RelatedLinks from '@components/answers/RelatedLinks.astro';
 import PlaceVisual from '@components/answers/PlaceVisual.astro';
 import MagazineCard from '@components/editorial/directory/ListingCard.astro';
 import ReportForm from '@components/editorial/directory/ReportForm.astro';
@@ -17,8 +18,10 @@ import { loadDirectoryPage, refuse } from '@lib/directory-page';
 import {
   capitalise, directoryPath, hostOf, hoursTables, listingJsonLd, listingPath, mapUrl, readablePhone, safeJson, whatsappUrl,
 } from '@lib/directory-view';
+import { fittingTitle, guidesFor } from '@lib/answers-seo';
 import { handleReportPost, takeReportOutcome } from '@lib/listing-report';
-import { DAYS, resolveDirectory, resolveListing } from '@lib/site-directory';
+import { resolveArchive } from '@lib/site-blog';
+import { DAYS, resolveDirectory, resolveListing, soon } from '@lib/site-directory';
 import { modulesOf } from '@lib/site-modules';
 import { siteOrigin } from '@lib/site-origin';
 import { editorialStrings, formatEditorialDate } from '@i18n/editorial';
@@ -85,6 +88,11 @@ const where = listing ? [listing.address, listing.city.name, listing.state.name]
 const outcome = takeReportOutcome(Astro);
 const answers = modulesOf(editorial).layout.structure === 'answers';
 const ListingCard = answers ? AnswersCard : MagazineCard;
+const kind = (listing?.categories ?? []).map((id) => names(id) ?? '').join(' ');
+const archive = answers && listing ? await soon(resolveArchive(tenant.slug, locale)) : null;
+const guides = archive?.outcome === 'resolved' ? guidesFor(kind, archive.value) : [];
+const pageName = !answers || !listing ? `${title} · ${tenant.brand_name}` : fittingTitle(
+  listing.complete ? [title, s.listingTitleShort(listing.name, listing.city.name), s.inPlace(listing.name, listing.city.name)] : [title], tenant.brand_name);
 // Only what this structure shows: the place on its map and the owner's photograph.
 const shownToo = !answers || !listing ? {} : {
   ...(listing.lat !== null && listing.lng !== null && { geo: { '@type': 'GeoCoordinates', latitude: listing.lat, longitude: listing.lng } }),
@@ -93,11 +101,12 @@ const shownToo = !answers || !listing ? {} : {
 ---
 
 <EditorialLayout
-  title={`${title} · ${tenant.brand_name}`}
+  title={pageName}
   description={listing ? [listing.name, where, listing.phones[0] && `${s.phoneLabel(1)}: ${readablePhone(listing.phones[0])}`].filter(Boolean).join('. ') : ''}
   editorial={editorial}
   route={path}
   current="directory"
+  ogImage={listing?.photo?.url ?? null}
   noIndex={failed}
   noIndexFollow={!listing?.complete}
   adsEligible={Boolean(listing?.complete)}
@@ -125,7 +134,7 @@ const shownToo = !answers || !listing ? {} : {
               {listing.website && <a class="button button-quiet" href={listing.website} rel="nofollow" data-action="website"><Icon name="globe" size={18} />{s.websiteAction}</a>}
             </nav>
           </header>
-          {answers && <PlaceVisual listing={listing} kind={listing.categories.map((id) => names(id) ?? '').join(' ')} where={where} />}
+          {answers && <PlaceVisual listing={listing} kind={kind} where={where} />}
 
           <div class="listing-layout">
             <div class="listing-main">
@@ -222,6 +231,7 @@ const shownToo = !answers || !listing ? {} : {
               <div class="listing-grid">{nearby.map((item) => <ListingCard listing={item} base={base} categoryName={names} />)}</div>
             </section>
           )}
+          <RelatedLinks id="l-guides" title={s.relatedGuides} links={guides.map((p) => ({ name: p.title, path: Astro.locals.localizePath(`/blog/${p.slug}/`, locale) }))} />
         </article>
         <script is:inline type="application/ld+json" set:html={safeJson({ ...listingJsonLd(listing, module.schemaType, `${siteOrigin(Astro.locals)}${path}`, tenant.region), ...shownToo })} />
       </>

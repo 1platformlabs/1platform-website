@@ -1,0 +1,13 @@
+---
+/** A short list of links to the other half of the site: from an article to the directory's
+ * cities, from a listing to the articles that explain what it is about. */
+interface Props { id: string; title: string; links: { name: string; path: string; count?: number }[] }
+const { id, title, links } = Astro.props;
+---
+
+{links.length > 0 && (
+  <section class="an-related" aria-labelledby={id} data-related={id}>
+    <h2 id={id}>{title}</h2>
+    <ul>{links.map((link) => <li><a href={link.path}>{link.name}{link.count !== undefined && <span class="tally"> {link.count}</span>}</a></li>)}</ul>
+  </section>
+)}

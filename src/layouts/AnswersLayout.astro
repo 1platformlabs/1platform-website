@@ -12,6 +12,7 @@ import Footer from '@components/answers/Footer.astro';
 import chromeCss from '@styles/answers-chrome.css?inline';
 import pageCss from '@styles/answers.css?inline';
 import type { Editorial } from '@lib/site-blog';
+import { sharePicture } from '@lib/answers-visual';
 import { answersTokens } from '@lib/answers-theme';
 import { breadcrumbJsonLd, safeJson, type Crumb } from '@lib/directory-view';
 import { modulesOf } from '@lib/site-modules';
@@ -41,7 +42,8 @@ const s = editorialStrings(locale);
 const origin = siteOrigin(Astro.locals);
 const canonical = `${origin}${path}`;
 const robots = !tenant.indexable || index === 'none' ? 'noindex,nofollow' : index === 'follow' ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1';
-const image = ogImage ? new URL(ogImage, origin).href : null;
+const shared = ogImage ?? sharePicture(modulesOf(editorial).directory?.schemaType);
+const image = shared ? new URL(shared, origin).href : null;
 const structured = crumbs.length > 1 ? [...jsonLd, breadcrumbJsonLd(crumbs, origin)] : jsonLd;
 ---
 

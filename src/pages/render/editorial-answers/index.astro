@@ -11,10 +11,11 @@ import Drawing from '@components/answers/Drawing.astro';
 import Directory from '@components/answers/Directory.astro';
 import SearchForm from '@components/editorial/directory/SearchForm.astro';
 import { drawingFor, openingPicture } from '@lib/answers-visual';
-import { categoryHref, websiteJsonLd } from '@lib/answers-seo';
+import { categoryHref, siteJsonLd } from '@lib/answers-seo';
 import { loadEditorial, takeFlash } from '@lib/editorial-page';
 import { editorialHomeTitle } from '@lib/editorial-title';
 import { modulesOf, type HomeSection } from '@lib/site-modules';
+import { resolveIcon } from '@lib/tenant-brand-assets';
 import { siteOrigin } from '@lib/site-origin';
 import { editorialStrings } from '@i18n/editorial';
 
@@ -37,12 +38,13 @@ const listed = new Set(archive.map((p) => p.slug));
 const paths = (editorial?.reading_paths ?? []).filter((p) => listed.has(p.post));
 const picture = openingPicture(directory?.schemaType);
 const flash = takeFlash(Astro);
+const origin = siteOrigin(Astro.locals);
 const title = editorialHomeTitle(home?.title, tenant.brand_name);
 const alternates = Object.fromEntries(tenant.locales.map((loc: string) => [loc, localizePath('/', loc as never)]));
 ---
 
 <AnswersLayout title={title} description={home?.intro ?? ''} editorial={editorial} path={l('/')} current="home" alternates={alternates} index={data.ok ? 'yes' : 'none'} adsEligible={archive.length > 0}
-  jsonLd={data.ok ? [websiteJsonLd(tenant.brand_name, `${siteOrigin(Astro.locals)}${l('/')}`, locale)] : []}>
+  jsonLd={data.ok ? [siteJsonLd({ name: tenant.brand_name, origin, url: `${origin}${l('/')}`, locale, logo: resolveIcon(tenant) })] : []}>
   {!data.ok ? (
     <section class="an-state" data-state="error"><h1>{s.errorTitle}</h1><p>{s.errorBody}</p><a class="button" href={l('/')}>{s.retry}</a></section>
   ) : modules.layout.homeSections.map((section: HomeSection) => {
@@ -62,7 +64,7 @@ const alternates = Object.fromEntries(tenant.locales.map((loc: string) => [loc, 
         <div class="an-topics">
           {topics.map((topic) => (
             <section aria-labelledby={`tema-${topic.id}`}>
-              <Drawing whole name={drawingFor(`${topic.id} ${topic.name}`)} />
+              <a class="an-topic-picture" href={categoryHref(l('/blog/'), topic.id)} tabindex="-1" aria-hidden="true"><Drawing whole name={drawingFor(`${topic.id} ${topic.name}`)} /></a>
               <div class="an-topic-head">
                 <h2 id={`tema-${topic.id}`}><a href={categoryHref(l('/blog/'), topic.id)}>{topic.name}</a></h2>
                 {topic.description && <p>{topic.description}</p>}

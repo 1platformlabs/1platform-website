@@ -12,10 +12,12 @@ import SearchForm from '@components/editorial/directory/SearchForm.astro';
 import Unavailable from '@components/editorial/directory/Unavailable.astro';
 import EditorialLayout from '@layouts/EditorialLayout.astro';
 import { loadDirectoryPage, refuse } from '@lib/directory-page';
-import { capitalise, directoryPath, isIndexableList, pageOf, type Crumb } from '@lib/directory-view';
+import { listJsonLd, pageTitle } from '@lib/answers-seo';
+import { capitalise, directoryPath, isIndexableList, listingPath, pageOf, safeJson, type Crumb } from '@lib/directory-view';
 import type { Resolved } from '@lib/site-blog';
 import { listMayExist, resolveDirectory, resolveListings, type ListingPage } from '@lib/site-directory';
 import { modulesOf } from '@lib/site-modules';
+import { siteOrigin } from '@lib/site-origin';
 import { editorialStrings } from '@i18n/editorial';
 
 const { tenant, locale, directoryRoute: route } = Astro.locals;
@@ -58,15 +60,19 @@ const categories = state && city
       .map((c) => ({ name: c.name, count: c.count, path: to({ kind: 'category-city', category: c.id, state: state.slug, city: city.slug }) }))
   : [];
 const amount = s.amount(list?.total ?? 0, module?.singular ?? '', module?.plural ?? '');
+const answers = ListingCard === AnswersCard;
+const origin = siteOrigin(Astro.locals);
+const canonicalQuery = page > 1 ? `?page=${page}` : '';
+const listTitle = `${heading}${page > 1 ? ` · ${s.pageN(page)}` : ''}`;
 const indexable = !failed && isIndexableList(list?.completeTotal ?? 0, page);
 ---
 
 <EditorialLayout
-  title={failed ? (status === 404 ? s.pageNotFoundTitle : s.directoryError) : `${heading}${page > 1 ? ` · ${s.pageN(page)}` : ''} · ${tenant.brand_name}`}
+  title={failed ? (status === 404 ? s.pageNotFoundTitle : s.directoryError) : answers ? pageTitle(listTitle, tenant.brand_name) : `${listTitle} · ${tenant.brand_name}`}
   description={failed ? '' : s.listDescription(amount, place || tenant.brand_name)}
   editorial={editorial}
   route={path}
-  canonicalQuery={page > 1 ? `?page=${page}` : ''}
+  canonicalQuery={canonicalQuery}
   current="directory"
   noIndex={failed}
   noIndexFollow={!indexable}
@@ -89,6 +95,7 @@ const indexable = !failed && isIndexableList(list?.completeTotal ?? 0, page);
         </section>
         <Pager page={page} pages={list.pages} path={path} />
         <SearchForm base={base} plural={module?.plural ?? ''} />
+        {answers && <script is:inline type="application/ld+json" set:html={safeJson(listJsonLd(heading, `${origin}${path}${canonicalQuery}`, locale, list.items.map((item) => ({ name: item.name, url: `${origin}${listingPath(base, item)}` }))))} />}
       </>
     )}
   </div>

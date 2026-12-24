@@ -13,6 +13,7 @@ import Places from '@components/editorial/directory/Places.astro';
 import SearchForm from '@components/editorial/directory/SearchForm.astro';
 import Unavailable from '@components/editorial/directory/Unavailable.astro';
 import EditorialLayout from '@layouts/EditorialLayout.astro';
+import { pageTitle } from '@lib/answers-seo';
 import { capitalise, directoryPath, isIndexableList, pageOf } from '@lib/directory-view';
 import { loadDirectoryPage, refuse } from '@lib/directory-page';
 import { MIN_QUERY, resolveDirectory, searchListings } from '@lib/site-directory';
@@ -47,7 +48,7 @@ const indexable = !failed && !q && isIndexableList(directory?.indexableCount ?? 
 ---
 
 <EditorialLayout
-  title={status === 200 ? `${title} · ${tenant.brand_name}` : status === 404 ? s.pageNotFoundTitle : s.directoryError}
+  title={status === 200 ? (ListingCard === AnswersCard ? pageTitle(title, tenant.brand_name) : `${title} · ${tenant.brand_name}`) : status === 404 ? s.pageNotFoundTitle : s.directoryError}
   description={status === 200 ? s.directoryIntro(amount) : ''}
   editorial={editorial}
   route={path}

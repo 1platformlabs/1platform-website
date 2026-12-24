@@ -17,7 +17,7 @@ const map = mapUrl({ ...listing, lat: null, lng: null });
 ---
 
 <article class="an-card" data-listing={listing.slug} data-quality={listing.complete ? 'complete' : 'partial'}>
-  {listing.photo ? <img src={listing.photo.url} alt={listing.photo.alt} width="640" height="360" loading="lazy" decoding="async" /> : <Drawing name={drawingFor(names.join(' '), 'building')} facade />}
+  <a class="an-card-picture" href={listingPath(base, listing)} tabindex="-1" aria-hidden="true">{listing.photo ? <img src={listing.photo.url} alt={listing.photo.alt} width="640" height="360" loading="lazy" decoding="async" /> : <Drawing name={drawingFor(names.join(' '), 'building')} facade />}</a>
   <div class="an-card-body">
     {names.length > 0 && <p class="an-kind">{names.join(' · ')}</p>}
     <Heading><a href={listingPath(base, listing)}>{listing.name}</a></Heading>

@@ -67,7 +67,7 @@ test('neighbouring closing blocks share one wrapper, separated ones do not', () 
 test('each block is read on its own: one rotten block never takes another with it', () => {
   const modules = readModules({ ads: { publisher_id: 'pub-1111222233334444' }, layout: { card_style: 'soft', home_sections: ['x'] }, store: 4, directory: { base: 'a b' } });
   expect(modules.ads).toEqual({ publisherId: 'pub-1111222233334444' });
-  expect(modules.layout).toEqual({ themed: false, cardStyle: 'soft', homeSections: HOME_SECTIONS });
+  expect(modules.layout).toEqual({ themed: false, cardStyle: 'soft', homeSections: HOME_SECTIONS, structure: 'magazine' });
   expect(modules.store).toBeNull();
   expect(modules.directory).toBeNull();
   for (const nothing of [undefined, null, 'x', []]) expect(readModules(nothing).layout.homeSections).toBe(HOME_SECTIONS);

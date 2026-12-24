@@ -352,7 +352,8 @@ export const resolveDirectorySoon = (site: string): Promise<Resolved<DirectorySu
 /** The first listings of a site, for its home. The Core sends the complete ones first. */
 export const resolveListingsSoon = (site: string): Promise<Resolved<ListingPage>> => soon(resolveListings(site, { page: 1 }))
 
-async function soon<T>(reading: Promise<Resolved<T>>): Promise<Resolved<T>> {
+/** An answer the page can do without: whoever is late is left out of this visit. */
+export async function soon<T>(reading: Promise<Resolved<T>>): Promise<Resolved<T>> {
   let timer: ReturnType<typeof setTimeout> | undefined
   const late = new Promise<Resolved<T>>((resolve) => {
     timer = setTimeout(() => resolve({ outcome: 'unavailable', reason: 'the directory took too long for this page' }), SOON_MS)

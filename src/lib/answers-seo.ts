@@ -14,6 +14,12 @@ export function pageTitle(title: string, siteName: string): string {
   return full.length <= TITLE_ROOM ? full : title
 }
 
+/** The most telling of several titles that fits, best first; the last one when none does. */
+export function fittingTitle(titles: readonly [string, ...string[]], siteName: string): string {
+  const fits = titles.find((t) => t.length <= TITLE_ROOM)
+  return pageTitle(fits ?? titles[titles.length - 1], siteName)
+}
+
 /** Address of a category (and page) that is its own canonical, unlike a filter. */
 export function categoryHref(library: string, category: string | null, page = 1): string {
   const query = new URLSearchParams()
@@ -28,6 +34,15 @@ export function moreInCategory(post: Pick<BlogPost, 'slug' | 'category' | 'relat
   const seen = new Set([post.slug])
   const pool = [...post.related.filter((p) => p.category === post.category), ...archive.filter((p) => p.category === post.category), ...post.related]
   return pool.filter((p) => !seen.has(p.slug) && Boolean(seen.add(p.slug))).slice(0, limit)
+}
+
+const words = (value: string) => new Set(value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 5).map((w) => w.slice(0, 6)))
+
+/** Articles for the reader of a listing: those that name its kind first, then the newest. */
+export function guidesFor(kind: string, archive: readonly BlogCard[], limit = 4): BlogCard[] {
+  const wanted = words(kind)
+  const shared = (p: BlogCard) => [...words(`${p.title} ${p.description}`)].filter((w) => wanted.has(w)).length
+  return archive.map((p) => [p, shared(p)] as const).sort((a, b) => b[1] - a[1]).slice(0, limit).map(([p]) => p)
 }
 
 /** Edited on a later day than it was published; the same day is not news. */
@@ -53,8 +68,26 @@ export function articleJsonLd(post: BlogPost, site: { name: string; origin: stri
   }
 }
 
-export const websiteJsonLd = (name: string, url: string, locale: string): Json => ({
-  '@context': 'https://schema.org', '@type': 'WebSite', name, url, inLanguage: locale,
+/** The site and who publishes it, for its home. */
+export function siteJsonLd(site: { name: string; origin: string; url: string; locale: string; logo: string }): Json {
+  const id = `${site.origin}/#organization`
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', '@id': `${site.url}#website`, name: site.name, url: site.url, inLanguage: site.locale, publisher: { '@id': id } },
+      { '@type': 'Organization', '@id': id, name: site.name, url: `${site.origin}/`, logo: new URL(site.logo, site.origin).href },
+    ],
+  }
+}
+
+/** A list of the directory, in the order the page shows it. */
+export const listJsonLd = (name: string, url: string, locale: string, items: readonly { name: string; url: string }[]): Json => ({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name,
+  url,
+  inLanguage: locale,
+  mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, url: item.url })) },
 })
 
 export const crumbList = (...crumbs: (Crumb | null)[]): Crumb[] => crumbs.filter((c): c is Crumb => c !== null)
