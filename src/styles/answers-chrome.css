@@ -1,0 +1,28 @@
+/* Header and footer of the `answers` structure. Every colour derives from the three the
+   Core validated: --accent, --bg, --fg. Shared with the directory and standard pages. */
+.an,.an-chrome{--soft:color-mix(in srgb,var(--accent) 6%,var(--bg));--rule:color-mix(in srgb,var(--fg) 14%,var(--bg));--quiet:color-mix(in srgb,var(--fg) 72%,var(--bg));--deep:color-mix(in srgb,var(--accent) 62%,#000)}
+.an-wrap{padding-inline:max(20px,calc((100% - 1120px)/2))}
+.an-header{background:var(--bg);border-top:4px solid var(--accent);border-bottom:1px solid var(--rule);font:16px/1.5 var(--head)}
+.an-header .an-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:40px}
+.an-brand{display:inline-flex;align-items:center;min-height:56px;color:var(--accent);font-size:21px;font-weight:750;letter-spacing:-.02em;text-decoration:none}
+.an-nav{display:flex;gap:26px;max-width:100%;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.an-nav a{display:flex;align-items:center;min-height:48px;color:var(--fg);font-size:15px;font-weight:550;text-decoration:none;box-shadow:inset 0 0 0 transparent}
+.an-nav a:hover{color:var(--accent)}
+.an-nav a[aria-current]{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.an-footer{margin-top:72px;padding-block:44px 32px;background:var(--deep);color:#fff;font:15px/1.6 var(--head)}
+.an-footer a{color:#fff;text-decoration:none}
+.an-footer a:hover{text-decoration:underline}
+.an-columns{display:grid;gap:28px 48px}
+.an-columns p{margin:8px 0 0;max-width:44ch;color:#fff}
+.an-columns h2{margin:0 0 4px;font-size:15px;font-weight:700}
+.an-columns ul{margin:0;padding:0;list-style:none}
+.an-columns li a{display:inline-flex;align-items:center;min-height:36px}
+.an-footer .an-name{font-size:19px;font-weight:750}
+.an-footer .an-legal{margin:32px 0 0;padding-top:20px;border-top:1px solid color-mix(in srgb,#fff 28%,var(--deep));max-width:none;font-size:14px}
+@media(min-width:760px){.an-columns{grid-template-columns:2fr 1fr 1fr}.an-brand{min-height:68px}.an-nav a{min-height:68px}}
+/* Directory and standard pages keep the preset's sheet; these bring its scale to this one */
+.ed.an-chrome .wrap{width:min(1120px,calc(100% - 40px))}
+.ed.an-chrome .category-heading{padding-block:24px 28px}
+.ed.an-chrome :is(h1,h2,h3){letter-spacing:-.02em;font-weight:700}
+.ed.an-chrome h1{font-size:clamp(31px,4.6vw,46px);line-height:1.13}
+.ed.an-chrome :is(button,.button,.filters a,.chip-links a){border-radius:6px}

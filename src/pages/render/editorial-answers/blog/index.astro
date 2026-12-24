@@ -1,0 +1,81 @@
+---
+/**
+ * Library of the `answers` structure. A category is a PAGE here, not a filter: its own
+ * title, description and canonical, and its later pages are indexable too, so every
+ * article keeps a link from an indexed list. Only a search stays out of the index.
+ */
+import AnswersLayout from '@layouts/AnswersLayout.astro';
+import PostList from '@components/answers/PostList.astro';
+import Search from '@components/answers/Search.astro';
+import Cta from '@components/editorial/Cta.astro';
+import Newsletter from '@components/editorial/Newsletter.astro';
+import { searchCards } from '@lib/site-blog';
+import { categoryHref, crumbList, pageTitle } from '@lib/answers-seo';
+import { categoryNamer, handleNewsletterPost, loadEditorial, takeFlash } from '@lib/editorial-page';
+import { editorialStrings } from '@i18n/editorial';
+
+if (Astro.request.method === 'POST') return handleNewsletterPost(Astro);
+
+const PAGE_SIZE = 20;
+const { tenant, locale, localizePath } = Astro.locals;
+const l = (path: string) => localizePath(path, locale);
+const s = editorialStrings(locale);
+const library = l('/blog/');
+const data = await loadEditorial(Astro);
+if (!data.ok) {
+  Astro.response.status = data.status;
+  Astro.response.headers.set('cache-control', 'no-store');
+}
+const editorial = data.ok ? data.editorial : null;
+const archive = data.ok ? data.archive : [];
+const params = Astro.url.searchParams;
+const q = (params.get('q') ?? '').trim().slice(0, 100);
+const category = editorial?.categories.find((c) => c.id === params.get('category')) ?? null;
+const inCategory = category ? archive.filter((p) => p.category === category.id) : archive;
+const results = searchCards(inCategory, q, editorial ? categoryNamer(editorial) : (id: string) => id);
+const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+const page = Math.min(pages, Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1));
+const shown = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+const flash = takeFlash(Astro);
+
+const pageHref = (n: number) => {
+  const to = categoryHref(library, category?.id ?? null, n);
+  return q ? `${to}${to.includes('?') ? '&' : '?'}q=${encodeURIComponent(q)}` : to;
+};
+const heading = category?.name ?? s.library;
+const numbered = page > 1 ? `${heading}, ${s.pageN(page).toLocaleLowerCase(locale)}` : heading;
+const description = category?.description || editorial?.home?.intro || '';
+const path = categoryHref(library, category?.id ?? null, page);
+// The other language has its own archive: a later page or a category there is not this one.
+const alternates = category || page > 1 || q ? {} : Object.fromEntries(tenant.locales.map((loc: string) => [loc, localizePath('/blog/', loc as never)]));
+const crumbs = crumbList({ name: s.home, path: l('/') }, { name: s.library, path: library }, category && { name: category.name, path: categoryHref(library, category.id) });
+---
+
+<AnswersLayout title={pageTitle(numbered, tenant.brand_name)} description={description} editorial={editorial} path={path} current={category?.id ?? 'library'} alternates={alternates} crumbs={crumbs}
+  index={!data.ok ? 'none' : q || shown.length === 0 ? 'follow' : 'yes'}>
+  {!data.ok ? (
+    <section class="an-state" data-state="error" role="alert"><h1>{s.errorTitle}</h1><p>{s.errorBody}</p><a class="button" href={library}>{s.retry}</a></section>
+  ) : (
+    <>
+      <header class="an-hero">
+        <h1>{q ? s.resultsFor(q) : heading}</h1>
+        {!q && category?.description && <p class="an-lead">{category.description}</p>}
+        <Search q={q} category={category?.id} />
+        {q && <p><a href={categoryHref(library, category?.id ?? null)}>{s.clearSearch}</a></p>}
+      </header>
+      {shown.length > 0 ? <PostList posts={shown} detailed /> : (
+        <section class="an-state" data-state={q ? 'no-match' : 'empty'}>
+          <h2>{q ? s.noMatchTitle : category ? s.emptyCategoryTitle : s.emptyArchiveTitle}</h2>
+          {(q || category) && <p><a href={library}>{s.seeAll}</a></p>}
+        </section>
+      )}
+      {pages > 1 && (
+        <nav class="an-pagination" aria-label={s.pagination}>
+          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => <a href={pageHref(n)} aria-current={n === page ? 'page' : undefined} aria-label={s.pageN(n)}>{n}</a>)}
+        </nav>
+      )}
+      {editorial?.cta && <Cta cta={editorial.cta} />}
+      {editorial && <Newsletter newsletter={editorial.newsletter} outcome={flash} />}
+    </>
+  )}
+</AnswersLayout>

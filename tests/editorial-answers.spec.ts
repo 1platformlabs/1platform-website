@@ -1,0 +1,133 @@
+/**
+ * The `answers` structure of a content site: light, white and built for long searches.
+ * Its two promises are pinned here on the BUILT server: what a page weighs (one document,
+ * nothing else) and what a search engine gets (own title, own canonical, links that exist).
+ */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { directory, completeListing } from './helpers/directory-fixture';
+import { startFakeSiteStack, type FakeSiteStack } from './helpers/fake-site-api';
+import { getWithHost } from './helpers/http-host';
+import { moduleSite, standardPage } from './helpers/module-sites';
+import { categoryHref, moreInCategory, pageTitle, updatedLater } from '../src/lib/answers-seo';
+import { readModules } from '../src/lib/site-modules';
+
+const HOST = 'blanco.localhost';
+const categories = ['guias', 'consejos', 'vacia'].map((id) => ({ id, labels: { es: { name: `Tema ${id}`, description: `Sobre ${id}.` } } }));
+const post = (i: number, category: string, extra = {}) => ({
+  locale: 'es', slug: `${category}-${i}`, translation_key: `${category}-${i}`, title: `Pregunta ${i} de ${category}`, description: `Respuesta corta ${i}.`,
+  body: '## Primera parte\n\nTexto.\n\n## Segunda parte\n\nMás texto.\n', category, illustration: 'grid', reading_minutes: 3, status: 'published',
+  published_at: new Date(Date.UTC(2026, 10, 28 - i)).toISOString(), updated_at: new Date(Date.UTC(2026, 10, 28 - i)).toISOString(), ...extra,
+});
+const posts = [
+  post(0, 'guias', { updated_at: '2026-12-20T10:00:00.000Z', faq: [{ question: '¿Lleva <b>etiquetas</b>?', answer: 'No: </script> es texto.' }] }),
+  ...Array.from({ length: 24 }, (_, i) => post(i + 1, 'guias')),
+  post(0, 'consejos'),
+];
+const layout = (structure?: string) => ({ layout: { card_style: 'border', home_sections: ['hero', 'directory', 'recent'], structure } });
+const common = { tenant: { indexable: true }, editorial: { categories, reading_paths: [], cta: null, home: { es: { kicker: null, title: 'Preguntas', intro: 'Respuestas claras.', featured_post: null } } }, posts };
+const pages = [standardPage('es', 'about', 'Acerca de', 'Quiénes somos.')];
+const listings = directory([completeListing('uno', 'Uno', {})]);
+
+let stack: FakeSiteStack;
+test.beforeAll(async () => {
+  stack = await startFakeSiteStack([
+    moduleSite({ slug: 'blanco', ...common, modules: { blocks: () => layout('answers'), pages, directory: listings } }),
+    moduleSite({ slug: 'revista', ...common, modules: { blocks: () => layout(), pages } }),
+  ], { host: HOST, path: '/' });
+});
+test.afterAll(async () => stack?.stop());
+const get = (path: string, host = HOST) => getWithHost(`${stack.baseUrl}${path}`, host);
+const canonical = (html: string) => /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1].replace(/&(?:#38|amp);/g, '&');
+const robots = (html: string) => /<meta name="robots" content="([^"]+)"/.exec(html)?.[1];
+
+for (const path of ['/', '/blog/', '/blog/?category=guias', '/blog/guias-0/']) {
+  test(`${path}: one document, no script, no stylesheet, no image`, async () => {
+    const r = await get(path);
+    expect(r.status).toBe(200);
+    expect(r.body).toContain('data-structure="answers"');
+    expect(r.body).not.toMatch(/<link rel="stylesheet"|<img|@font-face|<script(?! type="application\/ld\+json")/);
+    expect(Buffer.byteLength(r.body)).toBeLessThan(40_000);
+    expect(r.body.match(/<h1/g)).toHaveLength(1);
+  });
+}
+
+test('a category and its second page are pages of their own; a search is not', async () => {
+  const [first, second, search, empty] = await Promise.all(['/blog/?category=guias', '/blog/?category=guias&page=2', '/blog/?q=pregunta', '/blog/?category=vacia'].map((p) => get(p)));
+  expect(canonical(first.body)).toBe(`https://${HOST}/blog/?category=guias`);
+  expect(canonical(second.body)).toBe(`https://${HOST}/blog/?category=guias&page=2`);
+  expect(first.body).toContain('Tema guias');
+  for (const page of [first, second]) expect(robots(page.body)).toMatch(/^index,follow/);
+  for (const page of [search, empty]) expect(robots(page.body)).toBe('noindex,follow');
+});
+
+test('every article is linked from the pages of its category', async () => {
+  const html = (await Promise.all(['/blog/?category=guias', '/blog/?category=guias&page=2'].map((p) => get(p)))).map((r) => r.body).join('');
+  for (const p of posts.filter((x) => x.category === 'guias')) expect(html).toContain(`href="/blog/${p.slug}/"`);
+});
+
+test('an article shows its questions and describes itself without breaking out of the data', async () => {
+  const { body } = await get('/blog/guias-0/');
+  expect(body).toContain('¿Lleva &lt;b&gt;etiquetas&lt;/b&gt;?');
+  expect(body).toContain('href="#preguntas"');
+  const data = [...body.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  expect(data.map((d) => d['@type'])).toEqual(['Article', 'BreadcrumbList']);
+  expect(data[0]).toMatchObject({ headline: 'Pregunta 0 de guias', dateModified: '2026-12-20T10:00:00.000Z', mainEntityOfPage: `https://${HOST}/blog/guias-0/` });
+  expect(body).toContain('Actualizado');
+});
+
+test('the sitemap lists the categories that have articles, only for this structure', async () => {
+  const mine = (await get('/sitemap-0.xml')).body;
+  expect(mine).toContain('/blog/?category=guias<');
+  expect(mine).not.toContain('category=vacia');
+  expect((await get('/sitemap-0.xml', 'revista.localhost')).body).not.toContain('category=');
+});
+
+test('a slug that does not exist is this site\'s 404, never indexed', async () => {
+  const r = await get('/blog/no-existe/');
+  expect(r.status).toBe(404);
+  expect(r.body).toContain('data-structure="answers"');
+  expect(robots(r.body)).toBe('noindex,nofollow');
+});
+
+test('the render route is not an address of the site', async () => {
+  expect((await get('/render/editorial-answers/')).status).toBe(404);
+});
+
+test('a site without the structure keeps the magazine', async () => {
+  const { body } = await get('/', 'revista.localhost');
+  expect(body).toContain('class="header"');
+  expect(body).not.toContain('an-header');
+});
+
+test('the directory and the standard pages take the same header and footer', async () => {
+  for (const path of ['/nosotros/', `/${listings.base}/`]) {
+    const { status, body } = await get(path);
+    expect(status, path).toBe(200);
+    expect(body).toContain('an-header');
+    expect(body).toContain('an-footer');
+    expect(body).not.toContain('class="header"');
+  }
+});
+
+for (const width of [390, 1280]) {
+  test(`readable and inside the screen at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ['/', '/blog/?category=guias', '/blog/guias-0/']) {
+      await page.goto(`${stack.baseUrl.replace(/\/\/[^:/]+/, `//${HOST}`)}${path}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+      expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+}
+
+test('the pure rules', () => {
+  expect(pageTitle('Corto', 'Sitio')).toBe('Corto · Sitio');
+  expect(pageTitle('x'.repeat(58), 'Sitio')).toBe('x'.repeat(58));
+  expect(categoryHref('/blog/', null)).toBe('/blog/');
+  expect(categoryHref('/blog/', 'a', 3)).toBe('/blog/?category=a&page=3');
+  expect(updatedLater({ published_at: '2026-01-01T01:00:00Z', updated_at: '2026-01-01T09:00:00Z' })).toBeNull();
+  const card = (slug: string, category: string) => ({ slug, category }) as never;
+  expect(moreInCategory({ slug: 'a', category: 'x', related: [card('z', 'y'), card('b', 'x')] }, [card('a', 'x'), card('b', 'x'), card('c', 'x')]).map((p) => p.slug)).toEqual(['b', 'c', 'z']);
+  expect(readModules({ layout: { card_style: 'border', home_sections: ['hero', 'recent'], structure: 'otra' } }).layout.structure).toBe('magazine');
+});

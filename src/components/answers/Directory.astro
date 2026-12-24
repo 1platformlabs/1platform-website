@@ -1,0 +1,31 @@
+---
+/** The directory on the home, by category and place. Its search is already in the opening
+ * band. A directory that cannot be read leaves its categories and never delays the home. */
+import Places from '@components/editorial/directory/Places.astro';
+import { capitalise, directoryPath } from '@lib/directory-view';
+import { resolveDirectorySoon } from '@lib/site-directory';
+import type { DirectoryModule } from '@lib/site-modules';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props { directory: DirectoryModule }
+const { directory } = Astro.props;
+const { tenant, locale } = Astro.locals;
+const s = editorialStrings(locale);
+const summary = await resolveDirectorySoon(tenant.slug);
+const found = summary.outcome === 'resolved' ? summary.value : null;
+const states = [...(found?.states ?? [])].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 6);
+const categories = found ? found.categories : directory.categories;
+---
+
+<section class="an-directory" aria-labelledby="an-directory-title" data-home-directory>
+  <div class="section-heading">
+    <h2 id="an-directory-title">{s.directoryTitle(capitalise(directory.plural))}</h2>
+    <a href={`/${directory.base}/`}>{s.directoryAll}</a>
+  </div>
+  {categories.length > 0 && (
+    <nav class="filters" aria-label={s.byCategory}>
+      {categories.map((c) => <a href={directoryPath(directory.base, locale, { kind: 'category', category: c.id })}>{c.name}</a>)}
+    </nav>
+  )}
+  {states.length > 0 && <Places states={states} base={directory.base} />}
+</section>

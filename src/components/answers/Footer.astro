@@ -1,0 +1,44 @@
+---
+/** Who publishes the site, its topics again and its own pages: links on every page. */
+import type { Editorial } from '@lib/site-blog';
+import { categoryHref } from '@lib/answers-seo';
+import { capitalise } from '@lib/directory-view';
+import { modulesOf } from '@lib/site-modules';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props { editorial: Editorial | null; current?: string }
+const { editorial, current } = Astro.props;
+const { tenant, locale, localizePath } = Astro.locals;
+const l = (path: string) => localizePath(path, locale);
+const s = editorialStrings(locale);
+const { pages, directory } = modulesOf(editorial);
+---
+
+<footer class="an-footer">
+  <div class="an-wrap">
+    <div class="an-columns">
+      <div>
+        <a class="an-name" href={l('/')}>{tenant.brand_wordmark ?? tenant.brand_name}</a>
+        {editorial?.home?.intro && <p>{editorial.home.intro}</p>}
+      </div>
+      <nav aria-labelledby="an-topics-title">
+        <h2 id="an-topics-title">{s.library}</h2>
+        <ul>{editorial?.categories.map((c) => <li><a href={categoryHref(l('/blog/'), c.id)}>{c.name}</a></li>)}</ul>
+      </nav>
+      {(pages.length > 0 || directory) && (
+        <nav aria-labelledby="an-site-title">
+          <h2 id="an-site-title">{s.sitePages}</h2>
+          <ul>
+            {directory && locale === tenant.default_locale && <li><a href={`/${directory.base}/`}>{capitalise(directory.plural)}</a></li>}
+            {pages.map((page) => <li><a href={l(`/${page.key}/`)} aria-current={current === page.key ? 'page' : undefined}>{page.title}</a></li>)}
+          </ul>
+        </nav>
+      )}
+    </div>
+    {editorial?.legal && (
+      <p class="an-legal" data-legal-status={editorial.legal.approved ? 'approved' : 'pending'}>
+        <strong>{s.legalKicker}.</strong> {!editorial.legal.approved && <em>{s.legalPending}. </em>}{editorial.legal.text}
+      </p>
+    )}
+  </div>
+</footer>

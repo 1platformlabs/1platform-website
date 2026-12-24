@@ -1,0 +1,17 @@
+---
+/** Search over the articles: a plain GET, so it needs no script. */
+import { editorialStrings } from '@i18n/editorial';
+interface Props { q?: string; category?: string | null }
+const { q = '', category = null } = Astro.props;
+const { locale, localizePath } = Astro.locals;
+const s = editorialStrings(locale);
+---
+
+<form class="article-search" role="search" method="get" action={localizePath('/blog/', locale)}>
+  <label for="an-q">{s.searchLabel}</label>
+  {category && <input type="hidden" name="category" value={category} />}
+  <div class="search-row">
+    <input id="an-q" type="search" name="q" value={q} placeholder={s.searchPlaceholder} maxlength="100" />
+    <button type="submit">{s.searchButton}</button>
+  </div>
+</form>

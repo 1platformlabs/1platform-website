@@ -1,0 +1,28 @@
+---
+/** One line of site name and sections. No button and no script: on a phone the sections
+ * slide sideways, so they are links for a reader and for a crawler alike. */
+import type { Editorial } from '@lib/site-blog';
+import { categoryHref } from '@lib/answers-seo';
+import { capitalise } from '@lib/directory-view';
+import { modulesOf } from '@lib/site-modules';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props { editorial: Editorial | null; current?: string }
+const { editorial, current } = Astro.props;
+const { tenant, locale, localizePath } = Astro.locals;
+const l = (path: string) => localizePath(path, locale);
+const s = editorialStrings(locale);
+const directory = locale === tenant.default_locale ? modulesOf(editorial).directory : null;
+const here = (id: string) => (current === id ? 'page' : undefined);
+---
+
+<header class="an-header">
+  <div class="an-wrap">
+    <a class="an-brand" href={l('/')}>{tenant.brand_wordmark ?? tenant.brand_name}</a>
+    <nav class="an-nav" aria-label={s.nav}>
+      {directory && <a href={`/${directory.base}/`} aria-current={here('directory')}>{capitalise(directory.plural)}</a>}
+      {editorial?.categories.map((c) => <a href={categoryHref(l('/blog/'), c.id)} aria-current={here(c.id)}>{c.name}</a>)}
+      <a href={l('/blog/')} aria-current={here('library')}>{s.library}</a>
+    </nav>
+  </div>
+</header>

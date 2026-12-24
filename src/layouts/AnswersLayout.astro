@@ -1,0 +1,85 @@
+---
+/**
+ * The page of the `answers` structure: a blog that wants to be found for long, specific
+ * searches. Its contract is weight — one document with its own CSS inside, system fonts,
+ * no script of its own and no decorative image — so nothing has to arrive before the text.
+ * Everything a site would change comes from data, as in `EditorialLayout`.
+ */
+import Ads from '@components/Ads.astro';
+import TagManager from '@components/TagManager.astro';
+import Header from '@components/answers/Header.astro';
+import Footer from '@components/answers/Footer.astro';
+import chromeCss from '@styles/answers-chrome.css?inline';
+import pageCss from '@styles/answers.css?inline';
+import type { Editorial } from '@lib/site-blog';
+import { answersTokens } from '@lib/answers-theme';
+import { breadcrumbJsonLd, safeJson, type Crumb } from '@lib/directory-view';
+import { modulesOf } from '@lib/site-modules';
+import { siteOrigin } from '@lib/site-origin';
+import { resolveIcon } from '@lib/tenant-brand-assets';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props {
+  title: string;
+  description: string;
+  editorial: Editorial | null;
+  /** Canonical address of this page, already localised, with the query it keeps. */
+  path: string;
+  alternates?: Record<string, string>;
+  current?: string;
+  /** `none` = not a page of the site; `follow` = its links count, it does not. */
+  index?: 'yes' | 'follow' | 'none';
+  adsEligible?: boolean;
+  ogType?: 'website' | 'article';
+  ogImage?: string | null;
+  crumbs?: Crumb[];
+  jsonLd?: Record<string, unknown>[];
+}
+const { title, description, editorial, path, alternates = {}, current, index = 'yes', adsEligible = false, ogType = 'website', ogImage = null, crumbs = [], jsonLd = [] } = Astro.props;
+const { tenant, locale } = Astro.locals;
+const s = editorialStrings(locale);
+const origin = siteOrigin(Astro.locals);
+const canonical = `${origin}${path}`;
+const robots = !tenant.indexable || index === 'none' ? 'noindex,nofollow' : index === 'follow' ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1';
+const image = ogImage ? new URL(ogImage, origin).href : null;
+const structured = crumbs.length > 1 ? [...jsonLd, breadcrumbJsonLd(crumbs, origin)] : jsonLd;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <TagManager part="head" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonical} />
+    {Object.entries(alternates).map(([lang, to]) => <link rel="alternate" hreflang={lang} href={`${origin}${to}`} />)}
+    <link rel="icon" href={resolveIcon(tenant)} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={tenant.brand_name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <style is:inline set:html={chromeCss + pageCss}></style>
+    {structured.map((data) => <script is:inline type="application/ld+json" set:html={safeJson(data)} />)}
+    <Ads publisherId={modulesOf(editorial).ads?.publisherId ?? null} eligible={adsEligible && robots.startsWith('index')} />
+  </head>
+  <body class="an" style={answersTokens(tenant, editorial)} data-structure="answers">
+    <TagManager part="body" />
+    <a class="an-skip" href="#contenido">{s.skip}</a>
+    <Header editorial={editorial} current={current} />
+    <main id="contenido" tabindex="-1">
+      {crumbs.length > 1 && (
+        <nav class="an-crumbs" aria-label={s.breadcrumbs}>
+          <ol>{crumbs.map((c, i) => <li>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.path}>{c.name}</a>}</li>)}</ol>
+        </nav>
+      )}
+      <slot />
+    </main>
+    <Footer editorial={editorial} current={current} />
+  </body>
+</html>

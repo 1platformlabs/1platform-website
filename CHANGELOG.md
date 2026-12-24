@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Content sites: a second page structure, `answers`, for blogs that want to be found for long, specific searches. White, one document per page, with no script or font of its own: home as an index of every category, categories with their own canonical and listed in the sitemap, and articles with their index, frequent questions, `Article` data and more of the same topic. Drawn only when the site's layout asks for it; every other site keeps its pages.
 - Payment link page for brand sites (`/payment-link/`, ES `/link-de-pago/`): how it works, the fee computed from the rate the site already publishes, uses and questions, linked from the footer. Opt-in: it answers 404 until the tenant lists the route and has its copy loaded.
 - Forms sent without JavaScript (newsletter, listing report) are no longer refused with a 403 when the browser sends no `Sec-Fetch-Site` (older browsers, plain http). The cross-site barrier moved from Astro's `checkOrigin` to the middleware: same requests and verdicts, with `Origin` compared against the `Host` the reader asked for. `X-Forwarded-Host` is no longer read (#225).
 - The shared catalogues (shell, blog and changelog, 404) write `{brand}` and show each tenant's own `brand_name`; 1platform.pro reads as before (#190).

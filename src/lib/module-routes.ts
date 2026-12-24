@@ -144,3 +144,19 @@ export async function moduleRouteFor(pathname: string, tenant: SiteTenant, stage
   const found = await resolveModules(tenant, localeForRequest(pathname, tenant))
   return found.outcome === 'unavailable' ? found : matchModuleRoute(shape, found.modules)
 }
+
+const ANSWERS_RENDER = '/render/editorial-answers'
+
+/**
+ * The physical home, library or article for the structure the site's theme chose. They are
+ * separate files, not a branch inside a page: Astro links every stylesheet a page COULD
+ * use, and the point of `answers` is not to download the other one. Without the modules
+ * the page is the usual one, which says itself what failed.
+ */
+export async function structuredRoute(physical: string, tenant: SiteTenant, locale: string): Promise<string> {
+  if (!physical.startsWith(`${RENDER}/`)) return physical
+  const found = await resolveModules(tenant, locale)
+  return found.outcome === 'resolved' && found.modules.layout.structure === 'answers'
+    ? `${ANSWERS_RENDER}${physical.slice(RENDER.length)}`
+    : physical
+}

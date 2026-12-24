@@ -1,0 +1,80 @@
+---
+/** Home of the `answers` structure: the site's index. Every category with its questions, so
+ * an article is one link away from the strongest page of the site. */
+import AnswersLayout from '@layouts/AnswersLayout.astro';
+import PostList from '@components/answers/PostList.astro';
+import Search from '@components/answers/Search.astro';
+import Cta from '@components/editorial/Cta.astro';
+import Newsletter from '@components/editorial/Newsletter.astro';
+import StoreProducts from '@components/editorial/StoreProducts.astro';
+import Directory from '@components/answers/Directory.astro';
+import SearchForm from '@components/editorial/directory/SearchForm.astro';
+import { categoryHref, websiteJsonLd } from '@lib/answers-seo';
+import { loadEditorial, takeFlash } from '@lib/editorial-page';
+import { editorialHomeTitle } from '@lib/editorial-title';
+import { modulesOf, type HomeSection } from '@lib/site-modules';
+import { siteOrigin } from '@lib/site-origin';
+import { editorialStrings } from '@i18n/editorial';
+
+const PER_CATEGORY = 8;
+const { tenant, locale, localizePath } = Astro.locals;
+const l = (path: string) => localizePath(path, locale);
+const s = editorialStrings(locale);
+const data = await loadEditorial(Astro);
+if (!data.ok) {
+  Astro.response.status = data.status;
+  Astro.response.headers.set('cache-control', 'no-store');
+}
+const editorial = data.ok ? data.editorial : null;
+const archive = data.ok ? data.archive : [];
+const home = editorial?.home ?? null;
+const modules = modulesOf(editorial);
+const directory = locale === tenant.default_locale ? modules.directory : null;
+const topics = (editorial?.categories ?? []).map((c) => ({ ...c, posts: archive.filter((p) => p.category === c.id) })).filter((c) => c.posts.length > 0);
+const listed = new Set(archive.map((p) => p.slug));
+const paths = (editorial?.reading_paths ?? []).filter((p) => listed.has(p.post));
+const flash = takeFlash(Astro);
+const title = editorialHomeTitle(home?.title, tenant.brand_name);
+const alternates = Object.fromEntries(tenant.locales.map((loc: string) => [loc, localizePath('/', loc as never)]));
+---
+
+<AnswersLayout title={title} description={home?.intro ?? ''} editorial={editorial} path={l('/')} current="home" alternates={alternates} index={data.ok ? 'yes' : 'none'} adsEligible={archive.length > 0}
+  jsonLd={data.ok ? [websiteJsonLd(tenant.brand_name, `${siteOrigin(Astro.locals)}${l('/')}`, locale)] : []}>
+  {!data.ok ? (
+    <section class="an-state" data-state="error"><h1>{s.errorTitle}</h1><p>{s.errorBody}</p><a class="button" href={l('/')}>{s.retry}</a></section>
+  ) : modules.layout.homeSections.map((section: HomeSection) => {
+    switch (section) {
+      case 'hero': return (
+        <header class="an-hero an-hero-home">
+          <h1>{home?.title ?? tenant.brand_name}</h1>
+          {home?.intro && <p class="an-lead">{home.intro}</p>}
+          {directory ? <SearchForm base={directory.base} plural={directory.plural} /> : archive.length > 0 && <Search />}
+        </header>
+      );
+      case 'directory': return directory && <Directory directory={directory} />;
+      case 'recent': return archive.length === 0 ? <p class="an-state">{s.emptyArchiveTitle}</p> : (
+        <div class="an-topics">
+          {topics.map((topic) => (
+            <section aria-labelledby={`tema-${topic.id}`}>
+              <div class="an-topic-head">
+                <h2 id={`tema-${topic.id}`}><a href={categoryHref(l('/blog/'), topic.id)}>{topic.name}</a></h2>
+                {topic.description && <p>{topic.description}</p>}
+              </div>
+              <PostList posts={topic.posts.slice(0, PER_CATEGORY)} />
+              {topic.posts.length > PER_CATEGORY && <a class="an-more" href={categoryHref(l('/blog/'), topic.id)}>{s.allIn(topic.name, topic.posts.length)}</a>}
+            </section>
+          ))}
+        </div>
+      );
+      case 'paths': return paths.length > 0 && (
+        <section class="an-paths" aria-labelledby="an-paths-title">
+          <h2 id="an-paths-title">{s.pathsTitle}</h2>
+          <ul>{paths.map((p) => <li><a href={l(`/blog/${p.post}/`)}>{p.title}</a>{p.description && <span>{p.description}</span>}</li>)}</ul>
+        </section>
+      );
+      case 'store': return modules.store && <StoreProducts products={modules.store.products} />;
+      case 'cta': return editorial?.cta && <Cta cta={editorial.cta} />;
+      case 'newsletter': return editorial && <Newsletter newsletter={editorial.newsletter} outcome={flash} />;
+    }
+  })}
+</AnswersLayout>

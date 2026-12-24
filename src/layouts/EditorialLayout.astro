@@ -17,6 +17,10 @@ import Icon from '@components/editorial/EditorialIcon.astro';
 import Ads from '@components/Ads.astro';
 import TagManager from '@components/TagManager.astro';
 import '@styles/editorial.css';
+import chromeCss from '@styles/answers-chrome.css?inline';
+import AnswersHeader from '@components/answers/Header.astro';
+import AnswersFooter from '@components/answers/Footer.astro';
+import { answersTokens } from '@lib/answers-theme';
 import modulesCss from '@styles/editorial-modules.css?url&no-inline';
 import type { Editorial } from '@lib/site-blog';
 import { resolveIcon } from '@lib/tenant-brand-assets';
@@ -68,6 +72,9 @@ const tokens = [
   `--serif:${editorial?.reading_font === 'system-sans' ? FONTS['system-sans'] : FONTS['system-serif']}`,
   `--display:${FONTS[tenant.theme.display_font] ?? FONTS['system-sans']}`,
 ].join(';');
+// The directory and the standard pages of a site whose theme is `answers` keep this
+// document and take that structure's header, footer and colours.
+const answers = modulesOf(editorial).layout.structure === 'answers';
 
 const origin = siteOrigin(Astro.locals);
 const canonical = `${origin}${l(route)}${canonicalQuery}`;
@@ -104,10 +111,10 @@ const drawsModules = directory !== null || modules.store !== null || modules.pag
     )}
     <Ads publisherId={modules.ads?.publisherId ?? null} eligible={adsEligible && robots === 'index,follow'} />
   </head>
-  <body class="ed" style={tokens} data-preset="editorial-blog" data-cards={modules.layout.themed || modules.layout.cardStyle !== 'border' ? modules.layout.cardStyle : undefined}>
+  <body class:list={['ed', answers && 'an-chrome']} style={answers ? `${tokens};${answersTokens(tenant, editorial)}` : tokens} data-preset="editorial-blog" data-cards={modules.layout.themed || modules.layout.cardStyle !== 'border' ? modules.layout.cardStyle : undefined}>
     <TagManager part="body" />
     <a class="skip" href="#contenido">{s.skip}</a>
-    <header class="header">
+    {answers ? <><style is:inline set:html={chromeCss}></style><AnswersHeader editorial={editorial} current={current} /></> : (<header class="header">
       <div class="wrap masthead">
         <a class="brand" href={l('/')} style="font-family:var(--display)">
           {tenant.brand_mark && <span class="avatar" aria-hidden="true">{tenant.brand_mark}</span>}
@@ -125,11 +132,11 @@ const drawsModules = directory !== null || modules.store !== null || modules.pag
         ))}
         {editorial?.cta && <a class="mobile-store-link" href={editorial.cta.url}>{editorial.cta.button} <Icon name="arrow-up-right" size={16} /></a>}
       </nav>
-    </header>
+    </header>)}
     <main id="contenido" tabindex="-1">
       <slot />
     </main>
-    <footer class="footer">
+    {answers ? <AnswersFooter editorial={editorial} current={current} /> : (<footer class="footer">
       <div class="wrap">
         <div class="footer-top">
           <a class="brand" href={l('/')} style="font-family:var(--display)">{wordmark}</a>
@@ -153,7 +160,7 @@ const drawsModules = directory !== null || modules.store !== null || modules.pag
           {editorial?.cta && ctaHost && <a href={editorial.cta.url}>{ctaHost} <Icon name="arrow-up-right" size={16} /></a>}
         </div>
       </div>
-    </footer>
+    </footer>)}
     <script>
       const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
       const nav = document.getElementById('editorial-nav');
