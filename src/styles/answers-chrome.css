@@ -4,7 +4,14 @@
 .an-wrap{padding-inline:max(20px,calc((100% - 1120px)/2))}
 .an-header{background:var(--bg);border-top:4px solid var(--accent);border-bottom:1px solid var(--rule);font:16px/1.5 var(--head)}
 .an-header .an-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:40px}
-.an-brand{display:inline-flex;align-items:center;min-height:56px;color:var(--accent);font-size:21px;font-weight:750;letter-spacing:-.02em;text-decoration:none}
+.an-brand,.an-footer .an-name{display:inline-flex;align-items:center;gap:11px}
+.an-mark{flex:none}
+.m-pin{fill:currentColor}
+.m-cross{fill:var(--bg)}
+.an-footer .m-cross{fill:var(--deep)}
+.an-mark-letters{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--accent);color:var(--on);font-size:15px;letter-spacing:0}
+.an-footer .an-mark-letters{background:#fff;color:var(--deep)}
+.an-brand{min-height:56px;color:var(--accent);font-size:21px;font-weight:750;letter-spacing:-.02em;text-decoration:none}
 .an-nav{display:flex;gap:26px;max-width:100%;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 .an-nav a{display:flex;align-items:center;min-height:48px;color:var(--fg);font-size:15px;font-weight:550;text-decoration:none;box-shadow:inset 0 0 0 transparent}
 .an-nav a:hover{color:var(--accent)}

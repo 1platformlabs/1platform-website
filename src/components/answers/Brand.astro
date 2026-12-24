@@ -1,0 +1,18 @@
+---
+/** The site's logo: the one its owner uploaded, or a mark drawn here beside its name — a place
+ * on the map with a cross for a health directory, its initials for any other site. */
+import TenantBrand from '@components/TenantBrand.astro';
+import { openingPicture } from '@lib/answers-visual';
+import { brandSymbol } from '@lib/tenant-brand-assets';
+interface Props { schemaType?: string; tone?: 'original' | 'white' }
+const { schemaType, tone = 'original' } = Astro.props;
+const { tenant } = Astro.locals;
+const health = openingPicture(schemaType) !== null;
+---
+
+<TenantBrand tone={tone}>
+  {health
+    ? <svg class="an-mark" viewBox="0 0 32 38" width="29" height="34" aria-hidden="true" focusable="false"><path class="m-pin" d="M16 0a16 16 0 0 1 16 16c0 9.6-9.4 16.4-16 22C9.400 32.400 0 25.600 0 16A16 16 0 0 1 16 0Z"></path><path class="m-cross" d="M13 7.500h6v5.500h5.500v6H19v5.500h-6V19H7.500v-6H13Z"></path></svg>
+    : <span class="an-mark an-mark-letters" aria-hidden="true">{brandSymbol(tenant)}</span>}
+  <span>{tenant.brand_wordmark ?? tenant.brand_name}</span>
+</TenantBrand>

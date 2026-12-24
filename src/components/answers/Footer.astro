@@ -1,6 +1,7 @@
 ---
 /** Who publishes the site, its topics again and its own pages: links on every page. */
 import type { Editorial } from '@lib/site-blog';
+import Brand from '@components/answers/Brand.astro';
 import { categoryHref } from '@lib/answers-seo';
 import { capitalise } from '@lib/directory-view';
 import { modulesOf } from '@lib/site-modules';
@@ -18,7 +19,7 @@ const { pages, directory } = modulesOf(editorial);
   <div class="an-wrap">
     <div class="an-columns">
       <div>
-        <a class="an-name" href={l('/')}>{tenant.brand_wordmark ?? tenant.brand_name}</a>
+        <a class="an-name" href={l('/')} aria-label={tenant.brand_name}><Brand schemaType={directory?.schemaType} tone="white" /></a>
         {editorial?.home?.intro && <p>{editorial.home.intro}</p>}
       </div>
       <nav aria-labelledby="an-topics-title">

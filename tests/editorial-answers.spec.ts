@@ -190,6 +190,12 @@ test('the picture of a listing and of a topic opens what it shows', async ({ pag
   }
 });
 
+test('without an uploaded logo the header draws a mark beside the name', async () => {
+  const { body } = await get('/');
+  expect(body).toMatch(/<a class="an-brand"[^>]*aria-label="[^"]+"[^>]*>\s*<svg class="an-mark"/);
+  expect(body).toMatch(/<a class="an-name"[^>]*>\s*<svg class="an-mark"/);
+});
+
 test('the pure rules', () => {
   expect(fittingTitle(['x'.repeat(61), 'Corto', 'C'], 'Sitio')).toBe('Corto · Sitio');
   expect(fittingTitle(['x'.repeat(70), 'y'.repeat(65)], 'Sitio')).toBe('y'.repeat(65));
