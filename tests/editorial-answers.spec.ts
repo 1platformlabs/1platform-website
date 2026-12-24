@@ -27,7 +27,8 @@ const posts = [
   post(0, 'consejos', { author: 'Ana Núñez', body: '## Datos\n\n| A | B |\n|---|---|\n| 1 | 2 |\n' }),
 ];
 const layout = (structure?: string) => ({ layout: { card_style: 'border', home_sections: ['hero', 'directory', 'recent'], structure } });
-const common = { tenant: { indexable: true, region: 'MX' }, editorial: { authors: [{ name: 'Ana Núñez', role: 'Editora', bio: 'Escribe sobre <salud>.', links: [{ name: 'Perfil', url: 'https://ana.example/' }, { name: 'Malo', url: 'javascript:alert(1)' }] }, { name: 'Sin Textos', bio: 'Todavía no firma.' }], categories, reading_paths: [], cta: null, home: { es: { kicker: null, title: 'Preguntas', intro: 'Respuestas claras.', featured_post: null } } }, posts };
+const authors = [{ name: 'Ana Núñez', role: 'Editora', bio: 'Escribe sobre <salud>.', links: [{ name: 'Perfil', url: 'https://ana.example/' }, { name: 'Malo', url: 'javascript:alert(1)' }] }, { name: 'Sin Textos', bio: 'Todavía no firma.' }];
+const common = { tenant: { indexable: true, region: 'MX' }, editorial: { categories, reading_paths: [], cta: null, home: { es: { kicker: null, title: 'Preguntas', intro: 'Respuestas claras.', featured_post: null } } }, posts };
 const questions = 'Lo que más nos preguntan.\n\n## Citas\n\n### ¿Cómo pido una cita?\n\nPor **teléfono**.\n\n### ¿Qué llevo?\n\nTu identificación.\n\n## Datos\n\n### ¿De dónde salen?\n\nDe fuentes públicas.\n';
 const pages = [standardPage('es', 'about', 'Acerca de', 'Quiénes somos.'), { ...standardPage('es', 'faq', 'Preguntas frecuentes', ''), body: questions }];
 const listings = directory([
@@ -38,7 +39,7 @@ const listings = directory([
 let stack: FakeSiteStack;
 test.beforeAll(async () => {
   stack = await startFakeSiteStack([
-    moduleSite({ slug: 'blanco', ...common, modules: { blocks: () => layout('answers'), pages, directory: listings } }),
+    moduleSite({ slug: 'blanco', ...common, modules: { blocks: () => ({ ...layout('answers'), authors }), pages, directory: listings } }),
     moduleSite({ slug: 'revista', ...common, modules: { blocks: () => layout(), pages } }),
   ], { host: HOST, path: '/' });
 });
@@ -263,8 +264,8 @@ test('on a phone the sections open under a button, and nothing is too small to t
 
 test('the pure rules', () => {
   expect(readQuestions('<p>Sin preguntas.</p>')).toEqual({ intro: '<p>Sin preguntas.</p>', topics: [] });
-  expect(authorsOf({ authors: 'roto' })).toEqual([]);
-  expect(authorsOf({ authors: [{ name: 'A', bio: 'x' }, { name: 'a', bio: 'repetida' }, { name: 'B' }, null] }).map((a) => a.slug)).toEqual(['a']);
+  expect(authorsOf({ modules: { authors: 'roto' } })).toEqual([]);
+  expect(authorsOf({ modules: { authors: [{ name: 'A', bio: 'x' }, { name: 'a', bio: 'repetida' }, { name: 'B' }, null] } }).map((a) => a.slug)).toEqual(['a']);
   expect(fittingTitle(['x'.repeat(61), 'Corto', 'C'], 'Sitio')).toBe('Corto · Sitio');
   expect(fittingTitle(['x'.repeat(70), 'y'.repeat(65)], 'Sitio')).toBe('y'.repeat(65));
   const guide = (slug: string, title: string) => ({ slug, title, description: '' }) as never;

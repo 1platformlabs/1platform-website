@@ -113,7 +113,6 @@ function projectEditorial(block: EditorialFixture, locale: string) {
     legal: block.legal?.labels?.[locale] ? { text: block.legal.labels[locale].text, approved: block.legal.approved } : null,
     newsletter: newsletter.enabled && newsletter.consent_version && text?.consent_text ? { available: true, ...text } : { available: false },
     palette: block.palette,
-    ...(block.authors && { authors: block.authors }),
     reading_font: block.reading_font,
   };
 }

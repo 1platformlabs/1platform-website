@@ -20,9 +20,9 @@ const https = (v: unknown): string | null => (text(v) && /^https:\/\/[^/\s]/.tes
 export const authorSlug = (name: string): string =>
   name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-export function authorsOf(editorial: Pick<Editorial, 'authors'> | null): Author[] {
+export function authorsOf(editorial: Pick<Editorial, 'modules'> | null): Author[] {
   const seen = new Set<string>()
-  return list(editorial?.authors).flatMap((raw) => {
+  return list(record(editorial?.modules).authors).flatMap((raw) => {
     const name = text(raw.name)?.trim()
     const bio = text(raw.bio)?.trim()
     const slug = name ? authorSlug(name) : ''
