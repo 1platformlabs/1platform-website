@@ -42,6 +42,7 @@
 .an-header .an-menu{flex:none}
 .an-header .an-menu:hover{background:var(--soft)}
 }
+.ed.an-chrome .breadcrumbs{align-items:center}
 .ed.an-chrome .breadcrumbs a{display:inline-flex;align-items:center;min-height:44px}
 }
 /* Directory and standard pages keep the preset's sheet; these bring its scale to this one */
