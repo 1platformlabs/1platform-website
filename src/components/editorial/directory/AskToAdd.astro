@@ -1,0 +1,18 @@
+---
+/** «Is yours missing?»: the way to the page that asks for a listing. */
+import { directoryPath } from '@lib/directory-view';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props { base: string; singular: string }
+const { base, singular } = Astro.props;
+const { locale } = Astro.locals;
+const s = editorialStrings(locale);
+---
+
+<aside class="ask-to-add" aria-labelledby="ask-to-add">
+  <div>
+    <h2 id="ask-to-add">{s.addAsk(singular)}</h2>
+    <p>{s.addAskBody}</p>
+  </div>
+  <a class="button" href={directoryPath(base, locale, { kind: 'add' })}>{s.addTitle(singular)}</a>
+</aside>

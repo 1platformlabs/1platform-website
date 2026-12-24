@@ -3,6 +3,7 @@
  * The directory's home, and its search (`?q=`). Reached only through the middleware (D-21),
  * which already checked that this site has a directory at this address.
  */
+import AskToAdd from '@components/editorial/directory/AskToAdd.astro';
 import Chips from '@components/editorial/directory/Chips.astro';
 import Crumbs from '@components/editorial/directory/Crumbs.astro';
 import CountryMap from '@components/answers/CountryMap.astro';
@@ -94,6 +95,7 @@ const indexable = !failed && !q && isIndexableList(directory?.indexableCount ?? 
             </section>
           </>
         )}
+        <AskToAdd base={base} singular={module?.singular ?? ''} />
       </>
     )}
   </div>

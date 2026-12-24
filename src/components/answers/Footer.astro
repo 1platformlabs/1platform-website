@@ -3,7 +3,7 @@
 import type { Editorial } from '@lib/site-blog';
 import Brand from '@components/answers/Brand.astro';
 import { categoryHref } from '@lib/answers-seo';
-import { capitalise } from '@lib/directory-view';
+import { capitalise, directoryPath } from '@lib/directory-view';
 import { modulesOf } from '@lib/site-modules';
 import { editorialStrings } from '@i18n/editorial';
 
@@ -31,6 +31,7 @@ const { pages, directory } = modulesOf(editorial);
           <h2 id="an-site-title">{s.sitePages}</h2>
           <ul>
             {directory && locale === tenant.default_locale && <li><a href={`/${directory.base}/`}>{capitalise(directory.plural)}</a></li>}
+            {directory && locale === tenant.default_locale && <li><a href={directoryPath(directory.base, locale, { kind: 'add' })}>{s.addTitle(directory.singular)}</a></li>}
             {pages.map((page) => <li><a href={l(`/${page.key}/`)} aria-current={current === page.key ? 'page' : undefined}>{page.title}</a></li>)}
           </ul>
         </nav>

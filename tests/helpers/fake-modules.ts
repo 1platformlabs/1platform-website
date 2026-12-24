@@ -27,6 +27,7 @@ export interface FakeDirectory {
   /** Every read that reached this fake, as `path?query`. */
   reads?: string[];
   reports?: Record<string, unknown>[];
+  requests?: Record<string, unknown>[];
   reportStatus?: () => number | null;
   /** Answer every read with this status; `'hang'` never answers. */
   failWith?: () => number | 'hang' | null;
@@ -115,6 +116,18 @@ function directoryAnswer(d: FakeDirectory, path: string, query: URLSearchParams,
     if (!['data', 'claim'].includes(report.kind) || String(report.message ?? '').trim().length < 3 || /</.test(report.message) || (report.email && !/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(report.email))) return { status: 422, data: { code: 'site_listing_invalid' } };
     (d.reports ??= []).push(report);
     return { status: 202, data: { code: 'site_listing_report_received' } };
+  }
+  if (path === '/requests' && method === 'POST') {
+    const status = d.reportStatus?.();
+    if (status) return { status, data: { code: 'site_listing_report_limit' } };
+    const asked = JSON.parse(body || '{}');
+    const known = ['name', 'state', 'city', 'category', 'address', 'phone', 'website', 'email', 'message'];
+    const fine = Object.entries(asked).every(([k, v]) => known.includes(k) && typeof v === 'string' && !v.includes('<')) &&
+      ['name', 'state', 'city'].every((k) => asked[k]) && /^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(asked.email ?? '') &&
+      (!asked.category || d.categories.some((c) => c.id === asked.category));
+    if (!fine) return { status: 422, data: { code: 'site_listing_invalid' } };
+    (d.requests ??= []).push(asked);
+    return { status: 202, data: { code: 'site_listing_request_received' } };
   }
   if (path === '') {
     return {

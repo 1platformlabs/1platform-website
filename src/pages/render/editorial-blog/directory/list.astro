@@ -4,6 +4,7 @@
  * (SCM-07 CA-3). Indexed only with 5 complete listings or more, and only its first page.
  */
 import Chips from '@components/editorial/directory/Chips.astro';
+import AskToAdd from '@components/editorial/directory/AskToAdd.astro';
 import Crumbs from '@components/editorial/directory/Crumbs.astro';
 import AnswersCard from '@components/answers/ListingCard.astro';
 import MagazineCard from '@components/editorial/directory/ListingCard.astro';
@@ -21,7 +22,7 @@ import { siteOrigin } from '@lib/site-origin';
 import { editorialStrings } from '@i18n/editorial';
 
 const { tenant, locale, directoryRoute: route } = Astro.locals;
-if (!route || route.kind === 'home' || route.kind === 'listing') return new Response('Not Found\n', { status: 404 });
+if (!route || route.kind === 'home' || route.kind === 'add' || route.kind === 'listing') return new Response('Not Found\n', { status: 404 });
 const s = editorialStrings(locale);
 const page = pageOf(Astro.url.searchParams);
 const { editorial, module, base, names } = await loadDirectoryPage(Astro);
@@ -95,6 +96,7 @@ const indexable = !failed && isIndexableList(list?.completeTotal ?? 0, page);
         </section>
         <Pager page={page} pages={list.pages} path={path} />
         <SearchForm base={base} plural={module?.plural ?? ''} />
+        <AskToAdd base={base} singular={module?.singular ?? ''} />
         {answers && <script is:inline type="application/ld+json" set:html={safeJson(listJsonLd(heading, `${origin}${path}${canonicalQuery}`, locale, list.items.map((item) => ({ name: item.name, url: `${origin}${listingPath(base, item)}` }))))} />}
       </>
     )}
