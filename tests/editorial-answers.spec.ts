@@ -41,6 +41,12 @@ let stack: FakeSiteStack;
 test.beforeAll(async () => {
   stack = await startFakeSiteStack([
     moduleSite({ slug: 'blanco', ...common, modules: { blocks: () => ({ ...layout('answers'), authors }), pages, directory: listings } }),
+    moduleSite({ slug: 'varias', ...common, modules: {
+      blocks: () => layout('answers'),
+      directory: directory([
+        completeListing('vista', 'Vista', { categories: ['ojos', 'dentales'] }),
+      ], { categories: [{ id: 'ojos', name: 'Oftalmología' }, { id: 'dentales', name: 'Clínicas dentales' }] }),
+    } }),
     moduleSite({
       slug: 'lectura', ...common,
       editorial: { ...common.editorial, reading_paths: [{ id: 'inicio', labels: { es: { title: 'Por dónde empezar', description: 'Primera guía', post: 'guias-0' } } }] },
@@ -192,6 +198,23 @@ test('directory home keeps search in one row and categories compact even with ju
   await input.fill('Guadalajara');
   await submit.click();
   await expect(page).toHaveURL(/\/clinicas\/\?q=Guadalajara$/);
+});
+
+test('a mobile category name fits without stranding the last letter on a line', async ({ page }) => {
+  await page.goto(`http://varias.localhost:${new URL(stack.baseUrl).port}/`);
+  const categories = page.locator('.an-tiles a');
+  await expect(categories).toHaveCount(2);
+  const label = categories.filter({ hasText: 'Oftalmología' }).locator('span');
+  for (const width of [360, 375, 390]) {
+    await page.setViewportSize({ width, height: 812 });
+    await expect(label).toBeVisible();
+    const lines = await label.evaluate(element => {
+      const text = document.createRange();
+      text.selectNodeContents(element.firstChild!);
+      return text.getClientRects().length;
+    });
+    expect(lines, String(width)).toBe(1);
+  }
 });
 
 test('a listing: photo, hours and contact; its map is asked for only when opened', async ({ page }) => {
