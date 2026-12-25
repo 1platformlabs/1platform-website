@@ -80,6 +80,7 @@ const ROUTE_OF = {
   // Copy is available to seed, but routes require an explicit tenant opt-in.
   'pages/access.ts': '@tenant-access',
   'pages/request-access.ts': '@tenant-request-access',
+  'pages/payment-link.ts': '@tenant-payment-link',
   'pages/contact.ts': '/contact/',
   'pages/cookies.ts': '/cookies/',
   'pages/for-agencies.ts': '/for-agencies/',
@@ -97,6 +98,7 @@ const ROUTE_OF = {
   'pages/solutions-coupons.ts': '/solutions/coupons/',
   'pages/solutions-knowledge-base.ts': '/solutions/knowledge-base/',
   'pages/solutions-social-media.ts': '/solutions/social-media/',
+  'pages/solutions-content-sites.ts': '/solutions/content-sites/',
   'pages/solutions-online-store.ts': '/solutions/online-store/',
   'pages/solutions-whitelabel.ts': '/solutions/whitelabel/',
   'pages/terms.ts': '/terms/',

@@ -137,6 +137,25 @@ marquees of capability pills, animated vanity counters, per-index reveal cascade
 `transition: all`, emoji or entity glyphs as icons, hardcoded brand hexes,
 `var(--token, #fallback)`, competitor brand names, fabricated prices or metrics.
 
+### Content sites: what their owner switches on
+
+A site with the `editorial-blog` template can carry ads, referral links, its own standard
+pages, a theme, a directory and store products. All of it is DATA in the `modules` key of
+the editorial read; nothing here names a customer or a topic.
+
+- `src/lib/site-modules.ts` reads each block on its own: a rotten or unknown one is off and
+  the page still renders. Never read `editorial.modules` directly.
+- `src/lib/module-routes.ts` decides every address a module owns, and the middleware asks it
+  twice (before the copy for `/ads.txt`, `/ir/<name>/` and `/sitemap-d-<n>.xml`; before the
+  render for pages and the directory). Do not teach `isPublishedRequest` or
+  `physicalRouteOf` about them: the second would serve the PLATFORM's legal page.
+- A site without modules serves a byte-identical document
+  (`tests/editorial-without-modules.spec.ts`): the modules' CSS is linked only when something
+  draws with it, and the home's section components carry no `<style>`.
+- Copy goes in `src/i18n/editorial.ts`, never through `t()`: a key missing from the API is a 503.
+- A new folder in `public/`, page or redirect changes `src/data/reserved_site_paths.json`:
+  run `node scripts/reserved-paths.mjs` and copy the file to the API.
+
 ## Motion
 
 Restrained by design — over-animation was one of the tells this site was rebuilt to remove.

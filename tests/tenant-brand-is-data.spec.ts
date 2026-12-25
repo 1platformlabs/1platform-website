@@ -78,7 +78,7 @@ test('the wordmark is the tenant\'s, not the platform\'s', async () => {
     'Clínica Delta',
   )
   expect(label(clinic), 'the accessible name must use the complete semantic brand name').toBe(
-    'Clínica Delta',
+    'Inicio de Clínica Delta',
   )
   const { html: home } = await serve(PLATFORM_HOST)
   expect(home).toContain('/brand/one-platform-symbol.png')
@@ -119,6 +119,20 @@ test('the leak that is LEFT is content, and its size is pinned', async () => {
       `Astro.site, plus a hardcoded app CTA. It is now ZERO, so any increase is ` +
       `a surface that stopped being data.`,
   ).toBe(0)
+})
+
+test('the shared catalogues name the tenant, never the platform (#190)', async () => {
+  // The clinic publishes only `/`, so this is its 404: `common` and `not-found` copy.
+  const { status, html: clinic } = await serve(CLINIC_HOST, '/pricing/')
+  expect(status).toBe(404)
+  expect(clinic).toContain('<title>Página no encontrada | Clínica Delta</title>')
+  expect(clinic.match(/1Platform(?! Labs)|One Platform/g) ?? []).toEqual([])
+  expect(clinic).not.toContain('{brand}')
+
+  // Control: the platform's own pages keep their name through the same keys.
+  const { html: platform } = await serve(PLATFORM_HOST, '/blog/')
+  expect(platform).toContain('Blog | One Platform')
+  expect(platform).not.toContain('{brand}')
 })
 
 test('the clinic tenant serves its OWN brand', async () => {

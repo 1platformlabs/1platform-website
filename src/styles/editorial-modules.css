@@ -1,0 +1,579 @@
+/*
+ * What the modules of a content site draw (sitios-de-contenido-monetizables).
+ *
+ * Linked by `EditorialLayout` ONLY when the site has a module that draws something, so a
+ * blog without modules serves the same document as before. Same tokens as `editorial.css`,
+ * no colour of its own: every palette a customer saves stays coherent and legible.
+ *
+ * Linked BEFORE the preset's own sheet, so a rule that changes one of its classes needs
+ * more specificity than the class alone.
+ */
+
+/* ── Faces a theme may choose ───────────────────────────────────────────
+   The layout only embeds Manrope; without these a theme with another display font fell
+   back to the system's. A browser downloads a face only when something uses it. */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  /* One weight, declared as a range so headings are not thickened artificially. */
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-latin-500-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 601 800;
+  font-display: swap;
+}
+
+/* ── Standard pages and referral notice ─────────────────────────────── */
+.footer-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding-top: 14px;
+  font-size: 15px;
+}
+.footer-pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+}
+.prose a {
+  text-decoration: underline;
+}
+.referral-notice {
+  max-width: 68ch;
+  margin-bottom: 26px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--hl);
+  border-radius: 0 8px 8px 0;
+  background: var(--soft);
+  color: var(--text);
+  font: 15px/1.6 var(--sans);
+}
+.prose .referral-notice {
+  font: 15px/1.6 var(--sans);
+}
+.standard-page {
+  padding-bottom: 48px;
+}
+.standard-page .category-heading h1 {
+  font-size: clamp(36px, 5vw, 60px);
+  overflow-wrap: anywhere;
+}
+.standard-page .prose h2 {
+  margin-top: 34px;
+}
+
+/* ── Card shape (SCM-05) ────────────────────────────────────────────────
+   `border` is the preset as it always was, so it has no rule of its own. */
+
+/* A saved theme brings colours nobody reviewed on these blocks. The Core measures text,
+   its softer tone, the accent and the highlight against the CANVAS; on a tint of it, or
+   over the accent, only the strongest pair of the two is sure to be legible. A blog whose
+   owner never saved a theme has no `data-cards` and keeps its look. */
+.ed[data-cards] .store-bridge :is(.eyebrow, h2 em, p, .bridge-monogram) {
+  color: var(--paper);
+}
+.ed[data-cards] .bridge-action .button {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+.ed[data-cards] :is(.newsletter, .article-search, .path-card, .footer, .toc, .legal-box) :is(p, span:not(.ed-legal-pending), .eyebrow, .small),
+.ed[data-cards] .footer-bottom,
+.ed[data-cards] .path-number {
+  color: var(--text);
+}
+.ed[data-cards="flat"] .card .meta {
+  border-top-color: transparent;
+  padding-top: 0;
+}
+.ed[data-cards="flat"] .card-image,
+.ed[data-cards="flat"] .path-card,
+.ed[data-cards="flat"] .listing-card {
+  border-radius: 0;
+}
+.ed[data-cards="flat"] .path-card,
+.ed[data-cards="flat"] .listing-card {
+  border-color: transparent;
+  border-top-color: var(--ink);
+  background: transparent;
+  padding-inline: 0;
+}
+.ed[data-cards="soft"] .card {
+  padding: 16px 16px 20px;
+  border-radius: 22px;
+  background: var(--soft);
+}
+/* On a tinted ground only the body text is sure to be legible with any palette: the
+   Core measures the softer tones against the canvas, not against a tint of it. */
+.ed[data-cards="soft"] .card > p,
+.ed[data-cards="soft"] .card > .eyebrow,
+.ed[data-cards="soft"] .card .meta,
+.ed[data-cards="soft"] .path-card p,
+.ed[data-cards="soft"] .path-number {
+  color: var(--text);
+}
+.ed[data-cards="soft"] .card-image {
+  border-radius: 14px;
+}
+.ed[data-cards="soft"] .card .meta {
+  border-top-color: transparent;
+}
+.ed[data-cards="soft"] .path-card,
+.ed[data-cards="soft"] .listing-card {
+  border-color: transparent;
+  border-radius: 22px;
+  background: var(--soft);
+}
+.ed[data-cards="flat"] .path-card:hover,
+.ed[data-cards="soft"] .path-card:hover {
+  background: color-mix(in srgb, var(--ink) 10%, var(--paper));
+}
+
+/* ── Directory: lists (SCM-07) ──────────────────────────────────────── */
+.directory-hint,
+.listing-note {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--text);
+}
+.tally {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chip-links {
+  margin-bottom: 36px;
+}
+.chip-links h2,
+.directory-places > h2,
+.directory-count {
+  margin-bottom: 16px;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.chip-links ul,
+.place-grid,
+.place-grid ul,
+.sources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, var(--paper));
+  border-radius: 30px;
+  font-size: 15px;
+}
+.directory-places,
+.home-directory {
+  padding-bottom: 48px;
+}
+.home-directory {
+  padding-top: 36px;
+}
+.home-directory .filters {
+  padding-bottom: 24px;
+}
+.place-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 28px 32px;
+}
+.place-grid > li {
+  padding-top: 12px;
+  border-top: 2px solid var(--ink);
+}
+.place-grid h3 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.place-grid a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+.place-grid ul a {
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.place-grid .more {
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  text-decoration: underline;
+}
+.listing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.listing-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.listing-card h2,
+.listing-card h3 {
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.listing-card h2 a,
+.listing-card h3 a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 4px;
+}
+.empty-state h3 {
+  margin-bottom: 12px;
+  font-size: 24px;
+}
+.listing-kind {
+  font-size: 13px;
+  color: var(--text);
+}
+.listing-card dl {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  font-size: 15px;
+}
+.listing-card dt {
+  font-size: 13px;
+  color: var(--text);
+}
+.listing-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.listing-card dd a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration: underline;
+}
+.unconfirmed {
+  font-style: italic;
+  color: var(--text);
+}
+
+/* ── Directory: one listing ─────────────────────────────────────────── */
+.listing {
+  padding-bottom: 40px;
+}
+.listing-heading {
+  padding: 8px 0 28px;
+}
+.listing-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  font-size: 15px;
+}
+.listing-kinds a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+}
+.listing-heading h1 {
+  margin: 4px 0 10px;
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.listing-where {
+  max-width: 60ch;
+  font-size: 18px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.listing-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+.listing-actions .button {
+  gap: 10px;
+  padding-inline: 12px;
+}
+.listing-actions .button-quiet {
+  background: var(--paper);
+  color: var(--ink);
+}
+.listing-actions .button-quiet:hover {
+  background: var(--ink);
+  color: white;
+}
+.listing-layout {
+  display: grid;
+  gap: 32px;
+}
+.listing-main,
+.listing-aside {
+  min-width: 0;
+}
+.listing-main > .listing-note {
+  margin: 0 0 26px;
+}
+.listing-main > section {
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+}
+.listing h2 {
+  margin-bottom: 14px;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.listing .listing-card h3 {
+  font-size: 18px;
+}
+.facts,
+.hours {
+  margin: 0;
+}
+.facts > div,
+.hours > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px 20px;
+  padding: 10px 0;
+}
+.facts > div + div,
+.hours > div + div {
+  border-top: 1px solid var(--line);
+}
+.facts dt,
+.hours dt {
+  font-size: 15px;
+  font-weight: 650;
+}
+.facts dd,
+.hours dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.facts dd a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+}
+.facts small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.hours {
+  max-width: 460px;
+}
+.hours + .hours {
+  margin-top: 18px;
+}
+.hours > div {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.hours dd {
+  font-variant-numeric: tabular-nums;
+}
+.hours .hours-label dt {
+  font-size: 17px;
+}
+.listing-description {
+  max-width: 68ch;
+  margin-bottom: 14px;
+  white-space: pre-line;
+}
+.listing-main h3 {
+  margin: 18px 0 6px;
+  font-size: 18px;
+}
+.sources li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.sources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration: underline;
+}
+.report {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+}
+.report h2 {
+  font-size: 20px;
+  line-height: 1.3;
+}
+.report form {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.report form > label {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.report fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.report legend {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.report .choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.report .choice input {
+  appearance: auto;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.report textarea,
+.report input[type="email"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 55%, var(--paper));
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--text);
+  font: 16px/1.5 var(--sans);
+}
+.report textarea {
+  resize: vertical;
+}
+.report .form-status {
+  padding: 12px;
+  border-left: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--text);
+}
+.report .form-status[data-state="error"],
+.report .form-status[data-state="limit"] {
+  border-color: #8f2f26;
+}
+.listing-nearby {
+  margin-top: 24px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 700px) {
+  .listing-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .listing-actions .button {
+    padding-inline: 22px;
+  }
+  .facts > div {
+    grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+@media (min-width: 1100px) {
+  .listing-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+    gap: 64px;
+  }
+  .listing-aside {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+  }
+}
+
+/* ── The owner's store (SCM-09) ─────────────────────────────────────── */
+.store-products {
+  margin-block: 36px;
+  padding-top: 24px;
+  border-top: 2px solid var(--ink);
+}
+.store-products h2 {
+  margin-bottom: 8px;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.store-products ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 0 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.store-products li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 52px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 650;
+}
+.store-products li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.store-products > p {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}

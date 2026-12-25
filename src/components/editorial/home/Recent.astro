@@ -1,0 +1,44 @@
+---
+/**
+ * Recent readings. Draws nothing when the only post in this language is the featured one:
+ * it already leads the hero, and a «recent» heading with filters over an empty grid read
+ * as broken (/verify-epic-e2e 2026-11-09). An archive with nothing at all keeps its empty
+ * state.
+ */
+import Icon from '@components/editorial/EditorialIcon.astro';
+import Card from '@components/editorial/Card.astro';
+import type { BlogCard, Editorial } from '@lib/site-blog';
+import { editorialStrings } from '@i18n/editorial';
+
+interface Props {
+  editorial: Editorial | null;
+  featured: BlogCard | null;
+  recent: BlogCard[];
+  categoryName: (id: string) => string;
+}
+const { editorial, featured, recent, categoryName: name } = Astro.props;
+const locale = Astro.locals.locale;
+const l = (path: string) => Astro.locals.localizePath(path, locale);
+const s = editorialStrings(locale);
+---
+
+{(recent.length > 0 || !featured) && (
+<section class="wrap recent" aria-labelledby="ed-recent-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{s.recentKicker}</p>
+      <h2 id="ed-recent-title">{s.recentTitle}</h2>
+    </div>
+    <a href={l('/blog/')}>{s.viewArchive} <Icon name="arrow-up-right" size={16} /></a>
+  </div>
+  <nav class="filters" aria-label={s.nav}>
+    <a href={l('/blog/')}>{s.allPosts}</a>
+    {editorial?.categories.map((c) => <a href={`${l('/blog/')}?category=${encodeURIComponent(c.id)}#resultados`}>{c.name}</a>)}
+  </nav>
+  {recent.length === 0 && !featured ? (
+    <p class="empty-state">{s.emptyArchiveTitle}</p>
+  ) : (
+    <div class="article-grid">{recent.map((post) => <Card post={post} categoryName={name(post.category)} />)}</div>
+  )}
+</section>
+)}

@@ -208,3 +208,11 @@ export function knowledgeBaseUrl(locals: DestinationLocals): string | null {
 export function socialMediaUrl(locals: DestinationLocals): string | null {
   return panelSignInWithNext(locals, '/main/social')
 }
+
+/**
+ * Where "create your site" leads: the tenant's panel sign-in, carrying the
+ * Websites section as `next` (epic sitios-de-contenido-monetizables, SCM-10).
+ */
+export function contentSitesUrl(locals: DestinationLocals): string | null {
+  return panelSignInWithNext(locals, '/main/websites')
+}

@@ -1,6 +1,7 @@
 /// <reference types="astro/client" />
 
 import type { Locale } from './i18n/ui'
+import type { DirectoryRoute } from './lib/module-routes'
 import type { SiteTenant } from './lib/site-api'
 
 declare global {
@@ -50,6 +51,9 @@ declare global {
        * which locale owns the tenant's root.
        */
       localizePath: (href: string, locale: Locale) => string
+
+      /** What a directory address asks for; set only when the middleware matched one (D-21). */
+      directoryRoute?: DirectoryRoute
     }
   }
 }

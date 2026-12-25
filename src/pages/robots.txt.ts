@@ -69,7 +69,11 @@ export const GET: APIRoute = ({ locals }) => {
       '',
     )
   } else {
-    lines.push('User-agent: *', 'Allow: /', 'Disallow: /api/', '')
+    lines.push('User-agent: *', 'Allow: /', 'Disallow: /api/')
+    // Referral redirects (SCM-02 CA-5): nothing to index behind them, and a crawler
+    // following them would be counted as readers.
+    if (tenant.home_template === 'editorial-blog') lines.push('Disallow: /ir/')
+    lines.push('')
   }
 
   lines.push('# AI crawlers: no permission to collect content from this site.')
