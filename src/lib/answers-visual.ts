@@ -2,6 +2,7 @@
  * opening hours, and a map of the country with the site's states. Pure, no I/O. */
 import { hoursTables, type HoursTable } from './directory-view'
 import type { Listing, ListingCard, State } from './site-directory'
+import type { DirectoryModule } from './site-modules'
 
 export type DrawingName = 'tooth' | 'child' | 'eye' | 'heart' | 'stethoscope' | 'guide' | 'building' | 'chat' | 'shield' | 'coin' | 'page'
 
@@ -14,13 +15,17 @@ const WORDS: [RegExp, DrawingName][] = [
 const plain = (words: string) => words.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
 export const drawingFor = (words: string, otherwise: DrawingName = 'page'): DrawingName => WORDS.find(([re]) => re.test(plain(words)))?.[1] ?? otherwise
 
-/** The site's own photograph for the opening of a home, by what its directory lists. */
-export const openingPicture = (schemaType: string | undefined): string | null =>
-  schemaType && /Medical|Dentist|Physician|Hospital|Clinic|Optician|Pharmacy/.test(schemaType) ? '/editorial/consulta' : null
+/** A clinic can still use the generic business schema. Its label informs the artwork only. */
+export function openingPicture(directory: DirectoryModule | null): string | null {
+  if (!directory) return null
+  const { schemaType, singular } = directory
+  const clinic = schemaType === 'LocalBusiness' && /^clinica?$/.test(plain(singular))
+  return clinic || /Medical|Dentist|Physician|Hospital|Clinic|Optician|Pharmacy/.test(schemaType) ? '/editorial/consulta' : null
+}
 
 /** The same photograph as a JPEG of 1200 × 630, which every network shows when a link is shared. */
-export const sharePicture = (schemaType: string | undefined): string | null => {
-  const picture = openingPicture(schemaType)
+export const sharePicture = (directory: DirectoryModule | null): string | null => {
+  const picture = openingPicture(directory)
   return picture && `${picture}-social.jpg`
 }
 

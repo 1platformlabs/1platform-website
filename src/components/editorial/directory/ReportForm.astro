@@ -16,7 +16,7 @@ const s = editorialStrings(Astro.locals.locale);
 const said = { ok: s.reportOk, limit: s.reportLimit, error: s.reportError };
 ---
 
-<section class="report" id="reportar" aria-labelledby="l-report">
+<section class="report" aria-labelledby="l-report">
   <h2 id="l-report">{s.reportTitle}</h2>
   <p>{s.reportBody}</p>
   <form method="post" action={action} data-report data-ok={said.ok} data-limit={said.limit} data-error={said.error}>
@@ -31,7 +31,7 @@ const said = { ok: s.reportOk, limit: s.reportLimit, error: s.reportError };
     <input id="report-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="report-privacy" />
     <p id="report-privacy" class="listing-note">{s.reportPrivacy}</p>
     <button type="submit">{s.reportSend}</button>
-    <p class="form-status" role="status" aria-live="polite" data-report-status data-state={outcome ?? undefined}>{outcome ? said[outcome] : ''}</p>
+    <p id="reportar" tabindex="-1" class="form-status" role="status" aria-live="polite" data-report-status data-state={outcome ?? undefined}>{outcome ? said[outcome] : ''}</p>
   </form>
 </section>
 <SendInPlace />

@@ -3,11 +3,12 @@
  * on the map with a cross for a health directory, its initials for any other site. */
 import TenantBrand from '@components/TenantBrand.astro';
 import { openingPicture } from '@lib/answers-visual';
+import type { DirectoryModule } from '@lib/site-modules';
 import { brandSymbol } from '@lib/tenant-brand-assets';
-interface Props { schemaType?: string; tone?: 'original' | 'white' }
-const { schemaType, tone = 'original' } = Astro.props;
+interface Props { directory: DirectoryModule | null; tone?: 'original' | 'white' }
+const { directory, tone = 'original' } = Astro.props;
 const { tenant } = Astro.locals;
-const health = openingPicture(schemaType) !== null;
+const health = openingPicture(directory) !== null;
 ---
 
 <TenantBrand tone={tone}>

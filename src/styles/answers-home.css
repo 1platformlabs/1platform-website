@@ -4,6 +4,11 @@
 .an-finder h1{color:var(--accent);font-size:clamp(32px,4.3vw,54px);line-height:1.08;letter-spacing:-.036em;overflow-wrap:anywhere}
 .an-finder h1::first-line{color:var(--fg)}
 .an-finder .an-lead{font-size:clamp(16px,1.5vw,19px);line-height:1.5;max-width:48ch;margin-top:14px;text-wrap:balance}
+.an-invite{margin-block:24px 12px}
+.an-invite .button{max-width:100%;overflow-wrap:anywhere}
+.an-invite p{font-size:15px;line-height:1.5;color:var(--quiet);margin:12px 0 0}
+.an-finder:has(.an-invite):only-child{min-height:min(60svh,560px)}
+.an main:has(>.an-finder:only-child .an-invite)+.an-footer{margin-top:0}
 .an-finder img{display:block;width:100%;height:auto;aspect-ratio:2.3;object-fit:cover;object-position:50% 43%;border-radius:42px 14px;box-shadow:6px 6px 0 color-mix(in srgb,var(--accent) 15%,var(--bg))}
 .an-finder form{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:6px 14px;margin-top:20px}
 .an-finder label,.an-finder .directory-hint{margin:0}

@@ -19,7 +19,7 @@ const { pages, directory } = modulesOf(editorial);
   <div class="an-wrap">
     <div class="an-columns">
       <div>
-        <a class="an-name" href={l('/')} aria-label={tenant.brand_name}><Brand schemaType={directory?.schemaType} tone="white" /></a>
+        <a class="an-name" href={l('/')} aria-label={tenant.brand_name}><Brand directory={directory} tone="white" /></a>
         {editorial?.home?.intro && <p>{editorial.home.intro}</p>}
       </div>
       <nav aria-labelledby="an-topics-title">

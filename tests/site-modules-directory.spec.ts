@@ -656,6 +656,51 @@ test.describe('asking for a listing', () => {
     expect((await getWithHost(`${stack.baseUrl}${ADD}`, 'salud.localhost', { cookie })).body).toMatch(/data-state="ok">Listo\. Recibimos tu solicitud/);
   });
 
+  for (const javaScriptEnabled of [true, false]) {
+    test('keyboard validation and request result focus with JavaScript ' + javaScriptEnabled, async ({ browser }) => {
+      const page = await browser.newPage({ javaScriptEnabled, viewport: { width: 375, height: 740 } });
+      await page.goto('http://salud.localhost:' + stack.port + ADD);
+      const submit = page.getByRole('button', { name: 'Enviar solicitud' });
+      await submit.press('Enter');
+      await expect(page.locator('#add-name')).toBeFocused();
+      for (const field of ['name', 'state', 'city'] as const) await page.locator('#add-' + field).fill(ASKED[field]);
+      const email = page.locator('#add-email');
+      await email.fill('invalid@localhost');
+      expect.soft(await email.evaluate((input: HTMLInputElement) => input.checkValidity())).toBe(false);
+      await email.fill('invalid');
+      await submit.press('Enter');
+      await expect(email).toBeFocused();
+      await email.fill(ASKED.email);
+      const website = page.locator('#add-website');
+      await website.fill('https://entrada.example/acerca?ref=1#datos');
+      expect(await website.evaluate((input: HTMLInputElement) => input.checkValidity())).toBe(true);
+      await website.fill('javascript:alert(1)');
+      await submit.press('Enter');
+      await expect(website).toBeFocused();
+      expect(main.requests).toEqual([]);
+      await website.fill(ASKED.website);
+      await submit.press('Enter');
+      const result = page.locator('[data-report-status]');
+      await expect(result).toHaveText('Listo. Recibimos tu solicitud y la vamos a revisar.');
+      await expect(result).toHaveAttribute('role', 'status');
+      await expect(result).toBeFocused();
+      await expect(result).toBeInViewport();
+      expect(main.requests).toHaveLength(1);
+      reportStatus = 429;
+      try {
+        for (const field of ['name', 'state', 'city', 'email'] as const) await page.locator('#add-' + field).fill(ASKED[field]);
+        await submit.press('Enter');
+        await expect(result).toHaveAttribute('data-state', 'limit');
+        await expect(result).toBeFocused();
+        await expect(result).toBeInViewport();
+        expect(main.requests).toHaveLength(1);
+      } finally {
+        reportStatus = null;
+      }
+      await page.close();
+    });
+  }
+
   test('in a browser: filled, sent and confirmed in place, with nothing cut on a phone', async () => {
     const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP *.localhost 127.0.0.1'] });
     try {
@@ -669,6 +714,7 @@ test.describe('asking for a listing', () => {
       await page.getByLabel('Tu correo *').fill(ASKED.email);
       await page.getByRole('button', { name: 'Enviar solicitud' }).click();
       await expect(page.locator('[data-report-status]')).toHaveText('Listo. Recibimos tu solicitud y la vamos a revisar.');
+      await expect(page.locator('[data-report-status]')).toBeFocused();
       expect(main.requests).toHaveLength(1);
     } finally {
       await browser.close();

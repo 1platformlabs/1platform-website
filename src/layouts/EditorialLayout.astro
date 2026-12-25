@@ -87,7 +87,7 @@ const icon = resolveIcon(tenant);
 const modules = modulesOf(editorial);
 const indexed = answers ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'index,follow';
 const robots = noIndex || !tenant.indexable ? 'noindex,nofollow' : noIndexFollow ? 'noindex,follow' : indexed;
-const shared = !answers || noIndex ? null : ogImage === undefined ? sharePicture(modules.directory?.schemaType) : ogImage;
+const shared = !answers || noIndex ? null : ogImage === undefined ? sharePicture(modules.directory) : ogImage;
 // The directory exists in one language only, the site's main one.
 const directory = locale === tenant.default_locale ? modules.directory : null;
 // A site with no module serves the document it always served: not even the stylesheet

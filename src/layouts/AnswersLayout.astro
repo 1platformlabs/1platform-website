@@ -45,7 +45,7 @@ const canonical = `${origin}${path}`;
 const robots = !tenant.indexable || index === 'none' ? 'noindex,nofollow' : index === 'follow' ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1';
 const modules = modulesOf(editorial);
 const directoryHome = current === 'home' && locale === tenant.default_locale && modules.directory;
-const shared = ogImage ?? sharePicture(modules.directory?.schemaType);
+const shared = ogImage ?? sharePicture(modules.directory);
 const image = shared ? new URL(shared, origin).href : null;
 const structured = crumbs.length > 1 ? [...jsonLd, breadcrumbJsonLd(crumbs, origin)] : jsonLd;
 ---

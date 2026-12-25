@@ -24,6 +24,8 @@ if (failed) refuse(Astro, 'unavailable');
 const title = failed ? s.directoryError : s.addTitle(module.singular);
 const outcome = takeRequestOutcome(Astro);
 const said = { ok: s.addOk, limit: s.reportLimit, error: s.reportError };
+// Bare domains are valid too, so type=url alone would refuse a valid submission.
+const websitePattern = String.raw`(?:[Hh][Tt][Tt][Pp][Ss]?://)?[^\s\/:@?#.]+(?:\.[^\s\/:@?#.]+)+(?::\d+)?(?:[\/?#]\S*)?`;
 const crumbs = [
   { name: s.home, path: Astro.locals.localizePath('/', locale) },
   { name: capitalise(module?.plural ?? ''), path: directoryPath(base, locale, { kind: 'home' }) },
@@ -40,7 +42,7 @@ const crumbs = [
           <h1 style="font-family:var(--display)">{title}</h1>
           <p>{s.addIntro}</p>
         </header>
-        <section class="report request" id="solicitud" aria-label={title}>
+        <section class="report request" aria-label={title}>
           <form method="post" action={path} data-report data-ok={said.ok} data-limit={said.limit} data-error={said.error}>
             <p class="listing-note">{s.addRequired}</p>
             <label for="add-name">{s.addName} *</label>
@@ -73,17 +75,18 @@ const crumbs = [
               </div>
               <div>
                 <label for="add-website">{s.websiteLabel}</label>
-                <input id="add-website" name="website" type="text" inputmode="url" autocapitalize="none" maxlength="300" />
+                <input id="add-website" name="website" type="text" inputmode="url" autocapitalize="none" autocomplete="url" maxlength="300" pattern={websitePattern} title={s.addWebsiteFormat} aria-describedby="add-website-format" />
+                <p class="listing-note" id="add-website-format">{s.addWebsiteFormat}</p>
               </div>
             </div>
             <label for="add-message">{s.addMessage}</label>
             <textarea id="add-message" name="message" rows="4" maxlength="1000"></textarea>
             <label for="add-email">{s.addEmail} *</label>
-            <input id="add-email" name="email" type="email" required autocomplete="email" maxlength="254" aria-describedby="add-privacy" />
+            <input id="add-email" name="email" type="email" required pattern=".+@.+\..+" autocomplete="email" maxlength="254" aria-describedby="add-privacy" />
             <p id="add-privacy" class="listing-note">{s.reportPrivacy}</p>
             <div hidden><input name={TRAP_FIELD} type="text" tabindex="-1" autocomplete="off" aria-hidden="true" /></div>
             <button type="submit">{s.addSend}</button>
-            <p class="form-status" role="status" aria-live="polite" data-report-status data-state={outcome ?? undefined}>{outcome ? said[outcome] : ''}</p>
+            <p id="solicitud" tabindex="-1" class="form-status" role="status" aria-live="polite" data-report-status data-state={outcome ?? undefined}>{outcome ? said[outcome] : ''}</p>
           </form>
         </section>
         <SendInPlace />

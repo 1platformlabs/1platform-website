@@ -5,10 +5,11 @@
 <script>
   for (const form of document.querySelectorAll<HTMLFormElement>('form[data-report]')) {
     form.addEventListener('submit', async (event) => {
-      event.preventDefault();
       const status = form.querySelector<HTMLElement>('[data-report-status]');
       const button = form.querySelector('button');
       if (!status || !button) return;
+      event.preventDefault();
+      const active = document.activeElement;
       button.disabled = true;
       status.textContent = '';
       let outcome = 'error';
@@ -26,6 +27,8 @@
       status.dataset.state = outcome;
       status.textContent = form.dataset[outcome] ?? '';
       button.disabled = false;
+      // A disabled submit button loses focus. Leave a reader who already moved on alone.
+      if (document.activeElement === active || document.activeElement === document.body) status.focus();
     });
   }
 </script>

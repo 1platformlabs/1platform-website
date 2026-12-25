@@ -40,6 +40,12 @@ const listings = directory([
 let stack: FakeSiteStack;
 test.beforeAll(async () => {
   stack = await startFakeSiteStack([
+    moduleSite({ slug: 'inicio', ...common, posts: [], modules: {
+      blocks: () => layout('answers'), directory: directory([], { schema_type: 'LocalBusiness', categories: [] }),
+    } }),
+    moduleSite({ slug: 'locales', ...common, posts: [], modules: {
+      blocks: () => layout('answers'), directory: directory([], { schema_type: 'LocalBusiness', base: 'tiendas', singular: 'tienda', plural: 'tiendas', categories: [] }),
+    } }),
     moduleSite({ slug: 'blanco', ...common, modules: { blocks: () => ({ ...layout('answers'), authors }), pages, directory: listings } }),
     moduleSite({ slug: 'varias', ...common, modules: {
       blocks: () => layout('answers'),
@@ -148,6 +154,29 @@ test('the home shows the country, the listings and one photograph, still in one 
   expect(body).toMatch(/data-listing="uno"[\s\S]*Lunes a viernes[\s\S]*href="tel:\+523312345678"/);
   expect(body).not.toMatch(/<iframe|<link rel="stylesheet"|<script(?! type="application\/ld\+json")/);
   expect(Buffer.byteLength(body)).toBeLessThan(60_000);
+});
+
+test('an empty clinic directory invites the first listing, keeping the photo and mark without changing its schema', async ({ page }) => {
+  const port = new URL(stack.baseUrl).port;
+  await page.goto('http://inicio.localhost:' + port + '/');
+  const hero = page.locator('.an-hero-home');
+  await expect(hero.locator('img')).toHaveAttribute('src', '/editorial/consulta-640.webp');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/editorial\/consulta-social\.jpg$/);
+  await expect(page.locator('svg.an-mark')).toHaveCount(2);
+  await expect(page.locator('main .an-directory, main .an-state, main [type=search]')).toHaveCount(0);
+  const add = hero.getByRole('link', { name: 'Agrega tu clínica' });
+  await expect(add).toHaveAttribute('href', '/clinicas/agregar/');
+  for (const width of [320, 375, 768, 1360]) {
+    await page.setViewportSize({ width, height: 740 });
+    await expect(add).toBeInViewport();
+    expect((await add.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await add.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agrega tu clínica');
+  await page.goto('http://locales.localhost:' + port + '/');
+  await expect(page.locator('.an-hero-home img, svg.an-mark, meta[property="og:image"]')).toHaveCount(0);
+  await expect(hero.getByRole('link', { name: 'Agrega tu tienda' })).toHaveAttribute('href', '/tiendas/agregar/');
 });
 
 test('directory home links to populated cities and shows counts for its own categories', async ({ page }) => {
