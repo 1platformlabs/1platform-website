@@ -84,7 +84,7 @@ html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
 .an-tiles a:hover{border-color:var(--accent)}
 .an-tiles span{display:block;padding:12px 16px 14px}
 .an-country{display:grid;gap:12px 48px;margin-top:36px}
-.an-map{display:block;width:100%;height:auto}
+.an-country-map{display:block;width:100%;height:auto}
 .an-listings{padding-block:44px 0}
 .an-listings h2{font-size:28px}
 .listing-grid{display:grid;gap:18px;margin-top:20px}
@@ -103,10 +103,10 @@ html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
 .an-reading .an-meta{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:18px;padding-block:12px;border-block:1px solid var(--rule)}
 [data-body]{padding-top:12px}
 .an-reading a[data-byline]{display:inline-block;padding:10px 0;margin:-10px 0}
-.an-toc{margin-top:28px;padding:20px 24px;border-radius:10px;background:var(--soft)}
-.an-toc p{margin:0 0 6px;font:700 16px var(--head)}
-.an-toc ol{margin:0;padding-left:22px}
-.an-toc a{display:block;padding:8px 0}
+.an-contents{margin-top:28px;padding:20px 24px;border-radius:10px;background:var(--soft)}
+.an-contents p{margin:0 0 6px;font:700 16px var(--head)}
+.an-contents ol{margin:0;padding-left:22px}
+.an-contents a{display:block;padding:8px 0}
 .an-cover,.an-topics .an-drawing{background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
 .an-cover{height:clamp(150px,26vw,210px);margin-top:28px;border-radius:10px}
 .an-picture{display:block;width:100%;height:auto;margin-top:28px;border-radius:10px}
@@ -140,7 +140,7 @@ html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
 .an-author-full :is(img,.an-initials){width:96px;height:96px;font-size:32px}
 .an-author-full ul{display:flex;flex-wrap:wrap;gap:0 20px;margin:6px 0 0;padding:0;list-style:none}
 .an-author-full li a{display:inline-flex;align-items:center;min-height:48px}
-.an .an-by{margin-top:36px;font-size:25px}
+.an .an-author-posts{margin-top:36px;font-size:25px}
 .an-found{margin:14px 0 0}
 .an-questions{padding-block:28px 12px}
 .an-questions>*{max-width:780px}
@@ -178,7 +178,7 @@ main>.store-bridge,main>.newsletter,main>.store-products{border-radius:0}
 .an-state .button{margin-top:12px}
 
 @media(max-width:759px){
-.an-crumbs a,.an-toc a,.an-author-name a,.an-list li>a,.an-list-detailed h2 a,.an-topics h2 a,.an-reading a[data-byline]{min-height:48px}
+.an-crumbs a,.an-contents a,.an-author-name a,.an-list li>a,.an-list-detailed h2 a,.an-topics h2 a,.an-reading a[data-byline]{min-height:48px}
 .an-tiles span{padding-inline:10px;overflow-wrap:anywhere}
 }
 @media(max-width:479px){

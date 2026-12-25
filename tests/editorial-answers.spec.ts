@@ -13,6 +13,7 @@ import { categoryHref, fittingTitle, guidesFor, moreInCategory, pageTitle, updat
 import { readQuestions } from '../src/lib/faq-page';
 import { authorsOf } from '../src/lib/site-authors';
 import { readModules } from '../src/lib/site-modules';
+import { answersTokens } from '../src/lib/answers-theme';
 
 const HOST = 'blanco.localhost';
 const categories = ['guias', 'consejos', 'vacia'].map((id) => ({ id, labels: { es: { name: `Tema ${id}`, description: `Sobre ${id}.` } } }));
@@ -248,7 +249,7 @@ test('on a phone the sections open under a button, and nothing is too small to t
   const page = await context.newPage();
   const base = `http://${HOST}:${new URL(stack.baseUrl).port}`;
   await page.goto(`${base}/`);
-  const nav = page.locator('.an-nav');
+  const nav = page.locator('.an-navigation');
   await expect(nav).toBeHidden();
   expect(await page.locator('.an-header').evaluate((e) => e.getBoundingClientRect().height)).toBeLessThan(80);
   await page.getByRole('button', { name: 'Menú' }).tap();
@@ -285,7 +286,7 @@ test('mobile menu stays in a short viewport and returns keyboard focus, desktop 
   await page.setViewportSize({ width: 640, height: 320 });
   await page.goto(`http://${HOST}:${new URL(stack.baseUrl).port}/`);
   const button = page.locator('.an-menu');
-  const nav = page.locator('.an-nav');
+  const nav = page.locator('.an-navigation');
   expect(await button.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
   await button.press('Enter');
   await expect(nav).toBeVisible();
@@ -317,7 +318,7 @@ test('motion uses CSS only, leaves the text visible and respects reduced motion'
     await expect(page.locator('.an-hero-home h1')).toHaveCSS('opacity', '1');
     await expect(page.locator('.an-menu')).toHaveCSS('transition-duration', reduced ? '0s' : '0.14s');
     await page.locator('.an-menu').press('Enter');
-    await expect(page.locator('.an-nav')).toHaveCSS('animation-name', reduced ? 'none' : 'an-unfold');
+    await expect(page.locator('.an-navigation')).toHaveCSS('animation-name', reduced ? 'none' : 'an-unfold');
     await page.keyboard.press('Escape');
     await page.goto(base + '/preguntas-frecuentes/');
     const question = page.locator('.an-questions details').first();
@@ -341,7 +342,7 @@ test('compact screens keep search, cards, category labels and request fields wit
       const issues = await page.evaluate(() => {
         const problems: string[] = [];
         if (document.documentElement.scrollWidth > innerWidth) problems.push('page width');
-        for (const el of document.querySelectorAll('.an-tiles span, .an-menu, .an-columns li a, .an-card h3 a, .place-grid a, .an-toc a, .an-chips a, .an-pagination a, .report input:not([type=radio]), .report button, .report select')) {
+        for (const el of document.querySelectorAll('.an-tiles span, .an-menu, .an-columns li a, .an-card h3 a, .place-grid a, .an-contents a, .an-chips a, .an-pagination a, .report input:not([type=radio]), .report button, .report select')) {
           const box = el.getBoundingClientRect();
           if (!box.width) continue;
           if (el.scrollWidth > el.clientWidth + 1 || box.right > innerWidth) problems.push(el.outerHTML.slice(0, 80));
@@ -352,6 +353,13 @@ test('compact screens keep search, cards, category labels and request fields wit
       expect(issues, path + ' ' + width).toEqual([]);
     }
   }
+});
+
+test('only validated tenant colours override the answers stylesheet', () => {
+  const theme = { accent: 'bad;display:none', display_font: 'system-sans' };
+  expect(answersTokens({ theme }, null)).not.toMatch(/--(?:accent|fg|bg|on):|display:none/);
+  expect(answersTokens({ theme: { ...theme, accent: '#123ABC', accent_contrast: '#ffffff' } }, null))
+    .toContain('--accent:#123ABC;--on:#ffffff');
 });
 
 test('the pure rules', () => {

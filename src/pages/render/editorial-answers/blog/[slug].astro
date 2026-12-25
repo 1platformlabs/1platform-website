@@ -106,7 +106,7 @@ const flash = takeFlash(Astro);
         </header>
         {picture ? <img class="an-picture" src={picture} alt="" width="1200" height="630" /> : <Drawing whole class="an-cover" name={drawingFor(`${post.category} ${topic?.name ?? ''}`)} />}
         {sections.length > 1 && (
-          <nav class="an-toc" aria-label={s.toc}>
+          <nav class="an-contents" aria-label={s.toc}>
             <p>{s.toc}</p>
             <ol>
               {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}

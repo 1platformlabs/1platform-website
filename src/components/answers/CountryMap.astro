@@ -11,7 +11,7 @@ const map = countryMap(tenant.region, states);
 ---
 
 {map && (
-  <svg class="an-map" viewBox={`-6 0 ${MAP_SIZE[0]} ${MAP_SIZE[1]}`} aria-hidden="true" data-country-map>
+  <svg class="an-country-map" viewBox={`-6 0 ${MAP_SIZE[0]} ${MAP_SIZE[1]}`} aria-hidden="true" data-country-map>
     <path d={map.path} />
     {map.pins.map(({ state, x, y, r }) => (
       <a href={directoryPath(base, locale, { kind: 'state', state: state.slug })} tabindex="-1">

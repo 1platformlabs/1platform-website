@@ -69,7 +69,7 @@ const crumbs = crumbList({ name: s.home, path: l('/') }, { name: s.library, path
         {!author && <Search q={q} category={category?.id} />}
         {q && <p><a href={categoryHref(library, category?.id ?? null)}>{s.clearSearch}</a></p>}
       </header>
-      {author && <h2 class="an-by">{s.signedBy(author.name)}</h2>}
+      {author && <h2 class="an-author-posts">{s.signedBy(author.name)}</h2>}
       {shown.length > 0 ? <PostList posts={shown} detailed /> : (
         <section class="an-state" data-state={q ? 'no-match' : 'empty'}>
           <h2>{q ? s.noMatchTitle : category ? s.emptyCategoryTitle : s.emptyArchiveTitle}</h2>

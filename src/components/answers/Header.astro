@@ -21,8 +21,8 @@ const here = (id: string) => (current === id ? 'page' : undefined);
 <header class="an-header">
   <div class="an-wrap">
     <a class="an-brand" href={l('/')} aria-label={tenant.brand_name}><Brand schemaType={modulesOf(editorial).directory?.schemaType} /></a>
-    <button class="an-menu" type="button" popovertarget="an-nav"><svg viewBox="0 0 20 16" width="20" height="16" aria-hidden="true" focusable="false"><path d="M0 1h20M0 8h20M0 15h20" stroke="currentColor" stroke-width="2"></path></svg>{s.menu}</button>
-    <nav class="an-nav" id="an-nav" popover aria-label={s.nav}>
+    <button class="an-menu" type="button" popovertarget="an-navigation"><svg viewBox="0 0 20 16" width="20" height="16" aria-hidden="true" focusable="false"><path d="M0 1h20M0 8h20M0 15h20" stroke="currentColor" stroke-width="2"></path></svg>{s.menu}</button>
+    <nav class="an-navigation" id="an-navigation" popover aria-label={s.nav}>
       {directory && <a href={`/${directory.base}/`} aria-current={here('directory')}>{capitalise(directory.plural)}</a>}
       {editorial?.categories.map((c) => <a href={categoryHref(l('/blog/'), c.id)} aria-current={here(c.id)}>{c.name}</a>)}
       <a href={l('/blog/')} aria-current={here('library')}>{s.library}</a>
