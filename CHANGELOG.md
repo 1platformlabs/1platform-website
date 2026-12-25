@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Blanco directory home puts search and links to up to three cities next to the opening photograph. Compact category links show listing counts, with state and city links beside the map. These use the same directory data and work without JavaScript.
+
 - Content sites using `answers` now have brief CSS motion on images, maps, controls, the mobile menu and FAQ answers. Reduced motion keeps them static. The menu fits short screens, the main touch targets are at least 48 px high and the mobile toggle stays hidden on desktop. Reading path descriptions are clickable and the listing report keeps a single named region.
 
 - Content sites with a directory: «Add your clinic» (`/<directory>/agregar/`, EN `/add/`), a form for a business that is missing, linked from the directory's home and lists. The request reaches the owner's panel; nothing is published by sending it. Works without JavaScript. Needs the Core that serves `POST /sites/{slug}/directory/requests`.

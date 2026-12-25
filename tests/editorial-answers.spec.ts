@@ -144,6 +144,56 @@ test('the home shows the country, the listings and one photograph, still in one 
   expect(Buffer.byteLength(body)).toBeLessThan(60_000);
 });
 
+test('directory home links to populated cities and shows counts for its own categories', async ({ page }) => {
+  await page.route('https://media.example/**', route => route.abort());
+  const port = new URL(stack.baseUrl).port;
+  await page.goto(`http://${HOST}:${port}/`);
+  const hero = page.locator('.an-hero-home');
+  await expect(hero.getByRole('link', { name: 'Guadalajara' })).toHaveAttribute('href', '/clinicas/jalisco/guadalajara/');
+  const dental = page.locator('.an-tiles a[href="/clinicas/categoria/dentales/"]');
+  await expect(dental).toHaveAccessibleName('Clínicas dentales 2 clínicas');
+  await expect(page.locator('.an-tiles a')).toHaveCount(1);
+  await hero.getByRole('link', { name: 'Guadalajara' }).click();
+  await expect(page.locator('h1')).toContainText('Guadalajara');
+  await page.goto(`http://lectura.localhost:${port}/`);
+  await expect(page.locator('.an-hero-home a, .an-hero-home img, .an-tiles')).toHaveCount(0);
+  await expect(page.getByRole('searchbox')).toHaveAccessibleName('Buscar en la biblioteca');
+});
+
+test('directory home keeps search in one row and categories compact even with just one tile', async ({ page }) => {
+  await page.route('https://media.example/**', route => route.abort());
+  await page.goto(`http://${HOST}:${new URL(stack.baseUrl).port}/`);
+  const form = page.getByRole('search');
+  const input = form.getByRole('searchbox', { name: 'Buscar clínicas' });
+  const submit = form.getByRole('button', { name: 'Buscar' });
+  for (const width of [320, 375, 768, 1360]) {
+    await page.setViewportSize({ width, height: 812 });
+    await expect(submit).toBeVisible();
+    const button = await submit.boundingBox();
+    const field = await input.boundingBox();
+    const tile = await page.locator('.an-tiles a').first().boundingBox();
+    const heading = await page.locator('.an-directory .section-heading').boundingBox();
+    expect(heading!.height, String(width)).toBeLessThanOrEqual(50);
+    const space = await input.evaluate((el: HTMLInputElement) => {
+      const css = getComputedStyle(el);
+      const context = document.createElement('canvas').getContext('2d')!;
+      context.font = css.font;
+      return el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)
+        - context.measureText(el.placeholder).width;
+    });
+    expect(space, String(width)).toBeGreaterThanOrEqual(0);
+    expect(button!.height).toBeGreaterThanOrEqual(48);
+    expect(Math.abs(button!.y - field!.y), String(width)).toBeLessThan(4);
+    expect(tile!.height).toBeLessThan(150);
+    expect(tile!.width).toBeLessThanOrEqual(400);
+    expect(tile!.y + tile!.height, String(width)).toBeLessThanOrEqual(812);
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await input.fill('Guadalajara');
+  await submit.click();
+  await expect(page).toHaveURL(/\/clinicas\/\?q=Guadalajara$/);
+});
+
 test('a listing: photo, hours and contact; its map is asked for only when opened', async ({ page }) => {
   const asked: string[] = [];
   await page.route(/google\.com|media\.example/, (route) => { asked.push(route.request().url()); return route.fulfill({ body: '', contentType: 'text/html' }); });
@@ -316,6 +366,7 @@ test('motion uses CSS only, leaves the text visible and respects reduced motion'
     await page.goto(base + '/');
     await expect(page.locator('.an-hero-home img')).toHaveCSS('animation-name', reduced ? 'none' : 'an-arrive');
     await expect(page.locator('.an-hero-home h1')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.an-tiles a').first()).toHaveCSS('transition-duration', reduced ? '0s' : '0.18s, 0.18s');
     await expect(page.locator('.an-menu')).toHaveCSS('transition-duration', reduced ? '0s' : '0.14s');
     await page.locator('.an-menu').press('Enter');
     await expect(page.locator('.an-navigation')).toHaveCSS('animation-name', reduced ? 'none' : 'an-unfold');

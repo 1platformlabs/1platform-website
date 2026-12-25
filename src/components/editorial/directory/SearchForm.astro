@@ -1,13 +1,15 @@
 ---
 /** Search over the directory. A plain GET to its home, so it works without JavaScript. */
 import { editorialStrings } from '@i18n/editorial';
+import Icon from '@components/editorial/EditorialIcon.astro';
 
 interface Props {
   base: string;
   plural: string;
   q?: string;
+  prominent?: boolean;
 }
-const { base, plural, q = '' } = Astro.props;
+const { base, plural, q = '', prominent = false } = Astro.props;
 const s = editorialStrings(Astro.locals.locale);
 ---
 
@@ -15,7 +17,7 @@ const s = editorialStrings(Astro.locals.locale);
   <label for="dir-q">{s.directorySearch(plural)}</label>
   <div class="search-row">
     <input id="dir-q" type="search" name="q" value={q} placeholder={s.directorySearchPlaceholder} maxlength="80" minlength="3" required aria-describedby="dir-q-hint" />
-    <button type="submit">{s.searchButton}</button>
+    <button type="submit">{prominent ? <><Icon name="search" size={20} /><span>{s.searchButton}</span></> : s.searchButton}</button>
   </div>
-  <p class="directory-hint" id="dir-q-hint">{s.directorySearchHint}</p>
+  <p class="directory-hint" id="dir-q-hint">{prominent ? s.directoryMinimum : s.directorySearchHint}</p>
 </form>

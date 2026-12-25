@@ -6,37 +6,44 @@ import Drawing from '@components/answers/Drawing.astro';
 import ListingCard from '@components/answers/ListingCard.astro';
 import { drawingFor } from '@lib/answers-visual';
 import Places from '@components/editorial/directory/Places.astro';
+import Icon from '@components/editorial/EditorialIcon.astro';
 import { capitalise, directoryPath } from '@lib/directory-view';
-import { resolveDirectorySoon, resolveListingsSoon } from '@lib/site-directory';
+import type { DirectorySummary, ListingCard as Listing } from '@lib/site-directory';
 import type { DirectoryModule } from '@lib/site-modules';
 import { editorialStrings } from '@i18n/editorial';
 
-interface Props { directory: DirectoryModule }
-const { directory } = Astro.props;
-const { tenant, locale } = Astro.locals;
+interface Props { directory: DirectoryModule; found: DirectorySummary | null; listings: Listing[] }
+const { directory, found, listings } = Astro.props;
+const { locale } = Astro.locals;
 const s = editorialStrings(locale);
-const [summary, listed] = await Promise.all([resolveDirectorySoon(tenant.slug), resolveListingsSoon(tenant.slug)]);
 const names = new Map(directory.categories.map((c) => [c.id, c.name]));
-const listings = listed.outcome === 'resolved' ? listed.value.items.filter((l) => l.complete).slice(0, 3) : [];
-const found = summary.outcome === 'resolved' ? summary.value : null;
 const states = [...(found?.states ?? [])].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, 6);
-const categories = found ? found.categories : directory.categories;
+const categories = found ? found.categories : directory.categories.map(c => ({ ...c, count: null }));
 ---
 
 <section class="an-directory" aria-labelledby="an-directory-title" data-home-directory>
   <div class="section-heading">
-    <h2 id="an-directory-title">{s.directoryTitle(capitalise(directory.plural))}</h2>
-    <a href={`/${directory.base}/`}>{s.directoryAll}</a>
+    <h2 id="an-directory-title">{categories.length ? s.directoryCategories : s.directoryTitle(capitalise(directory.plural))}</h2>
+    <a href={`/${directory.base}/`}>{s.viewDirectory} <Icon name="arrow-right" size={18} /></a>
   </div>
   {categories.length > 0 && (
     <nav class="an-tiles" aria-label={s.byCategory}>
-      {categories.map((c) => <a href={directoryPath(directory.base, locale, { kind: 'category', category: c.id })}><Drawing name={drawingFor(`${c.id} ${c.name}`, 'building')} /><span>{c.name}</span></a>)}
+      {categories.map(c => (
+        <a href={directoryPath(directory.base, locale, { kind: 'category', category: c.id })}>
+          <Drawing compact name={drawingFor(`${c.id} ${c.name}`, 'building')} />
+          <span>{c.name}{c.count !== null && <small>{s.amount(c.count, directory.singular, directory.plural)}</small>}</span>
+          <Icon name="arrow-right-short" size={18} />
+        </a>
+      ))}
     </nav>
   )}
   {states.length > 0 && (
     <div class="an-country">
+      <div>
+        <h2>{s.byCity(capitalise(directory.plural))}</h2>
+        <Places states={states} base={directory.base} />
+      </div>
       <CountryMap states={found?.states ?? []} base={directory.base} />
-      <Places states={states} base={directory.base} />
     </div>
   )}
 </section>

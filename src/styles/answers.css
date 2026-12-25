@@ -24,14 +24,13 @@ html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
 
 /* Opening band and search */
 .an-hero{padding-block:44px;background:var(--soft);border-bottom:1px solid var(--rule)}
-/* The home opens in the site's own colour, with the search as the way in */
-.an-hero-home{display:grid;gap:28px;background:var(--accent);border-bottom:0;color:var(--on)}
-.an-hero-home img{display:block;width:100%;height:auto;border-radius:12px;background:var(--deep)}
-.an-hero-home :is(.an-lead,.directory-hint){color:var(--on)}
-.an-hero-home input:not([type=hidden]){border-color:var(--bg)!important}
-.an .an-hero-home button{background:var(--deep)}
-.an .an-hero-home button:hover{background:var(--fg)}
-.an-hero-home :focus-visible{outline-color:var(--on)}
+/* Article search on blogs without a directory. */
+.an-hero-home:not(.an-finder){background:var(--accent);border-bottom:0;color:var(--on)}
+.an-hero-home:not(.an-finder) .an-lead{color:var(--on)}
+.an-hero-home:not(.an-finder) input[type=search]{border-color:var(--bg)}
+.an-hero-home:not(.an-finder) button{background:var(--deep)}
+.an-hero-home:not(.an-finder) button:hover{background:var(--fg)}
+.an-hero-home:not(.an-finder) :focus-visible{outline-color:var(--on)}
 .article-search{margin-top:24px;max-width:640px}
 .article-search label{display:block;margin-bottom:8px;font-size:15px;font-weight:650}
 .search-row,.input-row{display:flex;gap:8px}
@@ -75,25 +74,7 @@ html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
 .an-paths a:hover{text-decoration:underline}
 .an-paths span{display:block;margin-top:6px;color:var(--quiet);font:400 15px/1.55 var(--read)}
 
-/* Directory on the home */
-.an-directory{padding-block:40px 4px}
-.section-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
-.section-heading>a{display:inline-flex;align-items:center;gap:4px;min-height:48px}
-.an-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:22px}
-.an-tiles a{overflow:hidden;border:1px solid var(--rule);border-radius:10px;font:650 16px/1.3 var(--head);text-decoration:none}
-.an-tiles a:hover{border-color:var(--accent)}
-.an-tiles span{display:block;padding:12px 16px 14px}
-.an-country{display:grid;gap:12px 48px;margin-top:36px}
-.an-country-map{display:block;width:100%;height:auto}
-.an-listings{padding-block:44px 0}
-.an-listings h2{font-size:28px}
-.listing-grid{display:grid;gap:18px;margin-top:20px}
 .unconfirmed{font-style:italic}
-.place-grid{display:grid;gap:8px 32px;margin:28px 0 0;padding:0;list-style:none}
-.place-grid h3{font-size:18px}
-.place-grid ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:0 18px}
-.place-grid a{display:inline-flex;align-items:center;gap:6px;min-height:48px;text-decoration:none}
-.place-grid a:hover{text-decoration:underline}
 .tally{color:var(--quiet);font-size:14px;font-weight:400}
 
 /* Article */
@@ -179,7 +160,6 @@ main>.store-bridge,main>.newsletter,main>.store-products{border-radius:0}
 
 @media(max-width:759px){
 .an-crumbs a,.an-contents a,.an-author-name a,.an-list li>a,.an-list-detailed h2 a,.an-topics h2 a,.an-reading a[data-byline]{min-height:48px}
-.an-tiles span{padding-inline:10px;overflow-wrap:anywhere}
 }
 @media(max-width:479px){
 .search-row{flex-wrap:wrap}
@@ -192,14 +172,11 @@ main>.store-bridge,main>.newsletter,main>.store-products{border-radius:0}
 }
 @media(min-width:760px){
 .an-hero{padding-block:64px}
-.an-tiles{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.listing-grid{grid-template-columns:repeat(3,1fr)}
 .an-topics{grid-template-columns:repeat(auto-fit,minmax(330px,1fr));align-items:start}
 .an-paths ul{grid-template-columns:repeat(3,1fr)}
-.an-country{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center}
 }
 @media(min-width:1000px){
-.an-hero-home{grid-template-columns:minmax(0,1fr) 500px;align-items:center;gap:56px;padding-block:52px}
+.an-hero-home:not(.an-finder){padding-block:52px}
 .an-reading{grid-template-columns:minmax(0,720px) minmax(0,300px);justify-content:space-between}
 .an-more-in{position:sticky;top:24px;align-self:start;padding-top:18px}
 }

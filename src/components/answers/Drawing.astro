@@ -3,8 +3,8 @@
  * a listing shows while nobody has sent its photograph. Decorative: the words next to it say
  * the same. */
 import type { DrawingName } from '@lib/answers-visual';
-interface Props { name: DrawingName; facade?: boolean; whole?: boolean; class?: string }
-const { name, facade = false, whole = false, class: className } = Astro.props;
+interface Props { name: DrawingName; facade?: boolean; whole?: boolean; compact?: boolean; class?: string }
+const { name, facade = false, whole = false, compact = false, class: className } = Astro.props;
 const ICONS: Record<DrawingName, string> = {
   tooth: '<path d="M7.6 3C5 3 3.6 5 3.8 7.7c.2 2.3 1.3 3.6 1.7 6.1.4 2.7.6 7.2 2.5 7.2 2 0 1.5-6 4-6s2 6 4 6c1.9 0 2.1-4.5 2.5-7.2.4-2.5 1.5-3.8 1.7-6.1C20.4 5 19 3 16.4 3 14.7 3 13.5 4 12 4S9.3 3 7.6 3Z"/>',
   child: '<circle cx="12" cy="12" r="8.5"/><path d="M9 11v.2M15 11v.2M8.8 14.8c1.8 1.9 4.6 1.9 6.4 0M12 3.5c-1.6 1.2-1 3 .8 2.8"/>',
@@ -20,6 +20,9 @@ const ICONS: Record<DrawingName, string> = {
 };
 ---
 
+{compact ? (
+  <svg class="d-icon" width="48" height="48" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ICONS[name]} />
+) : (
 <svg class:list={['an-drawing', className]} viewBox="0 0 320 180" preserveAspectRatio={whole ? 'xMidYMid meet' : 'xMidYMid slice'} aria-hidden="true" focusable="false">
   <path class="d-back" d="M0 0h320v180H0z" />
   {facade ? (
@@ -40,3 +43,4 @@ const ICONS: Record<DrawingName, string> = {
     </>
   )}
 </svg>
+)}

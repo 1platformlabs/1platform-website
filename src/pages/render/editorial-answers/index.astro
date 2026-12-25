@@ -10,6 +10,9 @@ import StoreProducts from '@components/editorial/StoreProducts.astro';
 import Drawing from '@components/answers/Drawing.astro';
 import Directory from '@components/answers/Directory.astro';
 import SearchForm from '@components/editorial/directory/SearchForm.astro';
+import Icon from '@components/editorial/EditorialIcon.astro';
+import { capitalise, directoryPath } from '@lib/directory-view';
+import { resolveDirectorySoon, resolveListingsSoon } from '@lib/site-directory';
 import { drawingFor, openingPicture } from '@lib/answers-visual';
 import { categoryHref, siteJsonLd } from '@lib/answers-seo';
 import { loadEditorial, takeFlash } from '@lib/editorial-page';
@@ -33,6 +36,20 @@ const archive = data.ok ? data.archive : [];
 const home = editorial?.home ?? null;
 const modules = modulesOf(editorial);
 const directory = locale === tenant.default_locale ? modules.directory : null;
+// Reuse the directory section's two bounded reads for the shortcuts in the search area.
+const [summary, directoryListings] = directory && modules.layout.homeSections.includes('directory')
+  ? await Promise.all([resolveDirectorySoon(tenant.slug), resolveListingsSoon(tenant.slug)])
+  : [];
+const found = summary?.outcome === 'resolved' ? summary.value : null;
+const listings = directoryListings?.outcome === 'resolved'
+  ? directoryListings.value.items.filter((l) => l.complete).slice(0, 3)
+  : [];
+const cities = directory && found ? found.states.flatMap(state =>
+  state.cities.filter(city => city.count > 0).map(city => ({
+    name: city.name, count: city.count,
+    path: directoryPath(directory.base, locale, { kind: 'city', state: state.slug, city: city.slug }),
+  })),
+).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, locale)).slice(0, 3) : [];
 const topics = (editorial?.categories ?? []).map((c) => ({ ...c, posts: archive.filter((p) => p.category === c.id) })).filter((c) => c.posts.length > 0);
 const listed = new Set(archive.map((p) => p.slug));
 const paths = (editorial?.reading_paths ?? []).filter((p) => listed.has(p.post));
@@ -50,16 +67,22 @@ const alternates = Object.fromEntries(tenant.locales.map((loc: string) => [loc, 
   ) : modules.layout.homeSections.map((section: HomeSection) => {
     switch (section) {
       case 'hero': return (
-        <header class="an-hero an-hero-home">
+        <header class:list={['an-hero', 'an-hero-home', directory && 'an-finder']}>
           <div>
             <h1>{home?.title ?? tenant.brand_name}</h1>
             {home?.intro && <p class="an-lead">{home.intro}</p>}
-            {directory ? <SearchForm base={directory.base} plural={directory.plural} /> : archive.length > 0 && <Search />}
+            {directory ? <SearchForm base={directory.base} plural={directory.plural} prominent /> : archive.length > 0 && <Search />}
+            {directory && cities.length > 0 && (
+              <nav class="an-shortcuts" aria-label={s.byCity(capitalise(directory.plural))}>
+                <Icon name="pin" size={18} />
+                {cities.map(city => <a href={city.path}>{city.name}</a>)}
+              </nav>
+            )}
           </div>
-          {picture && <img src={`${picture}-640.webp`} srcset={`${picture}-640.webp 640w, ${picture}-1120.webp 1120w`} sizes="(min-width: 960px) 500px, calc(100vw - 40px)" width="1120" height="700" alt="" fetchpriority="high" />}
+          {picture && <img src={`${picture}-640.webp`} srcset={`${picture}-640.webp 640w, ${picture}-1120.webp 1120w`} sizes="(min-width: 1160px) 500px, (min-width: 760px) 42vw, calc(100vw - 40px)" width="1120" height="700" alt="" fetchpriority="high" />}
         </header>
       );
-      case 'directory': return directory && <Directory directory={directory} />;
+      case 'directory': return directory && <Directory directory={directory} found={found} listings={listings} />;
       case 'recent': return archive.length === 0 ? <p class="an-state">{s.emptyArchiveTitle}</p> : (
         <div class="an-topics">
           {topics.map((topic) => (
