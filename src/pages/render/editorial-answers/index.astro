@@ -78,7 +78,7 @@ const alternates = Object.fromEntries(tenant.locales.map((loc: string) => [loc, 
       case 'paths': return paths.length > 0 && (
         <section class="an-paths" aria-labelledby="an-paths-title">
           <h2 id="an-paths-title">{s.pathsTitle}</h2>
-          <ul>{paths.map((p) => <li><a href={l(`/blog/${p.post}/`)}>{p.title}</a>{p.description && <span>{p.description}</span>}</li>)}</ul>
+          <ul>{paths.map((p) => <li><a href={l(`/blog/${p.post}/`)}>{p.title}{p.description && <span>{p.description}</span>}</a></li>)}</ul>
         </section>
       );
       case 'store': return modules.store && <StoreProducts products={modules.store.products} />;

@@ -40,6 +40,11 @@ let stack: FakeSiteStack;
 test.beforeAll(async () => {
   stack = await startFakeSiteStack([
     moduleSite({ slug: 'blanco', ...common, modules: { blocks: () => ({ ...layout('answers'), authors }), pages, directory: listings } }),
+    moduleSite({
+      slug: 'lectura', ...common,
+      editorial: { ...common.editorial, reading_paths: [{ id: 'inicio', labels: { es: { title: 'Por dónde empezar', description: 'Primera guía', post: 'guias-0' } } }] },
+      modules: { blocks: () => ({ layout: { ...layout('answers').layout, home_sections: ['hero', 'recent', 'paths'] } }) },
+    }),
     moduleSite({ slug: 'revista', ...common, modules: { blocks: () => layout(), pages } }),
   ], { host: HOST, path: '/' });
 });
@@ -260,6 +265,93 @@ test('on a phone the sections open under a button, and nothing is too small to t
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
   }
   await context.close();
+});
+
+test('reading path descriptions are part of the link and listing reports have a single named region', async ({ page }) => {
+  await page.route('https://media.example/**', route => route.abort());
+  await page.setViewportSize({ width: 375, height: 812 });
+  const port = new URL(stack.baseUrl).port;
+  await page.goto(`http://lectura.localhost:${port}/`);
+  const path = page.getByRole('link', { name: /Por dónde empezar/ });
+  await expect(path).toHaveAttribute('href', '/blog/guias-0/');
+  await expect(path.locator('span')).toHaveText('Primera guía');
+  await page.goto(`http://${HOST}:${port}/clinicas/jalisco/guadalajara/dos/`);
+  await expect(page.locator('.listing-aside').getByRole('region')).toHaveAccessibleName(/.+/);
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id)).toEqual([]);
+});
+
+test('mobile menu stays in a short viewport and returns keyboard focus, desktop has one navigation', async ({ page }) => {
+  await page.route('https://media.example/**', route => route.abort());
+  await page.setViewportSize({ width: 640, height: 320 });
+  await page.goto(`http://${HOST}:${new URL(stack.baseUrl).port}/`);
+  const button = page.locator('.an-menu');
+  const nav = page.locator('.an-nav');
+  expect(await button.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
+  await button.press('Enter');
+  await expect(nav).toBeVisible();
+  await nav.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  expect(await nav.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(320);
+  const links = nav.getByRole('link');
+  for (const link of await links.all()) {
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+    await expect(link).toBeInViewport();
+  }
+  await page.keyboard.press('Escape');
+  await expect(nav).toBeHidden();
+  await expect(button).toBeFocused();
+  await page.setViewportSize({ width: 1360, height: 900 });
+  await expect(button).toBeHidden();
+  await expect(nav).toBeVisible();
+});
+
+test('motion uses CSS only, leaves the text visible and respects reduced motion', async ({ page }) => {
+  await page.route('https://media.example/**', route => route.abort());
+  const base = `http://${HOST}:${new URL(stack.baseUrl).port}`;
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion });
+    const reduced = reducedMotion === 'reduce';
+    await page.goto(base + '/');
+    await expect(page.locator('.an-hero-home img')).toHaveCSS('animation-name', reduced ? 'none' : 'an-arrive');
+    await expect(page.locator('.an-hero-home h1')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.an-menu')).toHaveCSS('transition-duration', reduced ? '0s' : '0.14s');
+    await page.locator('.an-menu').press('Enter');
+    await expect(page.locator('.an-nav')).toHaveCSS('animation-name', reduced ? 'none' : 'an-unfold');
+    await page.keyboard.press('Escape');
+    await page.goto(base + '/preguntas-frecuentes/');
+    const question = page.locator('.an-questions details').first();
+    await question.locator('summary').press('Enter');
+    const answer = question.locator('.an-prose');
+    await expect(answer).toBeVisible();
+    await expect(answer).toHaveCSS('animation-name', reduced ? 'none' : 'an-unfold');
+    await page.goto(base + '/clinicas/jalisco/guadalajara/dos/');
+    await expect(page.locator('.an-visual figure')).toHaveCSS('animation-name', reduced ? 'none' : 'an-arrive');
+  }
+});
+
+test('compact screens keep search, cards, category labels and request fields within reach', async ({ page }) => {
+  const base = `http://${HOST}:${new URL(stack.baseUrl).port}`;
+  await page.route('https://media.example/**', route => route.abort());
+  for (const path of ['/', '/blog/', '/clinicas/', '/clinicas/agregar/', '/blog/guias-0/']) {
+    await page.goto(base + path);
+    await expect(page.locator('h1')).toBeVisible();
+    for (const width of [320, 375, 759, 760]) {
+      await page.setViewportSize({ width, height: 780 });
+      const issues = await page.evaluate(() => {
+        const problems: string[] = [];
+        if (document.documentElement.scrollWidth > innerWidth) problems.push('page width');
+        for (const el of document.querySelectorAll('.an-tiles span, .an-menu, .an-columns li a, .an-card h3 a, .place-grid a, .an-toc a, .an-chips a, .an-pagination a, .report input:not([type=radio]), .report button, .report select')) {
+          const box = el.getBoundingClientRect();
+          if (!box.width) continue;
+          if (el.scrollWidth > el.clientWidth + 1 || box.right > innerWidth) problems.push(el.outerHTML.slice(0, 80));
+          if (!el.matches('span') && innerWidth < 760 && box.height < 48) problems.push(el.className + ' ' + box.height);
+        }
+        return problems;
+      });
+      expect(issues, path + ' ' + width).toEqual([]);
+    }
+  }
 });
 
 test('the pure rules', () => {
