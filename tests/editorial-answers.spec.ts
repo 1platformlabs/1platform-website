@@ -298,7 +298,7 @@ test('the picture of a listing and of a topic opens what it shows', async ({ pag
   for (const [picture, address] of [['[data-listing="uno"] .an-card-picture', '/clinicas/jalisco/guadalajara/uno/'], ['.an-topic-picture', '/blog/?category=guias']]) {
     await page.goto(home);
     await page.locator(picture).first().click();
-    await expect(page).toHaveURL(new RegExp(`${address.replace(/[?/]/g, '\\$&')}$`));
+    await expect(page).toHaveURL(new URL(address, home).href);
   }
 });
 
