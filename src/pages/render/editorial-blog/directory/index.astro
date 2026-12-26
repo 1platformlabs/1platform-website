@@ -3,18 +3,23 @@
  * The directory's home, and its search (`?q=`). Reached only through the middleware (D-21),
  * which already checked that this site has a directory at this address.
  */
+import AskToAdd from '@components/editorial/directory/AskToAdd.astro';
 import Chips from '@components/editorial/directory/Chips.astro';
 import Crumbs from '@components/editorial/directory/Crumbs.astro';
-import ListingCard from '@components/editorial/directory/ListingCard.astro';
+import CountryMap from '@components/answers/CountryMap.astro';
+import AnswersCard from '@components/answers/ListingCard.astro';
+import MagazineCard from '@components/editorial/directory/ListingCard.astro';
 import Pager from '@components/editorial/directory/Pager.astro';
 import Places from '@components/editorial/directory/Places.astro';
 import SearchForm from '@components/editorial/directory/SearchForm.astro';
 import Unavailable from '@components/editorial/directory/Unavailable.astro';
 import EditorialLayout from '@layouts/EditorialLayout.astro';
+import { pageTitle } from '@lib/answers-seo';
 import { capitalise, directoryPath, isIndexableList, pageOf } from '@lib/directory-view';
 import { loadDirectoryPage, refuse } from '@lib/directory-page';
 import { MIN_QUERY, resolveDirectory, searchListings } from '@lib/site-directory';
 import { fold } from '@lib/site-blog';
+import { modulesOf } from '@lib/site-modules';
 import { editorialStrings } from '@i18n/editorial';
 
 const { tenant, locale } = Astro.locals;
@@ -38,12 +43,13 @@ const plural = module?.plural ?? '';
 const title = q ? s.resultsFor(q) : s.directoryTitle(capitalise(plural));
 const amount = s.amount(directory?.total ?? 0, module?.singular ?? '', plural);
 const path = `/${base}/`;
+const ListingCard = modulesOf(editorial).layout.structure === 'answers' ? AnswersCard : MagazineCard;
 const crumbs = [{ name: s.home, path: Astro.locals.localizePath('/', locale) }, { name: capitalise(plural), path }];
 const indexable = !failed && !q && isIndexableList(directory?.indexableCount ?? 0, 1);
 ---
 
 <EditorialLayout
-  title={status === 200 ? `${title} · ${tenant.brand_name}` : status === 404 ? s.pageNotFoundTitle : s.directoryError}
+  title={status === 200 ? (ListingCard === AnswersCard ? pageTitle(title, tenant.brand_name) : `${title} · ${tenant.brand_name}`) : status === 404 ? s.pageNotFoundTitle : s.directoryError}
   description={status === 200 ? s.directoryIntro(amount) : ''}
   editorial={editorial}
   route={path}
@@ -84,10 +90,12 @@ const indexable = !failed && !q && isIndexableList(directory?.indexableCount ?? 
             <Chips label={s.byCategory} items={directory.categories.map((c) => ({ name: c.name, count: c.count, path: directoryPath(base, locale, { kind: 'category', category: c.id }) }))} />
             <section class="directory-places" aria-labelledby="dir-places">
               <h2 id="dir-places">{s.byPlace}</h2>
+              {ListingCard === AnswersCard && <CountryMap states={directory.states} base={base} />}
               <Places states={directory.states} base={base} />
             </section>
           </>
         )}
+        <AskToAdd base={base} singular={module?.singular ?? ''} />
       </>
     )}
   </div>

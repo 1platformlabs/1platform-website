@@ -1,0 +1,34 @@
+---
+/** Sends a `data-report` form without leaving the page, and says what came of it. */
+---
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-report]')) {
+    form.addEventListener('submit', async (event) => {
+      const status = form.querySelector<HTMLElement>('[data-report-status]');
+      const button = form.querySelector('button');
+      if (!status || !button) return;
+      event.preventDefault();
+      const active = document.activeElement;
+      button.disabled = true;
+      status.textContent = '';
+      let outcome = 'error';
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          headers: { accept: 'application/json', 'content-type': 'application/json' },
+        });
+        outcome = response.status === 202 ? 'ok' : response.status === 429 ? 'limit' : 'error';
+        if (outcome === 'ok') form.reset();
+      } catch {
+        /* offline: `error` stands */
+      }
+      status.dataset.state = outcome;
+      status.textContent = form.dataset[outcome] ?? '';
+      button.disabled = false;
+      // A disabled submit button loses focus. Leave a reader who already moved on alone.
+      if (document.activeElement === active || document.activeElement === document.body) status.focus();
+    });
+  }
+</script>

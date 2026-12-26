@@ -14,6 +14,7 @@ export interface FakeListing {
   description: string | null; attributes: Record<string, boolean | string | string[]>;
   faq: { question: string; answer: string }[];
   facts: Record<string, { source_id: string; checked_at: string }>;
+  photo?: { url: string; alt: string | null } | null;
   quality: 'complete' | 'partial' | 'basic'; status: 'draft' | 'published' | 'hidden'; updated_at: string;
 }
 
@@ -26,6 +27,7 @@ export interface FakeDirectory {
   /** Every read that reached this fake, as `path?query`. */
   reads?: string[];
   reports?: Record<string, unknown>[];
+  requests?: Record<string, unknown>[];
   reportStatus?: () => number | null;
   /** Answer every read with this status; `'hang'` never answers. */
   failWith?: () => number | 'hang' | null;
@@ -46,7 +48,7 @@ export interface FakeModules {
 type Answer = { status: number; data?: unknown } | 'hang';
 const RANK = { complete: 0, partial: 1, basic: 2 };
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-const ORDER: Record<string, number> = { about: 0, contact: 1, privacy: 2 };
+const ORDER: Record<string, number> = { about: 0, contact: 1, faq: 2, privacy: 3 };
 const PAGE = 24;
 const live = (d: FakeDirectory) => d.listings.filter((l) => l.status === 'published');
 const complete = (items: FakeListing[]) => items.filter((l) => l.quality === 'complete').length;
@@ -71,7 +73,7 @@ export function projectModules(modules: FakeModules | undefined, locale: string)
 
 const card = (l: FakeListing) => ({
   slug: l.slug, name: l.name, state: l.state, city: l.city, categories: l.categories, address: l.address,
-  phones: l.phones, whatsapp: l.whatsapp, quality: l.quality, hours: l.hours,
+  phones: l.phones, whatsapp: l.whatsapp, quality: l.quality, hours: l.hours, ...(l.photo && { photo: l.photo }),
 });
 
 function group<T extends { slug: string; name: string }>(items: FakeListing[], of: (l: FakeListing) => T) {
@@ -114,6 +116,18 @@ function directoryAnswer(d: FakeDirectory, path: string, query: URLSearchParams,
     if (!['data', 'claim'].includes(report.kind) || String(report.message ?? '').trim().length < 3 || /</.test(report.message) || (report.email && !/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(report.email))) return { status: 422, data: { code: 'site_listing_invalid' } };
     (d.reports ??= []).push(report);
     return { status: 202, data: { code: 'site_listing_report_received' } };
+  }
+  if (path === '/requests' && method === 'POST') {
+    const status = d.reportStatus?.();
+    if (status) return { status, data: { code: 'site_listing_report_limit' } };
+    const asked = JSON.parse(body || '{}');
+    const known = ['name', 'state', 'city', 'category', 'address', 'phone', 'website', 'email', 'message'];
+    const fine = Object.entries(asked).every(([k, v]) => known.includes(k) && typeof v === 'string' && !v.includes('<')) &&
+      ['name', 'state', 'city'].every((k) => asked[k]) && /^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(asked.email ?? '') &&
+      (!asked.category || d.categories.some((c) => c.id === asked.category));
+    if (!fine) return { status: 422, data: { code: 'site_listing_invalid' } };
+    (d.requests ??= []).push(asked);
+    return { status: 202, data: { code: 'site_listing_request_received' } };
   }
   if (path === '') {
     return {

@@ -1,0 +1,96 @@
+---
+/**
+ * «Add your clinic»: a business that is missing asks to be listed. Works without JavaScript.
+ * The owner of the site reads it in their panel and writes the listing; nothing is published
+ * from here. Reached only through the middleware (D-21).
+ */
+import Crumbs from '@components/editorial/directory/Crumbs.astro';
+import SendInPlace from '@components/editorial/directory/SendInPlace.astro';
+import Unavailable from '@components/editorial/directory/Unavailable.astro';
+import EditorialLayout from '@layouts/EditorialLayout.astro';
+import { loadDirectoryPage, refuse } from '@lib/directory-page';
+import { capitalise, directoryPath } from '@lib/directory-view';
+import { TRAP_FIELD, handleRequestPost, takeRequestOutcome } from '@lib/listing-report';
+import { editorialStrings } from '@i18n/editorial';
+
+const { tenant, locale } = Astro.locals;
+const { editorial, module, base } = await loadDirectoryPage(Astro);
+const path = directoryPath(base, locale, { kind: 'add' });
+if (Astro.request.method === 'POST' && module) return handleRequestPost(Astro, path);
+
+const s = editorialStrings(locale);
+const failed = !module || !editorial;
+if (failed) refuse(Astro, 'unavailable');
+const title = failed ? s.directoryError : s.addTitle(module.singular);
+const outcome = takeRequestOutcome(Astro);
+const said = { ok: s.addOk, limit: s.reportLimit, error: s.reportError };
+// Bare domains are valid too, so type=url alone would refuse a valid submission.
+const websitePattern = String.raw`(?:[Hh][Tt][Tt][Pp][Ss]?://)?[^\s\/:@?#.]+(?:\.[^\s\/:@?#.]+)+(?::\d+)?(?:[\/?#]\S*)?`;
+const crumbs = [
+  { name: s.home, path: Astro.locals.localizePath('/', locale) },
+  { name: capitalise(module?.plural ?? ''), path: directoryPath(base, locale, { kind: 'home' }) },
+  { name: title, path },
+];
+---
+
+<EditorialLayout title={`${title} · ${tenant.brand_name}`} description={failed ? '' : s.addIntro} editorial={editorial} route={path} current="directory" noIndex={failed} noIndexFollow>
+  <div class="wrap">
+    {failed ? <Unavailable status={503} base={base} /> : (
+      <>
+        <Crumbs crumbs={crumbs} />
+        <header class="category-heading">
+          <h1 style="font-family:var(--display)">{title}</h1>
+          <p>{s.addIntro}</p>
+        </header>
+        <section class="report request" aria-label={title}>
+          <form method="post" action={path} data-report data-ok={said.ok} data-limit={said.limit} data-error={said.error}>
+            <p class="listing-note">{s.addRequired}</p>
+            <label for="add-name">{s.addName} *</label>
+            <input id="add-name" name="name" type="text" required maxlength="160" autocomplete="organization" />
+            <div class="request-pair">
+              <div>
+                <label for="add-state">{s.addState} *</label>
+                <input id="add-state" name="state" type="text" required maxlength="80" />
+              </div>
+              <div>
+                <label for="add-city">{s.addCity} *</label>
+                <input id="add-city" name="city" type="text" required maxlength="80" />
+              </div>
+            </div>
+            {module.categories.length > 0 && (
+              <>
+                <label for="add-category">{s.addCategory}</label>
+                <select id="add-category" name="category">
+                  <option value="">{s.addCategoryNone}</option>
+                  {module.categories.map((c) => <option value={c.id}>{c.name}</option>)}
+                </select>
+              </>
+            )}
+            <label for="add-address">{s.addressLabel}</label>
+            <input id="add-address" name="address" type="text" maxlength="300" />
+            <div class="request-pair">
+              <div>
+                <label for="add-phone">{s.phoneLabel(1)}</label>
+                <input id="add-phone" name="phone" type="tel" maxlength="40" />
+              </div>
+              <div>
+                <label for="add-website">{s.websiteLabel}</label>
+                <input id="add-website" name="website" type="text" inputmode="url" autocapitalize="none" autocomplete="url" maxlength="300" pattern={websitePattern} title={s.addWebsiteFormat} aria-describedby="add-website-format" />
+                <p class="listing-note" id="add-website-format">{s.addWebsiteFormat}</p>
+              </div>
+            </div>
+            <label for="add-message">{s.addMessage}</label>
+            <textarea id="add-message" name="message" rows="4" maxlength="1000"></textarea>
+            <label for="add-email">{s.addEmail} *</label>
+            <input id="add-email" name="email" type="email" required pattern=".+@.+\..+" autocomplete="email" maxlength="254" aria-describedby="add-privacy" />
+            <p id="add-privacy" class="listing-note">{s.reportPrivacy}</p>
+            <div hidden><input name={TRAP_FIELD} type="text" tabindex="-1" autocomplete="off" aria-hidden="true" /></div>
+            <button type="submit">{s.addSend}</button>
+            <p id="solicitud" tabindex="-1" class="form-status" role="status" aria-live="polite" data-report-status data-state={outcome ?? undefined}>{outcome ? said[outcome] : ''}</p>
+          </form>
+        </section>
+        <SendInPlace />
+      </>
+    )}
+  </div>
+</EditorialLayout>

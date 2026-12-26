@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro'
 
 import { publishedUrls } from '@lib/site-routes'
 import { blogPostUrls } from '@lib/blog-sitemap'
+import { categoryUrls } from '@lib/answers-sitemap'
 import { standardPageUrls } from '@lib/standard-pages'
 import { infrastructureChrome } from '@lib/site-chrome'
 
@@ -49,7 +50,7 @@ export const GET: APIRoute = async ({ locals }) => {
     if (posts === null) {
       return new Response('', { status: 503, headers: { 'retry-after': '30', 'cache-control': 'no-store' } })
     }
-    urls.push(...posts)
+    urls.push(...posts, ...(await categoryUrls(tenant, locals.localizePath)))
     // The standard pages a content site publishes (SCM-03): each language lists its own.
     const pages = await standardPageUrls(tenant, locals.localizePath)
     if (pages === null) {

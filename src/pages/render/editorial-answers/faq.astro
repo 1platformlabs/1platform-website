@@ -1,0 +1,76 @@
+---
+/**
+ * Frequent questions of an `answers` site: the page its owner wrote, by topic, each answer
+ * under its question. The search is a plain GET and the answers open without a script. A
+ * page with no question in it is shown as the text it is.
+ */
+import AnswersLayout from '@layouts/AnswersLayout.astro';
+import Cta from '@components/editorial/Cta.astro';
+import { crumbList, pageTitle } from '@lib/answers-seo';
+import { loadEditorial } from '@lib/editorial-page';
+import { renderBody, renderedBodyIsSafe } from '@lib/editorial-render';
+import { plainText, readQuestions, searchQuestions } from '@lib/faq-page';
+import { decorateReferrals } from '@lib/referrals';
+import { resolveStandardPage } from '@lib/site-blog';
+import { standardPageAlternates } from '@lib/standard-pages';
+import { editorialStrings } from '@i18n/editorial';
+
+const { tenant, locale, localizePath } = Astro.locals;
+const l = (path: string) => localizePath(path, locale);
+const s = editorialStrings(locale);
+const [data, resolved] = await Promise.all([loadEditorial(Astro), resolveStandardPage(tenant.slug, locale, 'faq')]);
+let page = data.ok && resolved.outcome === 'resolved' ? resolved.value : null;
+let status = page ? 200 : !data.ok ? data.status : resolved.outcome === 'absent' ? 404 : 503;
+const rendered = page ? await renderBody(page.body) : null;
+if (rendered && !renderedBodyIsSafe(rendered.html)) {
+  page = null;
+  status = 503;
+}
+if (!page) {
+  Astro.response.status = status;
+  Astro.response.headers.set('cache-control', 'no-store');
+  if (status === 503) Astro.response.headers.set('retry-after', '30');
+}
+const body = decorateReferrals(page && rendered ? rendered.html : '', tenant.domain);
+const { intro, topics } = readQuestions(body.html);
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+const shown = q ? searchQuestions(topics, q) : topics;
+const path = l('/faq/');
+const heading = page?.title ?? (status === 404 ? s.pageNotFoundTitle : s.pageErrorTitle);
+const alternates = (page && !q && (await standardPageAlternates(tenant, 'faq', localizePath))) || {};
+const editorial = data.ok ? data.editorial : null;
+---
+
+<AnswersLayout title={pageTitle(heading, tenant.brand_name)} description={page ? plainText(intro) || s.faqDescription(tenant.brand_name) : ''} editorial={editorial} path={path} current="faq"
+  alternates={alternates} index={!page ? 'none' : q ? 'follow' : 'yes'} crumbs={page ? crumbList({ name: s.home, path: l('/') }, { name: page.title, path }) : []}>
+  {!page ? (
+    <section class="an-state" data-state={status === 404 ? 'not-found' : 'error'}><h1>{heading}</h1>{status === 503 && <p>{s.errorBody}</p>}<a class="button" href={l('/')}>{s.backHome}</a></section>
+  ) : (
+    <>
+      <header class="an-hero">
+        <h1>{page.title}</h1>
+        {topics.length > 0 && intro && <div class="an-lead" set:html={intro} />}
+        {topics.length > 0 && (
+          <form class="article-search" role="search" method="get" action={path}>
+            <label for="an-faq-q">{s.faqSearch}</label>
+            <div class="search-row"><input id="an-faq-q" type="search" name="q" value={q} placeholder={s.faqSearchPlaceholder} maxlength="100" /><button type="submit">{s.searchButton}</button></div>
+          </form>
+        )}
+        {q && <p class="an-found" role="status">{s.faqFound(shown.reduce((n, t) => n + t.questions.length, 0), q)} <a href={path}>{s.clearSearch}</a></p>}
+      </header>
+      {body.found && <p class="an-note" data-referral-notice>{s.referralNotice}</p>}
+      {topics.length === 0 ? <div class="an-prose an-questions" data-body set:html={body.html} /> : (
+        <div class="an-questions" data-body>
+          {!q && topics.length > 1 && <nav aria-label={s.faqTopics}><ul class="an-chips">{topics.map((t) => t.title && <li><a href={`#${t.id}`}>{t.id && <Fragment set:html={t.title} />} <span class="tally">{t.questions.length}</span></a></li>)}</ul></nav>}
+          {shown.map((t) => (
+            <section>
+              {t.title && <h2 id={t.id} set:html={t.title} />}
+              {t.questions.map((x) => <details id={x.id} open={Boolean(q)}><summary><h3 set:html={x.title} /></summary><div class="an-prose" set:html={x.html} /></details>)}
+            </section>
+          ))}
+        </div>
+      )}
+      {editorial?.cta && <Cta cta={editorial.cta} />}
+    </>
+  )}
+</AnswersLayout>

@@ -11,7 +11,7 @@ import { REDIRECT_MAX_AGE_SECONDS, decideRedirect } from './lib/site-redirect'
 import { resolveContent } from './lib/site-content'
 import { isPublishedRequest, notFoundRouteOf, physicalRouteOf } from './lib/site-routes'
 import { blogGateFor } from './lib/blog-gate'
-import { moduleRouteFor } from './lib/module-routes'
+import { moduleRouteFor, structuredRoute } from './lib/module-routes'
 import { visitorFromHeaders, withVisitor } from './lib/site-visitor'
 import {
   UnsupportedTenantLocale,
@@ -363,7 +363,7 @@ async function renderFor(
   let rendered: Response
   try {
     if (published) {
-      const physicalPath = modulePath ?? physicalRouteOf(url.pathname, tenant)
+      const physicalPath = modulePath ?? (await structuredRoute(physicalRouteOf(url.pathname, tenant), tenant, locals.locale))
       rendered =
         physicalPath === url.pathname ? await next() : await next(`${physicalPath}${url.search}`)
     } else {
@@ -372,7 +372,7 @@ async function renderFor(
       // a real regression the browser suite caught: every address a tenant does
       // not publish, `/404.html` included, lost the rendered page with its
       // chrome and its language control.
-      rendered = await next(notFoundRouteOf(tenant))
+      rendered = await next(await structuredRoute(notFoundRouteOf(tenant), tenant, locals.locale))
     }
   } catch (err) {
     // A render that throws BEFORE the first byte. Astro turns this into its own

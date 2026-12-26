@@ -1,0 +1,30 @@
+---
+/** Articles as a list of their questions: the title is the link and nothing competes with it. */
+import type { BlogCard } from '@lib/site-blog';
+import { updatedLater } from '@lib/answers-seo';
+import { editorialStrings, formatEditorialDate } from '@i18n/editorial';
+
+interface Props { posts: BlogCard[]; detailed?: boolean; heading?: 'h2' | 'h3' }
+const { posts, detailed = false, heading: Heading = 'h2' } = Astro.props;
+const { locale, localizePath } = Astro.locals;
+const s = editorialStrings(locale);
+const href = (slug: string) => localizePath(`/blog/${slug}/`, locale);
+---
+
+<ul class:list={['an-list', detailed && 'an-list-detailed']}>
+  {posts.map((post) => {
+    const updated = updatedLater(post);
+    const date = updated ?? post.published_at;
+    return (
+      <li data-post={post.slug}>
+        {detailed ? (
+          <>
+            <Heading><a href={href(post.slug)}>{post.title}</a></Heading>
+            {post.description && <p>{post.description}</p>}
+            {date && <p class="an-meta">{updated && `${s.updated} `}<time datetime={date}>{formatEditorialDate(date, locale)}</time></p>}
+          </>
+        ) : <a href={href(post.slug)}>{post.title}</a>}
+      </li>
+    );
+  })}
+</ul>

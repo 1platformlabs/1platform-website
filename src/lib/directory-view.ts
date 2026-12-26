@@ -6,7 +6,7 @@
  * source gives, and a country may have several. A wrong «open» sends someone to a closed
  * clinic, so the page shows the hours and says nothing it cannot know.
  */
-import { categorySegment, type DirectoryRoute } from './module-routes'
+import { addSegment, categorySegment, type DirectoryRoute } from './module-routes'
 import { DAYS, INDEXABLE_FROM, type Day, type Hours, type Listing, type ListingCard } from './site-directory'
 
 // ── addresses (D-12) ────────────────────────────────────────────────────────
@@ -14,6 +14,7 @@ export function directoryPath(base: string, locale: string, route: DirectoryRout
   const segments = (() => {
     switch (route.kind) {
       case 'home': return []
+      case 'add': return [addSegment(locale)]
       case 'state': return [route.state]
       case 'city': return [route.state, route.city]
       case 'listing': return [route.state, route.city, route.listing]

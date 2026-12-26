@@ -64,6 +64,7 @@ export interface FixturePost {
   category: string; illustration: string | null; reading_minutes: number | null; status: string;
   published_at: string; updated_at: string; author?: string | null;
   tags?: string[]; image?: string | null; og_image?: string | null;
+  faq?: { question: string; answer: string }[];
 }
 
 /**
@@ -151,7 +152,7 @@ export function answerBlog(site: FakeSite, url: URL, method: string, body: strin
     );
     const others = published.filter((p) => p.slug !== post.slug);
     const related = [...others.filter((p) => p.category === post.category), ...others.filter((p) => p.category !== post.category)].slice(0, 3);
-    return { status: 200, data: { ...card(post), body: post.body, og_image: post.og_image ?? null, faq: [], alternates, related: related.map(card) } };
+    return { status: 200, data: { ...card(post), body: post.body, og_image: post.og_image ?? null, faq: post.faq ?? [], alternates, related: related.map(card) } };
   }
   const page = Number(url.searchParams.get('page') ?? '1');
   blog.listReads = [...(blog.listReads ?? []), `${locale}:${page}`];

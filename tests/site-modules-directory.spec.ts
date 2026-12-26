@@ -610,6 +610,118 @@ test.describe('reports', () => {
   });
 });
 
+test.describe('asking for a listing', () => {
+  const ADD = '/clinicas/agregar/';
+  const ASKED = { name: 'Clínica Nueva', state: 'Jalisco', city: 'Tonalá', category: 'dentales', phone: '33 1234 5678', website: 'www.nueva.mx', email: 'duena@example.com' };
+  const JSON_OWN = { accept: 'application/json', 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' };
+  test.beforeEach(() => { main.requests = []; });
+
+  test('the page is reached from the directory and its lists, and is not indexed', async () => {
+    for (const from of ['/clinicas/', '/clinicas/jalisco/', '/clinicas/?q=zzzzzz']) {
+      expect((await getWithHost(`${stack.baseUrl}${from}`, 'salud.localhost')).body, from).toContain(`href="${ADD}"`);
+    }
+    const page = await getWithHost(`${stack.baseUrl}${ADD}`, 'salud.localhost');
+    expect(page.status).toBe(200);
+    expect(page.body).toMatch(/<h1[^>]*>Agrega tu clínica<\/h1>/);
+    expect(page.body).toMatch(/name="robots" content="noindex, ?follow"/);
+    // The other language's word is a state nobody has.
+    expect((await getWithHost(`${stack.baseUrl}/clinicas/add/`, 'salud.localhost')).status).toBe(404);
+  });
+
+  test('received only after the Core accepted it, with no e-mail in the log', async () => {
+    const r = await post(ADD, 'salud', JSON.stringify({ ...ASKED, address: '  ', otro: 'x' }), JSON_OWN);
+    expect([r.status, JSON.parse(r.body)]).toEqual([202, { ok: true, outcome: 'ok' }]);
+    expect(main.requests).toEqual([ASKED]);
+    expect(stack.log()).not.toContain('duena@example.com');
+  });
+
+  test('refusals never reach the owner: incomplete, a program, another site, too many', async () => {
+    expect((await post(ADD, 'salud', JSON.stringify({ ...ASKED, email: '' }), JSON_OWN)).status).toBe(422);
+    expect((await post(ADD, 'salud', JSON.stringify({ ...ASKED, category: 'inventada' }), JSON_OWN)).status).toBe(422);
+    expect((await post(ADD, 'salud', JSON.stringify({ ...ASKED, company_fax: '1' }), JSON_OWN)).status).toBe(202);
+    expect([400, 403]).toContain((await post(ADD, 'salud', JSON.stringify(ASKED), { ...JSON_OWN, 'sec-fetch-site': 'cross-site', origin: 'https://evil.example' })).status);
+    reportStatus = 429;
+    try {
+      expect(JSON.parse((await post(ADD, 'salud', JSON.stringify(ASKED), JSON_OWN)).body).outcome).toBe('limit');
+    } finally {
+      reportStatus = null;
+    }
+    expect(main.requests).toEqual([]);
+  });
+
+  test('without JavaScript it comes back to the page with the outcome', async () => {
+    const r = await post(ADD, 'salud', new URLSearchParams(ASKED).toString(), { 'sec-fetch-site': 'same-origin' });
+    expect([r.status, r.headers.location]).toEqual([303, `${ADD}#solicitud`]);
+    const cookie = String(r.headers['set-cookie']).split(';')[0];
+    expect((await getWithHost(`${stack.baseUrl}${ADD}`, 'salud.localhost', { cookie })).body).toMatch(/data-state="ok">Listo\. Recibimos tu solicitud/);
+  });
+
+  for (const javaScriptEnabled of [true, false]) {
+    test('keyboard validation and request result focus with JavaScript ' + javaScriptEnabled, async ({ browser }) => {
+      const page = await browser.newPage({ javaScriptEnabled, viewport: { width: 375, height: 740 } });
+      await page.goto('http://salud.localhost:' + stack.port + ADD);
+      const submit = page.getByRole('button', { name: 'Enviar solicitud' });
+      await submit.press('Enter');
+      await expect(page.locator('#add-name')).toBeFocused();
+      for (const field of ['name', 'state', 'city'] as const) await page.locator('#add-' + field).fill(ASKED[field]);
+      const email = page.locator('#add-email');
+      await email.fill('invalid@localhost');
+      expect.soft(await email.evaluate((input: HTMLInputElement) => input.checkValidity())).toBe(false);
+      await email.fill('invalid');
+      await submit.press('Enter');
+      await expect(email).toBeFocused();
+      await email.fill(ASKED.email);
+      const website = page.locator('#add-website');
+      await website.fill('https://entrada.example/acerca?ref=1#datos');
+      expect(await website.evaluate((input: HTMLInputElement) => input.checkValidity())).toBe(true);
+      await website.fill('javascript:alert(1)');
+      await submit.press('Enter');
+      await expect(website).toBeFocused();
+      expect(main.requests).toEqual([]);
+      await website.fill(ASKED.website);
+      await submit.press('Enter');
+      const result = page.locator('[data-report-status]');
+      await expect(result).toHaveText('Listo. Recibimos tu solicitud y la vamos a revisar.');
+      await expect(result).toHaveAttribute('role', 'status');
+      await expect(result).toBeFocused();
+      await expect(result).toBeInViewport();
+      expect(main.requests).toHaveLength(1);
+      reportStatus = 429;
+      try {
+        for (const field of ['name', 'state', 'city', 'email'] as const) await page.locator('#add-' + field).fill(ASKED[field]);
+        await submit.press('Enter');
+        await expect(result).toHaveAttribute('data-state', 'limit');
+        await expect(result).toBeFocused();
+        await expect(result).toBeInViewport();
+        expect(main.requests).toHaveLength(1);
+      } finally {
+        reportStatus = null;
+      }
+      await page.close();
+    });
+  }
+
+  test('in a browser: filled, sent and confirmed in place, with nothing cut on a phone', async () => {
+    const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP *.localhost 127.0.0.1'] });
+    try {
+      const page = await (await browser.newContext({ viewport: { width: 360, height: 780 } })).newPage();
+      await page.goto(`http://salud.localhost:${stack.port}${ADD}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      await page.getByLabel('Nombre *').fill(ASKED.name);
+      await page.getByLabel('Estado *').fill(ASKED.state);
+      await page.getByLabel('Ciudad *').fill(ASKED.city);
+      await page.getByLabel('Categoría').selectOption(ASKED.category);
+      await page.getByLabel('Tu correo *').fill(ASKED.email);
+      await page.getByRole('button', { name: 'Enviar solicitud' }).click();
+      await expect(page.locator('[data-report-status]')).toHaveText('Listo. Recibimos tu solicitud y la vamos a revisar.');
+      await expect(page.locator('[data-report-status]')).toBeFocused();
+      expect(main.requests).toHaveLength(1);
+    } finally {
+      await browser.close();
+    }
+  });
+});
+
 test('opening hours: equal neighbours share a row, unknown days are not called closed', () => {
   const block = (days: string[], opens: string, closes: string) => ({ label: null, days: days as never, opens, closes, allDay: false });
   const [table] = hoursTables([block(['mon', 'tue', 'thu'], '09:00', '18:00'), block(['sat'], '22:00', '03:00')]);

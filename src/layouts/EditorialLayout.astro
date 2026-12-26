@@ -17,6 +17,11 @@ import Icon from '@components/editorial/EditorialIcon.astro';
 import Ads from '@components/Ads.astro';
 import TagManager from '@components/TagManager.astro';
 import '@styles/editorial.css';
+import chromeCss from '@styles/answers-chrome.css?inline';
+import AnswersHeader from '@components/answers/Header.astro';
+import AnswersFooter from '@components/answers/Footer.astro';
+import { sharePicture } from '@lib/answers-visual';
+import { answersTokens } from '@lib/answers-theme';
 import modulesCss from '@styles/editorial-modules.css?url&no-inline';
 import type { Editorial } from '@lib/site-blog';
 import { resolveIcon } from '@lib/tenant-brand-assets';
@@ -42,9 +47,11 @@ interface Props {
   noIndexFollow?: boolean;
   /** Query the canonical keeps (`?page=2`), for a page that is its own canonical. */
   canonicalQuery?: string;
+  /** Picture of a shared link, for the `answers` structure: `null` = none, absent = the site's. */
+  ogImage?: string | null;
 }
 
-const { title, description, editorial, route, alternates = {}, current, noIndex = false, adsEligible = false, noIndexFollow = false, canonicalQuery = '' } = Astro.props;
+const { title, description, editorial, route, alternates = {}, current, noIndex = false, adsEligible = false, noIndexFollow = false, canonicalQuery = '', ogImage } = Astro.props;
 const tenant = Astro.locals.tenant;
 const locale = Astro.locals.locale;
 const l = (path: string) => Astro.locals.localizePath(path, locale);
@@ -68,14 +75,19 @@ const tokens = [
   `--serif:${editorial?.reading_font === 'system-sans' ? FONTS['system-sans'] : FONTS['system-serif']}`,
   `--display:${FONTS[tenant.theme.display_font] ?? FONTS['system-sans']}`,
 ].join(';');
+// The directory and the standard pages of a site whose theme is `answers` keep this
+// document and take that structure's header, footer and colours.
+const answers = modulesOf(editorial).layout.structure === 'answers';
 
 const origin = siteOrigin(Astro.locals);
 const canonical = `${origin}${l(route)}${canonicalQuery}`;
 const wordmark = tenant.brand_wordmark ?? tenant.brand_name;
 const ctaHost = editorial?.cta ? new URL(editorial.cta.url).hostname : null;
 const icon = resolveIcon(tenant);
-const robots = noIndex || !tenant.indexable ? 'noindex,nofollow' : noIndexFollow ? 'noindex,follow' : 'index,follow';
 const modules = modulesOf(editorial);
+const indexed = answers ? 'index,follow,max-image-preview:large,max-snippet:-1' : 'index,follow';
+const robots = noIndex || !tenant.indexable ? 'noindex,nofollow' : noIndexFollow ? 'noindex,follow' : indexed;
+const shared = !answers || noIndex ? null : ogImage === undefined ? sharePicture(modules.directory) : ogImage;
 // The directory exists in one language only, the site's main one.
 const directory = locale === tenant.default_locale ? modules.directory : null;
 // A site with no module serves the document it always served: not even the stylesheet
@@ -99,15 +111,17 @@ const drawsModules = directory !== null || modules.store !== null || modules.pag
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    {answers && <><meta property="og:type" content="website" /><meta property="og:site_name" content={tenant.brand_name} /><meta name="twitter:card" content={shared ? 'summary_large_image' : 'summary'} /></>}
+    {shared && <meta property="og:image" content={new URL(shared, origin).href} />}
     {tenant.theme.display_font === 'manrope' && (
       <style is:inline>@font-face{font-family:Manrope;src:url('/fonts/manrope-variable.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}</style>
     )}
-    <Ads publisherId={modules.ads?.publisherId ?? null} eligible={adsEligible && robots === 'index,follow'} />
+    <Ads publisherId={modules.ads?.publisherId ?? null} eligible={adsEligible && robots === indexed} />
   </head>
-  <body class="ed" style={tokens} data-preset="editorial-blog" data-cards={modules.layout.themed || modules.layout.cardStyle !== 'border' ? modules.layout.cardStyle : undefined}>
+  <body class:list={['ed', answers && 'an-chrome']} style={answers ? `${tokens};${answersTokens(tenant, editorial)}` : tokens} data-preset="editorial-blog" data-cards={modules.layout.themed || modules.layout.cardStyle !== 'border' ? modules.layout.cardStyle : undefined}>
     <TagManager part="body" />
     <a class="skip" href="#contenido">{s.skip}</a>
-    <header class="header">
+    {answers ? <><style is:inline set:html={chromeCss}></style><AnswersHeader editorial={editorial} current={current} /></> : (<header class="header">
       <div class="wrap masthead">
         <a class="brand" href={l('/')} style="font-family:var(--display)">
           {tenant.brand_mark && <span class="avatar" aria-hidden="true">{tenant.brand_mark}</span>}
@@ -125,11 +139,11 @@ const drawsModules = directory !== null || modules.store !== null || modules.pag
         ))}
         {editorial?.cta && <a class="mobile-store-link" href={editorial.cta.url}>{editorial.cta.button} <Icon name="arrow-up-right" size={16} /></a>}
       </nav>
-    </header>
+    </header>)}
     <main id="contenido" tabindex="-1">
       <slot />
     </main>
-    <footer class="footer">
+    {answers ? <AnswersFooter editorial={editorial} current={current} /> : (<footer class="footer">
       <div class="wrap">
         <div class="footer-top">
           <a class="brand" href={l('/')} style="font-family:var(--display)">{wordmark}</a>
@@ -153,7 +167,7 @@ const drawsModules = directory !== null || modules.store !== null || modules.pag
           {editorial?.cta && ctaHost && <a href={editorial.cta.url}>{ctaHost} <Icon name="arrow-up-right" size={16} /></a>}
         </div>
       </div>
-    </footer>
+    </footer>)}
     <script>
       const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
       const nav = document.getElementById('editorial-nav');

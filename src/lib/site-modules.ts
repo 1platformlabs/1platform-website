@@ -15,7 +15,7 @@
 const PUBLISHER_ID = /^pub-[0-9]{16}$/
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-export const STANDARD_PAGE_KEYS = ['about', 'contact', 'privacy'] as const
+export const STANDARD_PAGE_KEYS = ['about', 'contact', 'faq', 'privacy'] as const
 export type StandardPageKey = (typeof STANDARD_PAGE_KEYS)[number]
 
 /** Today's home, in today's order. `directory` and `store` draw nothing until switched on. */
@@ -25,6 +25,11 @@ const REQUIRED_SECTIONS: readonly HomeSection[] = ['hero', 'recent']
 
 export const CARD_STYLES = ['border', 'flat', 'soft'] as const
 export type CardStyle = (typeof CARD_STYLES)[number]
+
+/** `magazine` = the preset as it always was. `answers` = the light, search-first pages of
+ * `render/editorial-answers`. An API that does not send it, or an unknown value, is `magazine`. */
+export const STRUCTURES = ['magazine', 'answers'] as const
+export type Structure = (typeof STRUCTURES)[number]
 
 /** schema.org types a listing may claim: the value reaches JSON-LD, so the list is closed. */
 const SCHEMA_TYPES = new Set([
@@ -48,7 +53,7 @@ export interface DirectoryModule {
 export interface SiteModules {
   ads: { publisherId: string } | null
   /** `themed` = the owner saved a theme and it is usable; without it the preset is untouched. */
-  layout: { themed: boolean; cardStyle: CardStyle; homeSections: readonly HomeSection[] }
+  layout: { themed: boolean; cardStyle: CardStyle; homeSections: readonly HomeSection[]; structure: Structure }
   pages: { key: StandardPageKey; title: string }[]
   referrals: Referral[]
   store: { products: StoreProduct[] } | null
@@ -89,7 +94,7 @@ function readLayout(raw: unknown): SiteModules['layout'] {
   const block = record(raw)
   const style = CARD_STYLES.find((s) => s === block?.card_style)
   const sections = readSections(block?.home_sections)
-  return { themed: Boolean(style && sections), cardStyle: style ?? 'border', homeSections: sections ?? HOME_SECTIONS }
+  return { themed: Boolean(style && sections), cardStyle: style ?? 'border', homeSections: sections ?? HOME_SECTIONS, structure: STRUCTURES.find((s) => s === block?.structure) ?? 'magazine' }
 }
 
 function readPages(raw: unknown): SiteModules['pages'] {

@@ -37,6 +37,7 @@ export async function resolveModules(tenant: SiteTenant, locale: string = tenant
 /** What a directory address asks for, once split (D-12). */
 export type DirectoryRoute =
   | { kind: 'home' }
+  | { kind: 'add' }
   | { kind: 'state'; state: string }
   | { kind: 'city'; state: string; city: string }
   | { kind: 'category'; category: string }
@@ -45,6 +46,8 @@ export type DirectoryRoute =
 
 /** The segment categories live under, in the language of the directory. */
 export const categorySegment = (locale: string): string => (locale === 'en' ? 'category' : 'categoria')
+/** The page that asks for a listing. The Core accepts no state with either name. */
+export const addSegment = (locale: string): string => (locale === 'en' ? 'add' : 'agregar')
 const CATEGORY_SEGMENTS = new Set(['categoria', 'category'])
 
 /** The longest each name can be in the Core; past it the address names nothing. */
@@ -70,6 +73,7 @@ function splitDirectory(rest: readonly string[], locale: string): DirectoryRoute
     if (rest.length === 4) return { kind: 'category-city', category: second, state: third, city: fourth }
     return null
   }
+  if (rest.length === 1 && first === addSegment(locale)) return { kind: 'add' }
   if (rest.length === 1) return { kind: 'state', state: first }
   if (rest.length === 2) return { kind: 'city', state: first, city: second }
   if (rest.length === 3) return { kind: 'listing', state: first, city: second, listing: third }
@@ -114,6 +118,7 @@ export type ModuleRoute =
 
 const NONE: ModuleRoute = { outcome: 'none' }
 const RENDER = '/render/editorial-blog'
+const ANSWERS_RENDER = '/render/editorial-answers'
 
 /** Does this site's module own the address? Pure: shape and modules in, route out. */
 export function matchModuleRoute(shape: Shape, modules: SiteModules): ModuleRoute {
@@ -123,10 +128,10 @@ export function matchModuleRoute(shape: Shape, modules: SiteModules): ModuleRout
     case 'referral':
       return modules.referrals.some((r) => r.name === shape.name) ? { outcome: 'serve', physical: null } : NONE
     case 'standard':
-      return modules.pages.some((p) => p.key === shape.key) ? { outcome: 'serve', physical: `${RENDER}/page/${shape.key}/` } : NONE
+      return modules.pages.some((p) => p.key === shape.key) ? { outcome: 'serve', physical: shape.key === 'faq' && modules.layout.structure === 'answers' ? `${ANSWERS_RENDER}/faq/` : `${RENDER}/page/${shape.key}/` } : NONE
     case 'directory': {
       if (modules.directory?.base !== shape.base) return NONE
-      const page = shape.route.kind === 'home' ? '' : shape.route.kind === 'listing' ? 'listing/' : 'list/'
+      const page = shape.route.kind === 'home' ? '' : shape.route.kind === 'add' ? 'add/' : shape.route.kind === 'listing' ? 'listing/' : 'list/'
       return { outcome: 'serve', physical: `${RENDER}/directory/${page}`, directory: shape.route }
     }
   }
@@ -143,4 +148,18 @@ export async function moduleRouteFor(pathname: string, tenant: SiteTenant, stage
   if (shape.kind === 'file') return { outcome: 'serve', physical: null }
   const found = await resolveModules(tenant, localeForRequest(pathname, tenant))
   return found.outcome === 'unavailable' ? found : matchModuleRoute(shape, found.modules)
+}
+
+/**
+ * The physical home, library or article for the structure the site's theme chose. They are
+ * separate files, not a branch inside a page: Astro links every stylesheet a page COULD
+ * use, and the point of `answers` is not to download the other one. Without the modules
+ * the page is the usual one, which says itself what failed.
+ */
+export async function structuredRoute(physical: string, tenant: SiteTenant, locale: string): Promise<string> {
+  if (!physical.startsWith(`${RENDER}/`)) return physical
+  const found = await resolveModules(tenant, locale)
+  return found.outcome === 'resolved' && found.modules.layout.structure === 'answers'
+    ? `${ANSWERS_RENDER}${physical.slice(RENDER.length)}`
+    : physical
 }

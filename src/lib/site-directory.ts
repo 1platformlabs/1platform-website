@@ -58,6 +58,8 @@ export interface ListingCard {
   whatsapp: string | null
   complete: boolean
   hours: Hours[]
+  /** Sent by the owner; `null` = none, and never a stand-in presented as the place. */
+  photo: { url: string; alt: string } | null
 }
 export interface Listing extends ListingCard {
   lat: number | null
@@ -131,6 +133,14 @@ function hours(value: unknown): Hours[] {
   })
 }
 
+/** An https address, or a file this site serves. */
+function photo(value: unknown, name: string): ListingCard['photo'] {
+  const raw = record(value)
+  const own = typeof raw.url === 'string' && /^\/editorial\/[a-z0-9-]+\.webp$/.test(raw.url) ? raw.url : null
+  const url = own ?? outboundUrl(raw.url)
+  return url ? { url, alt: text(raw.alt) ?? name } : null
+}
+
 function card(value: unknown): ListingCard | null {
   const raw = record(value)
   const name = text(raw.name)
@@ -145,6 +155,7 @@ function card(value: unknown): ListingCard | null {
     whatsapp: phone(raw.whatsapp),
     complete: raw.quality === 'complete',
     hours: hours(raw.hours),
+    photo: photo(raw.photo, name),
   }
 }
 const cards = (value: unknown): ListingCard[] => list(value).flatMap((v) => card(v) ?? [])
@@ -337,13 +348,18 @@ export const resolveDirectory = (site: string): Promise<Resolved<DirectorySummar
  * The same, for a page that is whole without it (the home): it waits a moment and goes on.
  * The read is not dropped — it fills the cache for the next visit.
  */
-export async function resolveDirectorySoon(site: string): Promise<Resolved<DirectorySummary>> {
+export const resolveDirectorySoon = (site: string): Promise<Resolved<DirectorySummary>> => soon(resolveDirectory(site))
+/** The first listings of a site, for its home. The Core sends the complete ones first. */
+export const resolveListingsSoon = (site: string): Promise<Resolved<ListingPage>> => soon(resolveListings(site, { page: 1 }))
+
+/** An answer the page can do without: whoever is late is left out of this visit. */
+export async function soon<T>(reading: Promise<Resolved<T>>): Promise<Resolved<T>> {
   let timer: ReturnType<typeof setTimeout> | undefined
-  const late = new Promise<Resolved<DirectorySummary>>((resolve) => {
+  const late = new Promise<Resolved<T>>((resolve) => {
     timer = setTimeout(() => resolve({ outcome: 'unavailable', reason: 'the directory took too long for this page' }), SOON_MS)
   })
   try {
-    return await Promise.race([resolveDirectory(site), late])
+    return await Promise.race([reading, late])
   } finally {
     clearTimeout(timer)
   }

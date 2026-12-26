@@ -1,0 +1,37 @@
+---
+/** One listing with what a reader decides by: its picture, where it is, when it opens and how
+ * to reach it. What nobody confirmed is said. */
+import Icon from '@components/editorial/EditorialIcon.astro';
+import Drawing from '@components/answers/Drawing.astro';
+import { drawingFor, generalHours } from '@lib/answers-visual';
+import { listingPath, mapUrl, readablePhone, whatsappUrl } from '@lib/directory-view';
+import { DAYS, type ListingCard } from '@lib/site-directory';
+import { editorialStrings } from '@i18n/editorial';
+interface Props { listing: ListingCard; base: string; categoryName: (id: string) => string | undefined; headingLevel?: 'h2' | 'h3' }
+const { listing, base, categoryName, headingLevel: Heading = 'h3' } = Astro.props;
+const s = editorialStrings(Astro.locals.locale);
+const names = listing.categories.flatMap((id) => categoryName(id) ?? []);
+const hours = generalHours(listing.hours).slice(0, 2);
+const phone = listing.phones[0];
+const map = mapUrl({ ...listing, lat: null, lng: null });
+---
+
+<article class="an-card" data-listing={listing.slug} data-quality={listing.complete ? 'complete' : 'partial'}>
+  <a class="an-card-picture" href={listingPath(base, listing)} tabindex="-1" aria-hidden="true">{listing.photo ? <img src={listing.photo.url} alt={listing.photo.alt} width="640" height="360" loading="lazy" decoding="async" /> : <Drawing name={drawingFor(names.join(' '), 'building')} facade />}</a>
+  <div class="an-card-body">
+    {names.length > 0 && <p class="an-kind">{names.join(' · ')}</p>}
+    <Heading><a href={listingPath(base, listing)}>{listing.name}</a></Heading>
+    <p><Icon name="pin" size={18} /><span>{listing.address ?? <span class="unconfirmed">{s.addressLabel}: {s.unconfirmed}</span>}<br />{listing.city.name}, {listing.state.name}</span></p>
+    <p><Icon name="clock" size={18} /><span>{hours.length === 0 ? <span class="unconfirmed">{s.hoursUnknown}</span> : hours.map((row) => (
+      <span class="an-when"><b>{row.from === row.to ? s.days[row.from] : s.dayRange(s.days[row.from], s.days[row.to], DAYS.indexOf(row.to) - DAYS.indexOf(row.from) === 1)}</b> {row.spans.map((x, i) => <>{i > 0 && ', '}<span class="an-span">{x.allDay ? s.allDay : `${x.opens}–${x.closes}`}</span></>)}</span>
+    ))}</span></p>
+    <p><Icon name="phone" size={18} /><span>{phone ? readablePhone(phone) : listing.whatsapp ? readablePhone(listing.whatsapp) : <span class="unconfirmed">{s.phoneLabel(1)}: {s.unconfirmed}</span>}</span></p>
+  </div>
+  {(phone || listing.whatsapp || map) && (
+    <div class="an-card-actions">
+      {phone && <a href={`tel:${phone}`} aria-label={`${s.call}: ${listing.name}`}>{s.call}</a>}
+      {listing.whatsapp && <a href={whatsappUrl(listing.whatsapp)} aria-label={`WhatsApp: ${listing.name}`}>WhatsApp</a>}
+      {map && <a href={map} aria-label={`${s.directions}: ${listing.name}`}>{s.directions}</a>}
+    </div>
+  )}
+</article>
