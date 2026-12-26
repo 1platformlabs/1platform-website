@@ -75,7 +75,7 @@ export interface StandardPage {
 }
 
 export const ILLUSTRATIONS = [
-  'chain', 'connections', 'grid', 'labels', 'lines', 'orbit', 'pages', 'pairs', 'questions',
+  'chain', 'connections', 'grid', 'health', 'labels', 'lines', 'orbit', 'pages', 'pairs', 'questions',
 ] as const
 
 /** A change made in the panel is visible within this, even on a site nobody visits. */
