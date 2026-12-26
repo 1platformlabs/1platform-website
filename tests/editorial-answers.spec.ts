@@ -3,6 +3,8 @@
  * Its two promises are pinned here on the BUILT server: what a page weighs (one document,
  * nothing else) and what a search engine gets (own title, own canonical, links that exist).
  */
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { directory, completeListing } from './helpers/directory-fixture';
@@ -146,21 +148,45 @@ for (const width of [390, 1280]) {
   });
 }
 
+function consultationUrl(width: 640 | 1120) {
+  const path = `/editorial/consulta-${width}.webp`;
+  const version = createHash('sha256').update(readFileSync(`public${path}`)).digest('hex').slice(0, 12);
+  return `${path}?v=${version}`;
+}
+
 test('the home shows the country, the listings and one photograph, still in one light document', async () => {
   const { body } = await get('/');
   expect(body).toContain('data-country-map');
   expect(body).toMatch(/<a href="\/clinicas\/jalisco\/" tabindex="-1">/);
-  expect(body).toMatch(/<img src="\/editorial\/consulta-640\.webp"[^>]*fetchpriority="high"/);
+  expect(body).toMatch(/<img src="\/editorial\/consulta-640\.webp\?v=[0-9a-f]{12}"[^>]*fetchpriority="high"/);
   expect(body).toMatch(/data-listing="uno"[\s\S]*Lunes a viernes[\s\S]*href="tel:\+523312345678"/);
   expect(body).not.toMatch(/<iframe|<link rel="stylesheet"|<script(?! type="application\/ld\+json")/);
   expect(Buffer.byteLength(body)).toBeLessThan(60_000);
 });
 
+for (const [density, width] of [[1, 640], [3, 1120]] as const) {
+  test.describe(`mobile home photo at ${density}x`, () => {
+    test.use({ viewport: { width: 375, height: 812 }, deviceScaleFactor: density });
+
+    test('the browser loads the candidate versioned by its own content', async ({ page }) => {
+      const home = `http://inicio.localhost:${stack.port}/`;
+      await page.goto(home);
+      const picture = page.locator('.an-hero-home img');
+      const selected = await picture.evaluate(async (image: HTMLImageElement) => {
+        await image.decode();
+        return image.currentSrc;
+      });
+      expect(selected).toBe(new URL(consultationUrl(width), home).href);
+    });
+  });
+}
+
 test('an empty clinic directory invites the first listing, keeping the photo and mark without changing its schema', async ({ page }) => {
   const port = new URL(stack.baseUrl).port;
   await page.goto('http://inicio.localhost:' + port + '/');
   const hero = page.locator('.an-hero-home');
-  await expect(hero.locator('img')).toHaveAttribute('src', '/editorial/consulta-640.webp');
+  await expect(hero.locator('img')).toHaveAttribute('srcset', `${consultationUrl(640)} 640w, ${consultationUrl(1120)} 1120w`);
+  await expect(hero.locator('img')).toHaveAttribute('src', consultationUrl(640));
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/editorial\/consulta-social\.jpg$/);
   await expect(page.locator('svg.an-mark')).toHaveCount(2);
   await expect(page.locator('main .an-directory, main .an-state, main [type=search]')).toHaveCount(0);

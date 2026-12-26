@@ -15,19 +15,24 @@ const WORDS: [RegExp, DrawingName][] = [
 const plain = (words: string) => words.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
 export const drawingFor = (words: string, otherwise: DrawingName = 'page'): DrawingName => WORDS.find(([re]) => re.test(plain(words)))?.[1] ?? otherwise
 
+// Version each WebP by its own SHA-256 prefix so a cached miss cannot hide the photo.
+const CONSULTATION = {
+  small: '/editorial/consulta-640.webp?v=62125570cfaf',
+  large: '/editorial/consulta-1120.webp?v=c5cb795a2834',
+  social: '/editorial/consulta-social.jpg',
+} as const
+
 /** A clinic can still use the generic business schema. Its label informs the artwork only. */
-export function openingPicture(directory: DirectoryModule | null): string | null {
+export function openingPicture(directory: DirectoryModule | null): typeof CONSULTATION | null {
   if (!directory) return null
   const { schemaType, singular } = directory
   const clinic = schemaType === 'LocalBusiness' && /^clinica?$/.test(plain(singular))
-  return clinic || /Medical|Dentist|Physician|Hospital|Clinic|Optician|Pharmacy/.test(schemaType) ? '/editorial/consulta' : null
+  return clinic || /Medical|Dentist|Physician|Hospital|Clinic|Optician|Pharmacy/.test(schemaType) ? CONSULTATION : null
 }
 
 /** The same photograph as a JPEG of 1200 × 630, which every network shows when a link is shared. */
-export const sharePicture = (directory: DirectoryModule | null): string | null => {
-  const picture = openingPicture(directory)
-  return picture && `${picture}-social.jpg`
-}
+export const sharePicture = (directory: DirectoryModule | null): string | null =>
+  openingPicture(directory)?.social ?? null
 
 /** The general hours of a listing, only the days something is known about. */
 export const generalHours = (hours: ListingCard['hours']): HoursTable['rows'] =>
