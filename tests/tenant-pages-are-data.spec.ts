@@ -139,7 +139,7 @@ test('a refusal is the rendered 404 PAGE, not a bare body', async () => {
 // ───────────────────────────────────────────────────────────────────────────
 
 interface SiteRoutesModule {
-  publishedUrls(tenant: SiteTenant): Promise<Array<{ path: string; alternates: Array<{ lang: string; path: string }> }>>
+  publishedUrls(tenant: SiteTenant): Array<{ path: string; alternates: Array<{ lang: string; path: string }> }>
   unservedRoutes(tenant: SiteTenant): string[]
   canonicalRouteOf(pathname: string, tenant: SiteTenant): string
   physicalRouteOf(pathname: string, tenant: SiteTenant): string
@@ -298,7 +298,7 @@ test('publishedUrls enumerates 48 URLs for oneplatform, and every alternate is o
   const { routes, tenants } = await loaded()
   const { platform, clinic } = tenantsBySlug(tenants)
 
-  const urls = await routes.publishedUrls(platform)
+  const urls = routes.publishedUrls(platform)
   // 23 canonical PAGES x 2 locales (Growth retired 2026-12-02; 19 before vertical-prospeccion added its landing). The manifest still lists the 8 article
   // routes (until F3b trims them) but `publishedUrls` no longer enumerates them:
   // posts are data in the Core and the sitemap adds them from there, with the
@@ -334,7 +334,7 @@ test('publishedUrls enumerates 48 URLs for oneplatform, and every alternate is o
 
   // The monolingual tenant gets NO alternates. An hreflang pair announcing a
   // language this tenant does not publish points at a tree that 404s.
-  const clinicUrls = await routes.publishedUrls(clinic)
+  const clinicUrls = routes.publishedUrls(clinic)
   expect(clinicUrls.map((u) => u.path)).toEqual(['/'])
   expect(
     clinicUrls.reduce((n, u) => n + u.alternates.length, 0),
@@ -350,7 +350,7 @@ test('default-es middleware gate and sitemap share translated route identities',
     pages: ['/', '/contact/', '/solutions/deliveries/', '/blog/'],
   })
 
-  const urls = await routes.publishedUrls(tenant)
+  const urls = routes.publishedUrls(tenant)
   expect(urls.map(({ path }) => path)).toEqual([
     '/',
     '/blog/',

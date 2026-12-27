@@ -40,7 +40,7 @@ export const GET: APIRoute = async ({ locals }) => {
   }
 
   const excluded = infrastructureChrome(locals.messages) && tenant.destinations.docs ? ['/for-developers/'] : []
-  const urls = await publishedUrls(tenant, excluded)
+  const urls = publishedUrls(tenant, excluded)
   // D-10d: posts are data, not `pages`. Each locale's archive comes from the
   // Core (cached) and each post carries the alternates its translation_key pairs;
   // a post with no twin carries none. No data and no cache is a 503, not a

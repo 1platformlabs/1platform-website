@@ -104,7 +104,7 @@ export interface SiteUrl {
  * actually served by a file. A manifest naming a page nobody implemented is a
  * sitemap entry that 404s, which is worse than omitting it.
  */
-export async function publishedUrls(tenant: SiteTenant, excludedRoutes: readonly string[] = []): Promise<SiteUrl[]> {
+export function publishedUrls(tenant: SiteTenant, excludedRoutes: readonly string[] = []): SiteUrl[] {
   const locales = localesOf(tenant)
   const localise = makeLocalizePath(tenant)
   const bilingual = locales.includes('en') && locales.includes('es')
@@ -120,9 +120,10 @@ export async function publishedUrls(tenant: SiteTenant, excludedRoutes: readonly
     (p) => !NEVER_INDEXED.has(p) && !excludedRoutes.includes(p) && !blogPostSlugOf(p) && !unserved.has(p),
   )
 
+  // By code unit, never by locale: the order of a sitemap must not depend on the host.
   const all = [
     ...new Set(canonical.flatMap((path) => locales.map((locale) => localise(path, locale)))),
-  ].sort()
+  ].sort((a, b) => (a < b ? -1 : Number(a > b)))
 
   return all.map((path) => {
     if (!bilingual) return { path, alternates: [] }

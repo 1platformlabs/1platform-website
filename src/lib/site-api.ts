@@ -192,7 +192,9 @@ export interface SiteTenant {
 export function apiBaseUrl(): string {
   const configured =
     typeof process !== 'undefined' ? process.env?.SITE_API_BASE_URL : undefined
-  return (configured || 'https://api.1platform.pro').replace(/\/+$/, '')
+  let base = configured || 'https://api.1platform.pro'
+  while (base.endsWith('/')) base = base.slice(0, -1)
+  return base
 }
 
 /** How long the site waits for the API before giving up on one attempt. */

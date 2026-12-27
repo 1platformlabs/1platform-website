@@ -285,21 +285,21 @@ report "no untranslated literal attributes" \
 m=$({
   client_dir=""
   for candidate in dist/client dist; do
-    if [ -d "$candidate/_astro" ]; then client_dir="$candidate"; break; fi
+    if [[ -d "$candidate/_astro" ]]; then client_dir="$candidate"; break; fi
   done
-  if [ -z "$client_dir" ]; then
+  if [[ -z "$client_dir" ]]; then
     echo "no _astro asset directory under dist/client or dist — run 'npm run build' before 'npm run check'"
   else
     total=0
     for f in "$client_dir"/_astro/*.js; do
-      [ -f "$f" ] || continue
+      [[ -f "$f" ]] || continue
       size=$(gzip -c "$f" | wc -c | tr -d ' ')
       total=$((total + size))
     done
-    if [ "$total" -gt 65536 ]; then
+    if [[ "$total" -gt 65536 ]]; then
       echo "built JS is ${total} bytes gzip — over the 65536-byte (64 KB) budget"
     fi
-    if [ "$total" -lt 1000 ]; then
+    if [[ "$total" -lt 1000 ]]; then
       echo "built JS totals ${total} bytes — the scan found nothing, which is a broken probe, not a pass"
     fi
   fi
