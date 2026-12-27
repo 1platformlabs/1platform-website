@@ -130,8 +130,12 @@
       "intro": "Empieza por aquí. Si tu caso no aparece, escríbenos al final de la página.",
       "preguntas": [
         [
-          "No me llega el correo para entrar",
-          "Revisa la carpeta de correo no deseado y confirma que escribiste bien tu dirección. Si pediste varios correos, usa el enlace del último."
+          "¿Tengo que crear una cuenta?",
+          "No. Abre la app y empieza a leer o a escuchar."
+        ],
+        [
+          "Cambié de teléfono y no está mi avance",
+          "Tu avance queda en el teléfono donde leías. Como no pedimos correo ni contraseña, no podemos pasarlo a otro."
         ],
         [
           "Un libro tiene errores",
@@ -146,8 +150,8 @@
           "Mándanos una captura de pantalla y la hora en que lo viste para poder reportarlo."
         ],
         [
-          "Quiero borrar mi cuenta",
-          "Puedes hacerlo desde la app o por correo. Aquí están <a href=\"/clasilibros/eliminar-cuenta/\">los pasos</a>."
+          "Quiero borrar mis datos",
+          "Puedes hacerlo desde la app. Aquí están <a href=\"/clasilibros/eliminar-cuenta/\">los pasos</a>."
         ]
       ],
       "secciones": [
@@ -178,14 +182,14 @@
       "titulo": "Privacidad",
       "intro": "Qué datos usa Clasilibros, para qué y cómo puedes borrarlos.",
       "resumen": [
-        "Usamos tu correo para que puedas entrar y tu avance para guardar tu página.",
+        "No pedimos correo, nombre ni contraseña.",
         "Los anuncios usan el identificador de publicidad de tu teléfono.",
-        "Puedes borrar tu cuenta y tus datos cuando quieras."
+        "Puedes borrar tus datos cuando quieras."
       ],
       "secciones": [
         [
           "Qué datos usamos",
-          "<ul><li><strong>Tu correo,</strong> para que puedas iniciar sesión.</li><li><strong>Los libros que abres, tu avance y tus listas,</strong> para que sigas donde quedaste.</li><li><strong>Datos técnicos del teléfono y errores de la app,</strong> para arreglar fallas.</li><li><strong>El identificador de publicidad de tu teléfono,</strong> para mostrar anuncios y contar cuáles se vieron.</li></ul>"
+          "<ul><li><strong>Un número al azar</strong> que la app crea al abrirla por primera vez, para guardar tu lugar sin saber quién eres.</li><li><strong>Los libros que abres, tu avance y tus favoritos,</strong> para que sigas donde quedaste.</li><li><strong>Datos técnicos del teléfono y errores de la app,</strong> para arreglar fallas.</li><li><strong>El identificador de publicidad de tu teléfono,</strong> para mostrar anuncios y contar cuáles se vieron.</li></ul>"
         ],
         [
           "Con quién los compartimos",
@@ -201,11 +205,11 @@
         ],
         [
           "Cómo borrar tus datos",
-          "<p>Sigue los pasos para <a href=\"/clasilibros/eliminar-cuenta/\">eliminar tu cuenta</a>, desde la app o por correo.</p>"
+          "<p>Sigue <a href=\"/clasilibros/eliminar-cuenta/\">los pasos para borrarlos</a> desde la app.</p>"
         ],
         [
           "Cuánto tiempo los guardamos",
-          "<p>Tu correo, tu avance y tus listas, mientras tengas la cuenta. Al borrarla se eliminan en ese momento. Aquí explicamos <a href=\"/clasilibros/eliminar-cuenta/#conserva\">qué se conserva después y por cuánto tiempo</a>.</p>"
+          "<p>Tu avance y tus favoritos, hasta que los borres. Al hacerlo se eliminan en ese momento. Aquí explicamos <a href=\"/clasilibros/eliminar-cuenta/#conserva\">qué se conserva después y por cuánto tiempo</a>.</p>"
         ],
         [
           "Quién responde por tus datos",
@@ -237,7 +241,7 @@
         ],
         [
           "Uso correcto",
-          "<p>No uses programas para simular vistas de anuncios ni para descargar el catálogo completo. Podemos cerrar las cuentas que lo hagan.</p>"
+          "<p>No uses programas para simular vistas de anuncios ni para descargar el catálogo completo. Podemos cortar el acceso a quien lo haga.</p>"
         ],
         [
           "Ley aplicable",
@@ -250,39 +254,31 @@
       ]
     },
     "eliminar-cuenta": {
-      "nav": "Eliminar mi cuenta",
-      "titulo": "Eliminar mi cuenta",
-      "intro": "Puedes hacerlo aunque ya no tengas la app instalada.",
+      "nav": "Borrar mis datos",
+      "titulo": "Borrar mis datos",
+      "intro": "Clasilibros no te pide una cuenta. Lo que guarda es tu avance, y puedes borrarlo cuando quieras.",
       "pasos": [
         {
           "titulo": "Desde la app",
           "lista": [
-            "Abre Clasilibros e inicia sesión.",
-            "Entra en <strong>Cuenta</strong>.",
-            "Toca <strong>Eliminar cuenta</strong> y confirma. Se borra en ese momento."
-          ]
-        },
-        {
-          "titulo": "Por correo",
-          "lista": [
-            "Escribe a apps@1platform.pro desde el correo de tu cuenta.",
-            "Pon de asunto <strong>Eliminar mi cuenta</strong>.",
-            "Te respondemos a ese mismo correo para confirmar que eres tú. La borramos en un máximo de 30 días."
+            "Abre Clasilibros y entra en <strong>Cuenta</strong>.",
+            "Toca <strong>Borrar mis datos</strong> y confirma. Se borran en ese momento.",
+            "La app empieza de cero."
           ]
         }
       ],
       "secciones": [
         [
           "Qué se borra",
-          "<p>Tu correo, tu nombre, tu avance, tus listas y tu historial. No se pueden recuperar después.</p>"
+          "<p>Tu avance, tus favoritos y tu historial. No se pueden recuperar después.</p>"
         ],
         [
           "Qué se conserva y por cuánto tiempo",
-          "<ul id=\"conserva\"><li><strong>Un registro vacío de la cuenta,</strong> sin tu correo ni tu nombre. Sirve para que ninguna sesión abierta siga funcionando. No tiene fecha de borrado porque ya no dice quién eres.</li><li><strong>Los registros técnicos del servidor,</strong> como la dirección IP y la hora de cada visita: hasta 90 días.</li><li><strong>Las copias de seguridad,</strong> si se hizo alguna antes de que borraras la cuenta: hasta 30 días.</li><li><strong>El correo con tu solicitud,</strong> si la pediste por correo: 12 meses, para poder demostrar que la cumplimos.</li></ul><p>Los datos de los anuncios los guarda la empresa que los muestra y no están unidos a tu cuenta. En los ajustes de tu teléfono puedes restablecer o borrar el identificador de publicidad.</p>"
+          "<ul id=\"conserva\"><li><strong>Un registro vacío,</strong> sin nada de lo que leíste. Sirve para que la sesión anterior no siga funcionando. No tiene fecha de borrado porque no dice quién eres.</li><li><strong>Los registros técnicos del servidor,</strong> como la dirección IP y la hora de cada visita: hasta 90 días.</li><li><strong>Las copias de seguridad,</strong> si se hizo alguna antes de que borraras tus datos: hasta 30 días.</li><li><strong>Los correos que nos escribas:</strong> 12 meses.</li></ul><p>Los datos de los anuncios los guarda la empresa que los muestra y no están unidos a tu avance. En los ajustes de tu teléfono puedes restablecer o borrar el identificador de publicidad.</p>"
         ],
         [
-          "Si la app no te deja borrarla",
-          "<p>Pasa cuando la cuenta está en revisión por un uso indebido. Escríbenos a apps@1platform.pro y la borramos al terminar la revisión.</p>"
+          "Si ya desinstalaste la app",
+          "<p>Bórralos antes de desinstalar. Si ya la quitaste, tu avance queda guardado con un número al azar, sin nombre ni correo, así que no podemos saber cuál es el tuyo. Si tienes dudas, escríbenos a apps@1platform.pro.</p>"
         ]
       ]
     }
