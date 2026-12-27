@@ -85,7 +85,7 @@ export function destinoDe(ruta: string): Destino | null {
 }
 
 /** `[[…]]` marks a fact nobody has settled yet. It is shown marked, never dropped in silence. */
-const PENDIENTE = /\[\[(.+?)\]\]/g
+const PENDIENTE = /\[\[([^\]]+)\]\]/g
 export const conPendientes = (html: string): string => html.replace(PENDIENTE, '<span class="falta">$1</span>')
 
 /** A page with an unsettled fact or a draft notice is never offered to a search engine. */

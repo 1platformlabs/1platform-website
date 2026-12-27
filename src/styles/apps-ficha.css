@@ -186,8 +186,7 @@ td a+a{margin-left:10px}
   .elige label{width:94px}
   .panel>div,.panel>.v-letra,.panel>.v-senal{grid-column:span 6;flex-direction:column;align-items:stretch}
   .fondos{margin:0;height:130px;justify-content:center}
-  .fondos span{width:min(100px,40%)}
-  .fondos span{margin-block:0}
+  .fondos span{width:min(100px,40%);margin-block:0}
   .sin-senal{width:120px}.sin-senal .icon{width:66px;height:66px}
   .cuerpo{grid-template-columns:190px minmax(0,1fr);gap:0 5%}
   .vias{grid-template-columns:minmax(0,1fr)}
