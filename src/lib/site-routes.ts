@@ -1,4 +1,5 @@
 import { LOCALES, localizePath, type Locale } from '@i18n/ui'
+import { APPS_ROOT, isAppsCatalog, rutasDelCatalogo } from './apps-catalog'
 import { declaredVerificationTokens, type HomeTemplate, type SiteTenant } from './site-api'
 import {
   canonicalPathForTenant,
@@ -159,6 +160,10 @@ export async function publishedUrls(tenant: SiteTenant, excludedRoutes: readonly
  * by a file of its own.
  */
 export function unservedRoutes(tenant: SiteTenant): string[] {
+  if (isAppsCatalog(tenant)) {
+    const served = new Set(rutasDelCatalogo())
+    return tenant.pages.filter((route) => !served.has(route))
+  }
   const files = Object.keys(PAGE_MODULES)
   const staticPaths = new Set(
     files.map(pathOfPageModule).filter((p): p is string => p !== null),
@@ -286,6 +291,7 @@ export const HOME_RENDER_ROUTES = {
   'service-lead': '/render/service-lead/',
   'photographic-service': '/render/photographic-service/',
   'editorial-blog': '/render/editorial-blog/',
+  'apps-catalog': '/render/apps-catalog/',
 } as const satisfies Record<HomeTemplate, string | null>
 
 /**
@@ -312,6 +318,7 @@ const NOT_A_POST = '-'
  * renders its 404 with its own chrome; the middleware sets the status.
  */
 export function notFoundRouteOf(tenant: SiteTenant): string {
+  if (isAppsCatalog(tenant)) return `${APPS_ROOT}/404/`
   return isEditorialBlog(tenant) ? `${EDITORIAL_BLOG_ROOT}${NOT_A_POST}/` : '/404'
 }
 
@@ -330,6 +337,7 @@ export function physicalRouteOf(pathname: string, tenant: SiteTenant): string {
     const templateRoute = HOME_RENDER_ROUTES[tenant.home_template]
     if (templateRoute) return templateRoute
   }
+  if (isAppsCatalog(tenant) && canonical !== null) return `${APPS_ROOT}${canonical}`
   if (isEditorialBlog(tenant) && canonical !== null) {
     if (canonical === '/blog/') return EDITORIAL_BLOG_ROOT
     const post = blogPostSlugOf(canonical)

@@ -31,6 +31,8 @@ export const HOME_TEMPLATES = [
   // blog-sitio-de-marca-generado §23 E-1: the home IS the blog. Configured by
   // the site's editorial block in the Core, never by tenant code.
   'editorial-blog',
+  // One Platform Apps: a portal of apps with a product page and legal pages per app.
+  'apps-catalog',
 ] as const
 
 export type HomeTemplate = (typeof HOME_TEMPLATES)[number]

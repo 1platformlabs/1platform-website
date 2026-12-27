@@ -1,0 +1,62 @@
+---
+/** Shell of One Platform Apps. `app` applies that app's own theme to its pages. */
+import '@styles/apps.css'
+import '@styles/apps-ficha.css'
+import Icono from '@components/apps/Icono.astro'
+import TagManager from '@components/TagManager.astro'
+import textos from '../data/apps/textos.json'
+import { arte } from '@lib/apps-art'
+import { catalogo, estiloDeTema, fichaDe, type App } from '@lib/apps-catalog'
+import { siteOrigin } from '@lib/site-origin'
+
+interface Props { titulo: string; descripcion: string; ruta: string | null; app?: App; interior?: boolean; oculta?: boolean }
+const { titulo, descripcion, ruta, app, interior = false, oculta = false } = Astro.props
+const { tenant, locale } = Astro.locals
+const canonica = ruta === null ? null : `${siteOrigin(Astro.locals)}${ruta}`
+const ficha = app && fichaDe(app)
+const publica = (camino: string) => tenant.pages.includes(camino)
+const enlaces = app && ficha
+  ? [ficha.demo && [`/${app.slug}/#demo`, 'Demo'], ficha.estante && [`/${app.slug}/#libros`, 'Libros'], publica(`/${app.slug}/soporte/`) && [`/${app.slug}/soporte/`, 'Soporte']].filter((x): x is string[] => Array.isArray(x))
+  : [['/#apps', 'Apps'], ['/#trato', 'Cómo trabajamos'], ['/#preguntas', 'Preguntas']]
+const paginas = app && ficha ? Object.entries(ficha.paginas).filter(([slug]) => publica(`/${app.slug}/${slug}/`)) : []
+---
+<!doctype html>
+<html lang={locale} style={`--color-accent:${tenant.theme.accent}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <TagManager part="head" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {(oculta || !tenant.indexable || !canonica) && <meta name="robots" content="noindex, nofollow" />}
+    {canonica && <link rel="canonical" href={canonica} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={tenant.brand_name} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    {canonica && <meta property="og:url" content={canonica} />}
+    <link rel="icon" href={arte('favicon.png')} />
+  </head>
+  <body class:list={[app && 'app', app && (interior ? 'interior' : 'ficha')]} style={app && estiloDeTema(app)}>
+    <TagManager part="body" />
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <header class="top"><div class="barra">
+      <a class="marca" href="/" aria-label={textos.inicio}><img src={arte('simbolo.png')} width="132" height="123" alt="" />One Platform <span>Apps</span></a>
+      <button class="menu" type="button" aria-label="Menú" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
+      <nav id="nav" aria-label={textos.principal}>
+        {enlaces.map(([href, texto]) => <a href={href}>{texto}</a>)}
+        {app ? <a class="cta" href="/#apps"><Icono nombre="grid" /> Todas las apps</a> : <a class="cta" href="/#vender">Vender una app</a>}
+      </nav>
+    </div></header>
+    <main id="contenido"><slot /></main>
+    <footer class="pie"><div class="wrap">
+      <div class="firma"><strong>One Platform</strong><p>Apps en español, con las cuentas claras.</p></div>
+      {app && <nav aria-label={app.nombre}><h2>{app.nombre}</h2><a href={`/${app.slug}/`}>Conocer la app</a>{paginas.map(([slug, p]) => <a href={`/${app.slug}/${slug}/`}>{p.nav}</a>)}</nav>}
+      <nav aria-label="Apps"><h2>Apps</h2>{catalogo.map((a) => <a href={`/${a.slug}/`}>{a.nombre}</a>)}<a href="/#preguntas">Preguntas</a><a href="/#vender">Vender una app</a></nav>
+      <p class="nota">© {new Date().getFullYear()} One Platform</p>
+    </div></footer>
+    <script>
+      import '@scripts/apps'
+    </script>
+  </body>
+</html>

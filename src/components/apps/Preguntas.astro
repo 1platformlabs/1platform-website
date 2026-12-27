@@ -1,0 +1,6 @@
+---
+import Icono from './Icono.astro'
+import { conPendientes, type Par } from '@lib/apps-catalog'
+interface Props { lista: Par[] }
+---
+<div class="faq">{Astro.props.lista.map(([pregunta, respuesta]) => <details><summary>{pregunta}<Icono nombre="plus" /></summary><p set:html={conPendientes(respuesta ?? '')} /></details>)}</div>

@@ -350,6 +350,8 @@ test('the infrastructure and invoice illustrations carry the TENANT’s mark', a
   // And in the SERVED page, which is the only place it matters.
   for (const tenant of repoTenants()) {
     if (!tenant.pages.includes('/')) continue
+    // Its home shows apps: there is no infrastructure or invoice illustration.
+    if (tenant.home_template === 'apps-catalog') continue
     const res = await getWithHost(`${BASE}/`, tenant.domain)
     expect(res.status).toBe(200)
     if (res.body.includes('data-infrastructure-home')) {

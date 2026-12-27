@@ -200,7 +200,7 @@ function tenantsBySlug(mod: SiteTenantsModule): { platform: SiteTenant; clinic: 
   const all = mod.repoTenants()
   // Floor: an enumeration that came back empty makes every loop below pass over
   // nothing at all, which is the vacuous green this whole epic is about.
-  expect(all.length, 'the repo manifest enumerated no tenants — broken probe').toBe(2)
+  expect(all.length, 'the repo manifest enumerated no tenants — broken probe').toBe(3)
   const platform = all.find((t) => t.slug === 'oneplatform')
   const clinic = all.find((t) => t.slug === 'clinicas')
   expect(platform, 'the oneplatform tenant is missing from the repo manifest').toBeTruthy()

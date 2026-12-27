@@ -1,0 +1,54 @@
+---
+import AppsLayout from '@layouts/AppsLayout.astro'
+import Cubierta from '@components/apps/Cubierta.astro'
+import Icono from '@components/apps/Icono.astro'
+import Pieza from '@components/apps/Pieza.astro'
+import Preguntas from '@components/apps/Preguntas.astro'
+import sitio from '../../data/apps/sitio.json'
+import textos from '../../data/apps/textos.json'
+import { catalogo, estiloDeTema, fichaDe } from '@lib/apps-catalog'
+
+const primera = catalogo[0]!
+const resto = catalogo.slice(1)
+const varias = resto.length > 0
+const vecinas = varias ? resto.slice(0, 4) : primera.piezas
+const [arriba, abajo] = sitio.portada.titulo
+const libros = fichaDe(primera).libros
+const categorias = [...new Set(catalogo.map((a) => a.categoria))]
+const { trato, venta } = sitio
+---
+<AppsLayout titulo="One Platform Apps: apps en español" descripcion={textos.descripcion} ruta="/">
+  <section class:list={['intro', { abraza: !varias }]}><div class="wrap">
+    <div class="headline"><h1>{arriba} <span>{abajo}</span></h1><p>{varias ? sitio.portada.varias : sitio.portada.una}</p>
+      {varias ? <a class="pill" href="#apps">Ver las apps <Icono nombre="down" /></a> : <a class="pill" href={`/${primera.slug}/`}>Conocer {primera.nombre} <Icono nombre="right" /></a>}</div>
+    <div class={`art n${vecinas.length + 1}`} aria-hidden="true"><Pieza icono={primera.icono} color={primera.color} clase="mayor" />{vecinas.map((v, i) => <Pieza icono={v.icono} color={v.color} clase={`v${i + 1}`} />)}</div>
+  </div></section>
+
+  <section class="wrap catalogo" id="apps">
+    {varias
+      ? <div class="cabeza"><h2>Nuestras apps</h2><div class="filtros" role="group" aria-label={textos.filtrar}><button type="button" aria-pressed="true" data-filtro="">Todas</button>{categorias.map((c) => <button type="button" aria-pressed="false" data-filtro={c}>{c}</button>)}</div><p class="cuenta" role="status">{catalogo.length} apps</p></div>
+      : <h2 class="oculto">Nuestras apps</h2>}
+    <article class="banda" style={estiloDeTema(primera)} data-categoria={primera.categoria}>
+      <div class="copy"><h3>{primera.nombre}</h3><p>{primera.frase}</p><div class="acciones"><a class="pill" href={`/${primera.slug}/`}>Conocer la app <Icono nombre="right" /></a><span class="estado">{primera.estado}</span></div></div>
+      {libros ? <div class="books" aria-hidden="true">{[1, 0, 2].map((i) => <Cubierta libro={libros[i]!} />)}</div> : <div class="solo" aria-hidden="true"><Pieza icono={primera.icono} color={primera.color} /></div>}
+    </article>
+    {varias && <ul class="rejilla">{resto.map((a) => <li class="tarjeta" style={`--c:${a.color}`} data-categoria={a.categoria}><div class="escena"><Pieza icono={a.icono} color={a.color} /></div><div class="datos"><h3><a href={`/${a.slug}/`}>{a.nombre}</a></h3><p>{a.frase}</p><small>{a.categoria}</small></div></li>)}</ul>}
+  </section>
+
+  <section class="wrap trato" id="trato"><h2>{trato.titulo}</h2><ul>{trato.puntos.map(([titulo, texto, href, enlace]) => <li><h3>{titulo}</h3><p>{texto}</p><a href={href}>{enlace}</a></li>)}</ul></section>
+
+  <section class="wrap split" id="preguntas"><h2>Preguntas frecuentes</h2><Preguntas lista={sitio.preguntas} /></section>
+
+  <section id="vender" class="wrap vender"><div><h2>{venta.titulo}</h2><p>{venta.texto}</p><button class="pill" id="pitch" type="button">Preparar propuesta</button></div>
+    <div class="revision"><h3>{venta.lista}</h3><ul>{venta.puntos.map(([titulo, texto]) => <li><strong>{titulo}</strong> {texto}</li>)}</ul></div></section>
+  <dialog class="cajon" aria-labelledby="pitch-title"><form novalidate>
+    <header><h2 id="pitch-title">Tu propuesta</h2><button class="close" type="button" aria-label="Cerrar"><Icono nombre="close" /></button></header>
+    <div class="campos"><p>Llena lo que sepas y copia el mensaje. Nada se guarda ni se envía desde aquí.</p>
+      <label for="f-app">Nombre de la app</label><input id="f-app" name="app" autocomplete="off" required aria-describedby="e-app" /><p class="error" id="e-app" hidden>Escribe el nombre de la app para copiar el mensaje.</p>
+      <label for="f-uso">¿Para qué sirve?</label><input id="f-uso" name="uso" autocomplete="off" />
+      <div class="par"><div><label for="f-gente">Personas al mes</label><select id="f-gente" name="gente"><option value="">Elegir</option><option>Menos de 1,000</option><option>1,000 a 10,000</option><option>10,000 a 100,000</option><option>Más de 100,000</option></select></div>
+        <div><label for="f-ingreso">Ingresos al mes</label><input id="f-ingreso" name="ingreso" autocomplete="off" placeholder={textos.monto} /></div></div>
+      <label for="f-motivo">¿Por qué quieres venderla?</label><textarea id="f-motivo" name="motivo" rows="2"></textarea>
+      <label for="draft">Tu mensaje</label><textarea id="draft" rows="7" readonly></textarea></div>
+    <footer><button class="pill" type="submit">Copiar mensaje <Icono nombre="copy" /></button><p role="status"></p><small>Pégalo en un correo para apps@1platform.pro.</small></footer></form></dialog>
+</AppsLayout>
