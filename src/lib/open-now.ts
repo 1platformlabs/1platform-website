@@ -9,10 +9,14 @@ const WEEK: readonly Day[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
 function clockIn(zone: string, now: Date): { day: number; time: string } | null {
   try {
-    const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now)
+    // The date in that zone, in Latin digits whatever the browser's language is; the weekday comes from it.
+    const parts = new Intl.DateTimeFormat([], {
+      timeZone: zone, calendar: 'gregory', numberingSystem: 'latn', hourCycle: 'h23',
+      year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
+    }).formatToParts(now)
     const of = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
-    const day = WEEK.indexOf(of('weekday').toLowerCase() as Day)
-    return day < 0 ? null : { day, time: `${of('hour')}:${of('minute')}` }
+    const day = new Date(Date.UTC(Number(of('year')), Number(of('month')) - 1, Number(of('day')))).getUTCDay()
+    return { day, time: `${of('hour').padStart(2, '0')}:${of('minute').padStart(2, '0')}` }
   } catch {
     return null // a zone this browser does not know
   }

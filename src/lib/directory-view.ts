@@ -68,9 +68,9 @@ export function mapUrl(l: Pick<Listing, 'name' | 'address' | 'city' | 'state' | 
 }
 
 /** 340 → «350 m», 1240 → «1.2 km». Rounded: it is a straight line, not a route. */
-export function readableDistance(metres: number, locale: string): string {
+export function readableDistance(metres: number): string {
   if (metres < 975) return `${Math.max(50, Math.round(metres / 50) * 50)} m`
-  return `${new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-MX', { maximumFractionDigits: 1 }).format(metres / 1000)} km`
+  return `${Math.round(metres / 100) / 10} km`
 }
 
 /** What a reader sees of an address: its host. */

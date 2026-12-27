@@ -21,7 +21,7 @@ const phone = listing.phones[0];
   {names.length > 0 && <p class="listing-kind">{names.join(' · ')}</p>}
   <Heading><a href={listingPath(base, listing)}>{listing.name}</a></Heading>
   <OpenNow listing={listing} />
-  {listing.distanceM !== null && <p class="listing-distance">{s.distanceAway(readableDistance(listing.distanceM, Astro.locals.locale))}</p>}
+  {listing.distanceM !== null && <p class="listing-distance">{s.distanceAway(readableDistance(listing.distanceM))}</p>}
   <dl>
     <div><dt>{s.addressLabel}</dt><dd>{listing.address ?? <span class="unconfirmed">{s.unconfirmed}</span>}<br />{listing.city.name}, {listing.state.name}</dd></div>
     {phone || !listing.whatsapp ? (

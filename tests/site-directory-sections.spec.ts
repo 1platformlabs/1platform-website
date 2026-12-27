@@ -52,7 +52,7 @@ test('open now: by the clock of the place, and nothing when it is not known', ()
 });
 
 test('distances and Mexican phones read as people write them', () => {
-  expect([340, 1240, 12_000].map((m) => readableDistance(m, 'es'))).toEqual(['350 m', '1.2 km', '12 km']);
+  expect([340, 1240, 12_000].map((m) => readableDistance(m))).toEqual(['350 m', '1.2 km', '12 km']);
   expect(['+523312345678', '+525512345678', '+526861234567', '+524421234567'].map(readablePhone)).toEqual([
     '+52 33 1234 5678', '+52 55 1234 5678', '+52 686 123 4567', '+52 442 123 4567',
   ]);

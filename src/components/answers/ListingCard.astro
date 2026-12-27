@@ -23,7 +23,7 @@ const map = mapUrl({ ...listing, lat: null, lng: null });
     {names.length > 0 && <p class="an-kind">{names.join(' · ')}</p>}
     <Heading><a href={listingPath(base, listing)}>{listing.name}</a></Heading>
     <OpenNow listing={listing} />
-    {listing.distanceM !== null && <p class="listing-distance">{s.distanceAway(readableDistance(listing.distanceM, Astro.locals.locale))}</p>}
+    {listing.distanceM !== null && <p class="listing-distance">{s.distanceAway(readableDistance(listing.distanceM))}</p>}
     <p><Icon name="pin" size={18} /><span>{listing.address ?? <span class="unconfirmed">{s.addressLabel}: {s.unconfirmed}</span>}<br />{listing.city.name}, {listing.state.name}</span></p>
     <p><Icon name="clock" size={18} /><span>{hours.length === 0 ? <span class="unconfirmed">{s.hoursUnknown}</span> : hours.map((row) => (
       <span class="an-when"><b>{row.from === row.to ? s.days[row.from] : s.dayRange(s.days[row.from], s.days[row.to], DAYS.indexOf(row.to) - DAYS.indexOf(row.from) === 1)}</b> {row.spans.map((x, i) => <>{i > 0 && ', '}<span class="an-span">{x.allDay ? s.allDay : `${x.opens}–${x.closes}`}</span></>)}</span>
