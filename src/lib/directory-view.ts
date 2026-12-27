@@ -1,10 +1,6 @@
 /**
  * What the directory pages compute from a listing: addresses, links, opening hours, dates
- * and structured data. Pure — no I/O, no clock.
- *
- * There is deliberately no «open now»: it needs the time zone of each business, which no
- * source gives, and a country may have several. A wrong «open» sends someone to a closed
- * clinic, so the page shows the hours and says nothing it cannot know.
+ * and structured data. Pure — no I/O, no clock: «open now» is `open-now.ts`, in the browser.
  */
 import { addSegment, categorySegment, type DirectoryRoute } from './module-routes'
 import { DAYS, INDEXABLE_FROM, type Day, type Hours, type Listing, type ListingCard } from './site-directory'
@@ -42,13 +38,17 @@ export const capitalise = (words: string): string => words.charAt(0).toLocaleUpp
 // ── links ───────────────────────────────────────────────────────────────────
 /** Country codes this can group for reading; any other number is shown as it is stored. */
 const GROUPS: Record<string, number[]> = {
-  '1': [3, 3, 4], '34': [3, 3, 3], '52': [2, 4, 4], '57': [3, 3, 4],
+  '1': [3, 3, 4], '34': [3, 3, 3], '52': [3, 3, 4], '57': [3, 3, 4],
   '502': [4, 4], '503': [4, 4], '504': [4, 4], '505': [4, 4], '506': [4, 4], '507': [4, 4],
 }
 
+/** Mexico: only these area codes have two digits; the rest have three. */
+const MX_SHORT_AREA = /^52(?:33|55|56|81)/
+
 export function readablePhone(phone: string): string {
   const digits = phone.slice(1)
-  for (const [code, groups] of Object.entries(GROUPS)) {
+  for (const [code, usual] of Object.entries(GROUPS)) {
+    const groups = MX_SHORT_AREA.test(digits) && code === '52' ? [2, 4, 4] : usual
     if (!digits.startsWith(code) || digits.length !== code.length + groups.reduce((a, b) => a + b, 0)) continue
     let at = code.length
     return [`+${code}`, ...groups.map((n) => digits.slice(at, (at += n)))].join(' ')
@@ -65,6 +65,12 @@ export function mapUrl(l: Pick<Listing, 'name' | 'address' | 'city' | 'state' | 
     : l.address ? [l.name, l.address, l.city.name, l.state.name].join(', ')
     : null
   return query && `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query })}`
+}
+
+/** 340 → «350 m», 1240 → «1.2 km». Rounded: it is a straight line, not a route. */
+export function readableDistance(metres: number): string {
+  if (metres < 975) return `${Math.max(50, Math.round(metres / 50) * 50)} m`
+  return `${Math.round(metres / 100) / 10} km`
 }
 
 /** What a reader sees of an address: its host. */
