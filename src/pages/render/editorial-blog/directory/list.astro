@@ -7,6 +7,8 @@ import Chips from '@components/editorial/directory/Chips.astro';
 import AskToAdd from '@components/editorial/directory/AskToAdd.astro';
 import Crumbs from '@components/editorial/directory/Crumbs.astro';
 import AnswersCard from '@components/answers/ListingCard.astro';
+import OpenFilter from '@components/editorial/directory/OpenFilter.astro';
+import OpenNowScript from '@components/editorial/directory/OpenNowScript.astro';
 import MagazineCard from '@components/editorial/directory/ListingCard.astro';
 import Pager from '@components/editorial/directory/Pager.astro';
 import SearchForm from '@components/editorial/directory/SearchForm.astro';
@@ -65,6 +67,7 @@ const answers = ListingCard === AnswersCard;
 const origin = siteOrigin(Astro.locals);
 const canonicalQuery = page > 1 ? `?page=${page}` : '';
 const listTitle = `${heading}${page > 1 ? ` · ${s.pageN(page)}` : ''}`;
+const openNow = summary.outcome === 'resolved' && summary.value.sections.includes('open_now');
 const indexable = !failed && isIndexableList(list?.completeTotal ?? 0, page);
 ---
 
@@ -91,9 +94,11 @@ const indexable = !failed && isIndexableList(list?.completeTotal ?? 0, page);
           <Chips label={s.citiesIn(state.name)} items={cities.map((c) => ({ name: c.name, count: c.count, path: to({ kind: 'city', state: state.slug, city: c.slug }) }))} />
         )}
         {city && page === 1 && <Chips label={list.category ? s.otherCategories : s.categoriesIn(city.name)} items={categories} />}
-        <section class="listing-grid" aria-label={heading}>
+        {openNow && <OpenFilter />}
+        <section class="listing-grid" aria-label={heading} data-open-list>
           {list.items.map((item) => <ListingCard listing={item} base={base} categoryName={names} headingLevel="h2" />)}
         </section>
+        {openNow && <OpenNowScript />}
         <Pager page={page} pages={list.pages} path={path} />
         <SearchForm base={base} plural={module?.plural ?? ''} />
         <AskToAdd base={base} singular={module?.singular ?? ''} />

@@ -1,6 +1,7 @@
 ---
 /** One listing in a list. What is missing is said, never left out (SCM-07 CA-2). */
-import { listingPath, readablePhone, whatsappUrl } from '@lib/directory-view';
+import OpenNow from '@components/editorial/directory/OpenNow.astro';
+import { listingPath, readableDistance, readablePhone, whatsappUrl } from '@lib/directory-view';
 import type { ListingCard } from '@lib/site-directory';
 import { editorialStrings } from '@i18n/editorial';
 
@@ -19,6 +20,8 @@ const phone = listing.phones[0];
 <article class="listing-card" data-listing={listing.slug} data-quality={listing.complete ? 'complete' : 'partial'}>
   {names.length > 0 && <p class="listing-kind">{names.join(' · ')}</p>}
   <Heading><a href={listingPath(base, listing)}>{listing.name}</a></Heading>
+  <OpenNow listing={listing} />
+  {listing.distanceM !== null && <p class="listing-distance">{s.distanceAway(readableDistance(listing.distanceM, Astro.locals.locale))}</p>}
   <dl>
     <div><dt>{s.addressLabel}</dt><dd>{listing.address ?? <span class="unconfirmed">{s.unconfirmed}</span>}<br />{listing.city.name}, {listing.state.name}</dd></div>
     {phone || !listing.whatsapp ? (

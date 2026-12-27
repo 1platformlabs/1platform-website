@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Directory listings show WhatsApp numbers as people write them, lists such as services or insurers with bullets, and each fact with its source. Each site can also switch on, separately, «Open now» with a filter in its lists, quick answers made only of facts the page already cites, and the straight-line distance to nearby options. All three are off until the owner asks for them, and need the Core that serves `sections`.
+
 - A new Blanco directory invites its first listing on the home page until there is something to search. A clinic can keep its generic business schema and still use the clinic artwork. Directory forms take keyboard users to the result with or without JavaScript. Listing requests catch an invalid website or email before submission.
 
 - The Blanco directory home puts search and links to up to three cities next to the opening photograph. Compact category links show listing counts, with state and city links beside the map. These use the same directory data and work without JavaScript.

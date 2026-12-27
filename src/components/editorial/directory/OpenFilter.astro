@@ -1,0 +1,10 @@
+---
+/** Leaves on screen the listings of THIS page that are open now. `OpenNow` works it. */
+import { editorialStrings } from '@i18n/editorial';
+const s = editorialStrings(Astro.locals.locale);
+---
+
+<div class="open-filter" data-open-filter hidden>
+  <button class="button button-quiet" type="button" aria-pressed="false">{s.onlyOpenNow}</button>
+  <p role="status" data-text={s.openOnPage}></p>
+</div>

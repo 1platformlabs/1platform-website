@@ -15,6 +15,8 @@ export interface FakeListing {
   faq: { question: string; answer: string }[];
   facts: Record<string, { source_id: string; checked_at: string }>;
   photo?: { url: string; alt: string | null } | null;
+  timezone?: string | null;
+  distance_m?: number;
   quality: 'complete' | 'partial' | 'basic'; status: 'draft' | 'published' | 'hidden'; updated_at: string;
 }
 
@@ -23,6 +25,7 @@ export interface FakeDirectory {
   fields: { key: string; label: string; type: 'text' | 'boolean' | 'list' }[];
   categories: { id: string; name: string }[];
   sources: { id: string; name: string; url: string | null; note: string | null }[];
+  sections?: string[];
   listings: FakeListing[];
   /** Every read that reached this fake, as `path?query`. */
   reads?: string[];
@@ -74,6 +77,7 @@ export function projectModules(modules: FakeModules | undefined, locale: string)
 const card = (l: FakeListing) => ({
   slug: l.slug, name: l.name, state: l.state, city: l.city, categories: l.categories, address: l.address,
   phones: l.phones, whatsapp: l.whatsapp, quality: l.quality, hours: l.hours, ...(l.photo && { photo: l.photo }),
+  ...(l.timezone !== undefined && { timezone: l.timezone }), ...(l.distance_m !== undefined && { distance_m: l.distance_m }),
 });
 
 function group<T extends { slug: string; name: string }>(items: FakeListing[], of: (l: FakeListing) => T) {
@@ -133,7 +137,7 @@ function directoryAnswer(d: FakeDirectory, path: string, query: URLSearchParams,
     return {
       status: 200,
       data: {
-        base: d.base, singular: d.singular, plural: d.plural, schema_type: d.schema_type, fields: d.fields, sources: d.sources,
+        base: d.base, singular: d.singular, plural: d.plural, schema_type: d.schema_type, fields: d.fields, sources: d.sources, ...(d.sections && { sections: d.sections }),
         categories: categoryCounts(d, all),
         states: group(all, (l) => l.state).map((s) => ({
           slug: s.slug, name: s.name, count: s.items.length, complete: complete(s.items),

@@ -9,6 +9,8 @@ import Crumbs from '@components/editorial/directory/Crumbs.astro';
 import CountryMap from '@components/answers/CountryMap.astro';
 import AnswersCard from '@components/answers/ListingCard.astro';
 import MagazineCard from '@components/editorial/directory/ListingCard.astro';
+import OpenFilter from '@components/editorial/directory/OpenFilter.astro';
+import OpenNowScript from '@components/editorial/directory/OpenNowScript.astro';
 import Pager from '@components/editorial/directory/Pager.astro';
 import Places from '@components/editorial/directory/Places.astro';
 import SearchForm from '@components/editorial/directory/SearchForm.astro';
@@ -72,7 +74,9 @@ const indexable = !failed && !q && isIndexableList(directory?.indexableCount ?? 
             <h2 id="dir-results" class="directory-count" aria-live="polite">{searchable ? s.amount(results?.total ?? 0, module?.singular ?? '', plural) : s.directoryShortQuery}</h2>
             {results && results.items.length > 0 ? (
               <>
-                <div class="listing-grid">{results.items.map((item) => <ListingCard listing={item} base={base} categoryName={names} />)}</div>
+                {directory.sections.includes('open_now') && <OpenFilter />}
+                <div class="listing-grid" data-open-list>{results.items.map((item) => <ListingCard listing={item} base={base} categoryName={names} />)}</div>
+                {directory.sections.includes('open_now') && <OpenNowScript />}
                 <Pager page={page} pages={results.pages} path={path} q={q} />
               </>
             ) : searchable && (

@@ -1,0 +1,15 @@
+---
+/** «Open now», worked out by the reader's browser: this page is a copy up to minutes old.
+ * `OpenNowScript` fills it in, on the pages that carry it;
+ * without a time zone, without hours, or without a script, it is not there. */
+import type { ListingCard } from '@lib/site-directory';
+import { editorialStrings } from '@i18n/editorial';
+interface Props { listing: Pick<ListingCard, 'hours' | 'timezone'> }
+const { listing } = Astro.props;
+const s = editorialStrings(Astro.locals.locale);
+const hours = listing.hours.filter((h) => h.label === null);
+---
+
+{listing.timezone && hours.length > 0 && (
+  <p class="open-now" data-open-now={listing.timezone} data-hours={JSON.stringify(hours)} data-open={s.openNow} data-closed={s.closedNow} hidden></p>
+)}

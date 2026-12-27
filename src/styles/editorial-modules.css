@@ -323,6 +323,53 @@
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+.open-now,
+.an-card .open-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.open-now::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.open-now[data-state='open']::before {
+  background: currentColor;
+}
+.listing-distance {
+  font-size: 14px;
+}
+.open-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+.open-filter p {
+  margin: 0;
+}
+.open-filter .button[aria-pressed='false'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.listing-bullets {
+  max-width: 68ch;
+  margin: 0;
+  padding-left: 22px;
+  list-style: disc;
+}
+.listing-bullets li {
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
 .listing-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

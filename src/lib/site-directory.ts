@@ -58,6 +58,10 @@ export interface ListingCard {
   whatsapp: string | null
   complete: boolean
   hours: Hours[]
+  /** Of the place itself; `null` = not known, or the site does not say what is open now. */
+  timezone: string | null
+  /** Metres in a straight line from the listing it is a neighbour of. */
+  distanceM: number | null
   /** Sent by the owner; `null` = none, and never a stand-in presented as the place. */
   photo: { url: string; alt: string } | null
 }
@@ -73,6 +77,9 @@ export interface Listing extends ListingCard {
 export interface DirectoryField { key: string; label: string; type: 'text' | 'boolean' | 'list' }
 export interface DirectorySource { id: string; name: string; url: string | null; note: string | null }
 export type State = Place & Counted & { cities: (Place & Counted)[] }
+/** Optional parts of the pages, switched on by the owner of each site. */
+export type DirectorySection = 'open_now' | 'quick_answers' | 'distance'
+const SECTIONS: readonly DirectorySection[] = ['open_now', 'quick_answers', 'distance']
 export interface DirectorySummary {
   base: string
   singular: string
@@ -81,6 +88,7 @@ export interface DirectorySummary {
   fields: DirectoryField[]
   categories: Category[]
   sources: DirectorySource[]
+  sections: DirectorySection[]
   states: State[]
   total: number
   indexableCount: number
@@ -155,6 +163,8 @@ function card(value: unknown): ListingCard | null {
     whatsapp: phone(raw.whatsapp),
     complete: raw.quality === 'complete',
     hours: hours(raw.hours),
+    timezone: text(raw.timezone),
+    distanceM: typeof raw.distance_m === 'number' && raw.distance_m >= 0 && Number.isFinite(raw.distance_m) ? raw.distance_m : null,
     photo: photo(raw.photo, name),
   }
 }
@@ -184,6 +194,7 @@ function summary(value: unknown): DirectorySummary {
       const name = text(s.name)
       return isSlug(s.id) && name ? [{ id: s.id, name, url: outboundUrl(s.url), note: text(s.note) }] : []
     }),
+    sections: SECTIONS.filter((section) => list(raw.sections).includes(section)),
     states: list(raw.states).flatMap((item) => {
       const state = place(item)
       if (!state) return []
