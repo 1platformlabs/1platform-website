@@ -9,8 +9,9 @@ import { defineMessages } from '@i18n/ui';
  *  - Courier mode answers 503 "while no courier service is configured FOR THE
  *    TENANT" — it is a per-workspace credential, not a missing partner. Copy
  *    says "enabled per workspace", never "coming soon".
- *  - `fee` on a shipment is "an informative reference — nothing is charged or
- *    debited". Copy must not imply the platform bills the delivery.
+ *  - `fee` on a shipment is an informative reference and is never charged. A
+ *    workspace with courier settlement switched on pays the courier QUOTE from
+ *    its balance at dispatch. Copy must not mix the two.
  *  - Public tracking returns strictly LESS than the shipment carries: no
  *    street, no phone, no coordinates, no price, no courier identity, and only
  *    the recipient's first name. That restraint is the selling point, so it is
@@ -87,7 +88,7 @@ export default defineMessages({
     'solutions-deliveries.courier.caveat':
       'Quoting is not a fourth thing you always do. It exists only in courier mode, it needs coordinates at both ends, and until your workspace has a delivery service configured those endpoints say so plainly instead of guessing a price.',
     'solutions-deliveries.courier.fee':
-      'The fee recorded on a shipment is a reference for your own books. One Platform neither debits it nor charges it.',
+      'The informative fee recorded on a shipment is a reference for your own books and is not charged. Separately, a workspace can have courier shipping taken from its balance when the shipment is dispatched.',
 
     'solutions-deliveries.whatItReplaces.eyebrow': 'What it replaces',
     'solutions-deliveries.whatItReplaces.lead': 'The parts you were holding together by hand.',
@@ -182,7 +183,7 @@ export default defineMessages({
     'solutions-deliveries.courier.caveat':
       'Cotizar no es un cuarto paso que hagas siempre. Existe sólo en modo mensajería, necesita coordenadas en los dos extremos, y mientras tu espacio de trabajo no tenga un servicio de reparto configurado esos endpoints lo dicen con todas las letras en vez de inventar un precio.',
     'solutions-deliveries.courier.fee':
-      'La tarifa que queda registrada en un envío es una referencia para tus propios libros. One Platform ni la debita ni la cobra.',
+      'La tarifa informativa que queda registrada en un envío es una referencia para tus propios libros y no se cobra. Aparte, un espacio de trabajo puede cobrar de su saldo el envío por mensajería al despacharlo.',
 
     'solutions-deliveries.whatItReplaces.eyebrow': 'Qué reemplaza',
     'solutions-deliveries.whatItReplaces.lead': 'Las piezas que venías sosteniendo a mano.',
