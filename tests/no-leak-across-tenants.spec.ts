@@ -154,7 +154,9 @@ test('no tenant serves another tenant’s domain', async () => {
     const res = await getWithHost(BASE + page.url, page.host)
     expectPublishedResponse(res, page)
     scanned += 1
-    const body = res.body.toLowerCase()
+    // The apps catalogue belongs to the platform's owner: its public mailbox is
+    // theirs too. The address only, never a link to the other site.
+    const body = res.body.toLowerCase().replaceAll('apps@1platform.pro', '')
     for (const domain of others) {
       if (body.includes(domain)) leaks.push(`${page.host}${page.url} contains ${domain}`)
     }

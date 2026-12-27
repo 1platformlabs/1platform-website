@@ -1,3 +1,5 @@
+import { once } from 'node:events'
+import { createServer, type AddressInfo } from 'node:net'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { request } from 'node:http'
@@ -58,6 +60,16 @@ async function waitUntilUp(port: number): Promise<void> {
   throw new Error(`server on ${port} did not come up`)
 }
 
+/** Fixed ports collide with whatever else runs on the machine, so the system picks a free one. */
+async function freePort(): Promise<number> {
+  const probe = createServer().listen(0, '127.0.0.1')
+  await once(probe, 'listening')
+  const { port } = probe.address() as AddressInfo
+  probe.close()
+  await once(probe, 'close')
+  return port
+}
+
 async function serve(port: number, gitSha: string | undefined): Promise<ChildProcess> {
   const env: NodeJS.ProcessEnv = { ...process.env, HOST: '127.0.0.1', PORT: String(port), SITE_MANIFEST_SOURCE: 'repo' }
   if (gitSha === undefined) delete env.GIT_SHA
@@ -72,18 +84,19 @@ test.describe('against the built server', () => {
   // The webServer of the config has already built `dist/` before any test runs.
   test.skip(!existsSync(ENTRY), 'needs `npm run build` (the suite webServer does it)')
 
-  const cases: { name: string; sha: string | undefined; expected: string | null; port: number }[] = [
-    { name: 'a deploy tag is served verbatim', sha: 'abc123', expected: 'abc123', port: 4471 },
-    { name: 'an EMPTY value (what compose ships when unset) is null', sha: '', expected: null, port: 4472 },
-    { name: 'a malformed value is null, never echoed', sha: 'a b', expected: null, port: 4473 },
-    { name: 'an absent variable is null', sha: undefined, expected: null, port: 4474 },
+  const cases: { name: string; sha: string | undefined; expected: string | null }[] = [
+    { name: 'a deploy tag is served verbatim', sha: 'abc123', expected: 'abc123' },
+    { name: 'an EMPTY value (what compose ships when unset) is null', sha: '', expected: null },
+    { name: 'a malformed value is null, never echoed', sha: 'a b', expected: null },
+    { name: 'an absent variable is null', sha: undefined, expected: null },
   ]
 
   for (const c of cases) {
     test(c.name, async () => {
-      const child = await serve(c.port, c.sha)
+      const port = await freePort()
+      const child = await serve(port, c.sha)
       try {
-        const reply = await get(c.port, '/api/health/', UNKNOWN_HOST)
+        const reply = await get(port, '/api/health/', UNKNOWN_HOST)
         expect(reply.status).toBe(200)
         expect(reply.headers['location']).toBeUndefined()
         expect(String(reply.headers['cache-control'])).toBe('no-store')
@@ -97,12 +110,13 @@ test.describe('against the built server', () => {
   }
 
   test('it answers for a host that resolves to NO tenant — the middleware lets it through first', async () => {
-    const child = await serve(4475, 'v9.9.9')
+    const port = await freePort()
+    const child = await serve(port, 'v9.9.9')
     try {
       // Control: the same unknown host on a real page is the tenant 404.
-      const page = await get(4475, '/', UNKNOWN_HOST)
+      const page = await get(port, '/', UNKNOWN_HOST)
       expect(page.status).toBe(404)
-      const health = await get(4475, '/api/health/', UNKNOWN_HOST)
+      const health = await get(port, '/api/health/', UNKNOWN_HOST)
       expect(health.status).toBe(200)
       expect(JSON.parse(health.body).version).toBe('v9.9.9')
     } finally {
@@ -111,9 +125,10 @@ test.describe('against the built server', () => {
   })
 
   test('the adapter alone redirects the suffix-less path — that is why nginx has its own location', async () => {
-    const child = await serve(4476, 'abc123')
+    const port = await freePort()
+    const child = await serve(port, 'abc123')
     try {
-      const reply = await get(4476, '/api/health', UNKNOWN_HOST)
+      const reply = await get(port, '/api/health', UNKNOWN_HOST)
       expect(reply.status).toBe(301)
       expect(reply.headers['location']).toBe('/api/health/')
     } finally {

@@ -1,0 +1,7 @@
+---
+import { arte } from '@lib/apps-art'
+import type { Libro } from '@lib/apps-catalog'
+interface Props { libro: Libro; clase?: string }
+const { libro, clase = '' } = Astro.props
+---
+<span class:list={['cover', clase]} style={`--tinta:${libro.tinta};background-image:url("${arte(`cubiertas/${libro.id}.svg`)}")`}><b class:list={[{ largo: libro.titulo.length > 19 }]}>{libro.titulo}</b><i>{libro.autor}</i></span>

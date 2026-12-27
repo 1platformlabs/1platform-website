@@ -1,0 +1,67 @@
+---
+import AppsLayout from '@layouts/AppsLayout.astro'
+import Cubierta from '@components/apps/Cubierta.astro'
+import Icono from '@components/apps/Icono.astro'
+import Pieza from '@components/apps/Pieza.astro'
+import Preguntas from '@components/apps/Preguntas.astro'
+import textos from '../../data/apps/textos.json'
+import { conPendientes, fichaDe, obrasDe, type App } from '@lib/apps-catalog'
+
+interface Props { app: App }
+const { app } = Astro.props
+const c = fichaDe(app)
+const { libros, muestras, demo, estante, ventajas, gratis } = c
+const obras = obrasDe(app)
+const elegibles = libros?.filter((x) => muestras?.[x.id]) ?? []
+const uno = elegibles[0]
+const datos = Object.fromEntries(elegibles.map((x) => [x.id, { titulo: x.titulo, fondo: x.fondo, capitulo: muestras![x.id]![0], texto: muestras![x.id]![1] }]))
+const abierto = uno && datos[uno.id]
+const cifras = estante?.texto.replace('{obras}', String(obras.length)).replace('{autores}', String(new Set(obras.map((o) => o.autor)).size))
+const VELOCIDADES = ['0.75×', '1×', '1.25×', '1.5×', '2×']
+---
+<AppsLayout titulo={`${app.nombre}: ${c.titulo ?? app.frase}`} descripcion={app.frase} ruta={`/${app.slug}/`} app={app}>
+  <section class="portico"><div class="wrap"><div class="copy">
+    <p class="ident"><Pieza icono={app.icono} color={app.color} />{app.nombre}</p>
+    <h1>{c.titulo ?? app.frase}</h1><p>{c.intro ?? app.frase}</p>
+    <div class="acciones">{demo && <a class="pill" href="#demo">Probar la demo <Icono nombre="down" /></a>}<span class="estado">{app.estado}</span></div></div>
+    <div class="escaparate" aria-hidden="true">
+      {libros ? <>
+        <Cubierta libro={libros[1]!} clase="f1" /><Cubierta libro={libros[2]!} clase="f2" />
+        <div class="tel vista"><div class="pantalla"><div class="lib"><b class="lib-t">{app.nombre}</b><span class="lib-s">Sigue leyendo</span>
+          <div class="lib-ahora"><Cubierta libro={libros[0]!} /><div><b>{libros[0]!.titulo}</b><i>{libros[0]!.autor}</i><u><s></s></u></div></div>
+          <span class="lib-s">Para empezar</span><div class="lib-r">{libros.slice(1, 7).map((x) => <Cubierta libro={x} />)}</div></div></div></div>
+      </> : <Pieza icono={app.icono} color={app.color} clase="grande" />}
+    </div></div></section>
+
+  {demo && uno && abierto && <section class="demo" id="demo" style={`--libro:${uno.fondo}`}><div class="wrap">
+    <div class="guia"><h2>{demo.titulo}</h2><p>{demo.texto}</p>
+      <fieldset><legend>Elige un libro</legend><div class="elige">{elegibles.map((x) => <label><input type="radio" name="libro" value={x.id} checked={x === uno} /><Cubierta libro={x} /><span>{x.titulo}</span></label>)}</div></fieldset>
+      <p class="aclara">{demo.nota}</p></div>
+    <div class="tel viva"><div class="pantalla"><div class="lector" data-tema="claro" data-modo="leer">
+      <div class="lector-top"><b id="d-titulo">{uno.titulo}</b><button type="button" id="d-ajustes" aria-expanded="false" aria-controls="ajustes" aria-label={textos.letraYFondo}>Aa</button></div>
+      <div id="ajustes" class="ajustes" hidden><div role="group" aria-label={textos.tamano}><button type="button" data-letra="-1" aria-label={textos.menor}>{textos.letraMenos}</button><button type="button" data-letra="1" aria-label={textos.mayor}>{textos.letraMas}</button></div>
+        <div role="group" aria-label="Fondo"><button type="button" data-fondo="claro" aria-pressed="true">Claro</button><button type="button" data-fondo="sepia" aria-pressed="false">Sepia</button><button type="button" data-fondo="noche" aria-pressed="false">Noche</button></div></div>
+      <div class="hoja" id="d-leer" tabindex="0" role="region" aria-label={textos.muestra}><span id="d-capitulo">{abierto.capitulo}</span><p id="d-texto">{abierto.texto}</p></div>
+      <div class="sonido" id="d-escuchar" hidden><div id="d-cubierta"><Cubierta libro={uno} /></div><span id="d-capitulo2">{abierto.capitulo}</span>
+        <input type="range" id="d-tiempo" min="0" max="60" step="1" value="0" aria-label={textos.avance} aria-valuetext="0:00 de 1:00" /><div class="reloj" aria-hidden="true"><span id="d-ahora">0:00</span><span>1:00</span></div>
+        <div class="mandos"><button type="button" data-salto="-15" aria-label={textos.retroceder}>{textos.atras}</button><button type="button" id="d-play" aria-label={textos.reproducir}><i></i></button><button type="button" data-salto="30" aria-label={textos.adelantar}>{textos.adelante}</button></div>
+        <button type="button" id="d-vel" aria-label={textos.velocidad}>1×</button></div>
+      <div class="modo" role="group" aria-label="Modo"><button type="button" data-modo="leer" aria-pressed="true"><Icono nombre="book" /> Leer</button><button type="button" data-modo="escuchar" aria-pressed="false"><Icono nombre="audio" /> Escuchar</button></div>
+    </div></div></div></div>
+    <script is:inline type="application/json" id="muestras" set:html={JSON.stringify(datos).replace(/</g, '\\u003c')} /></section>}
+
+  {estante && libros && <section class="wrap estante" id="libros"><div class="cabeza"><h2>{estante.titulo}</h2><p>{cifras} <a href={`/${app.slug}/derechos/`}>Ver la lista completa</a></p></div>
+    <div class="repisa" tabindex="0" role="region" aria-label={textos.candidatos}><ul>{libros.map((x) => <li><Cubierta libro={x} /><b>{x.titulo}</b><span>{x.autor}</span></li>)}</ul></div></section>}
+
+  {ventajas && <section class="wrap ventajas"><h2>{ventajas.titulo}</h2><div class="panel">
+    <div class="v-letra"><div><h3>{ventajas.letra[0]}</h3><p>{ventajas.letra[1]}</p></div><div class="fondos" aria-hidden="true"><span>Aa</span><span>Aa</span><span>Aa</span></div></div>
+    <div class="v-audio"><div><h3>{ventajas.audio[0]}</h3><p>{ventajas.audio[1]}</p></div><div class="velocidades" aria-hidden="true">{VELOCIDADES.map((v) => <span>{v}</span>)}</div></div>
+    <div class="v-lugar"><div><h3>{ventajas.lugar[0]}</h3><p>{ventajas.lugar[1]}</p></div><div class="marca-pag" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="v-senal"><div><h3>{ventajas.senal[0]}</h3><p>{ventajas.senal[1]}</p></div><div class="sin-senal" aria-hidden="true"><Icono nombre="signal" /></div></div></div></section>}
+
+  {gratis && <section class="gratis" id="gratis"><div class="wrap"><h2>{gratis.titulo}</h2><p set:html={conPendientes(gratis.texto)} /></div></section>}
+  {c.preguntas && <section class="wrap split"><h2>Antes de que salga</h2><Preguntas lista={c.preguntas} /></section>}
+</AppsLayout>
+<script>
+  import '@scripts/apps-ficha'
+</script>

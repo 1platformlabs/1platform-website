@@ -1,0 +1,290 @@
+{
+  "titulo": "Los clásicos, para leer o escuchar.",
+  "intro": "Clasilibros reúne libros y audiolibros en español. Es gratis y tiene anuncios.",
+  "libros": [
+    {
+      "id": "quijote",
+      "titulo": "Don Quijote",
+      "autor": "Miguel de Cervantes",
+      "tinta": "#4a2620",
+      "fondo": "#f3b562"
+    },
+    {
+      "id": "trafalgar",
+      "titulo": "Trafalgar",
+      "autor": "Benito Pérez Galdós",
+      "tinta": "#12304f",
+      "fondo": "#96dcee"
+    },
+    {
+      "id": "regenta",
+      "titulo": "La Regenta",
+      "autor": "Leopoldo Alas, «Clarín»",
+      "tinta": "#ffe3c2",
+      "fondo": "#e7a5a0"
+    },
+    {
+      "id": "comedia",
+      "titulo": "La Divina Comedia",
+      "autor": "Dante Alighieri",
+      "tinta": "#6d1d1d",
+      "fondo": "#f2e3c6"
+    },
+    {
+      "id": "fierro",
+      "titulo": "Martín Fierro",
+      "autor": "José Hernández",
+      "tinta": "#54301d",
+      "fondo": "#f6cf6d"
+    },
+    {
+      "id": "pepita",
+      "titulo": "Pepita Jiménez",
+      "autor": "Juan Valera",
+      "tinta": "#123f3f",
+      "fondo": "#e8f0e4"
+    },
+    {
+      "id": "fortunata",
+      "titulo": "Fortunata y Jacinta",
+      "autor": "Benito Pérez Galdós",
+      "tinta": "#fff4dc",
+      "fondo": "#d9614c"
+    },
+    {
+      "id": "navidad",
+      "titulo": "La Navidad en las Montañas",
+      "autor": "Ignacio Manuel Altamirano",
+      "tinta": "#ffdf9e",
+      "fondo": "#181e4a"
+    }
+  ],
+  "muestras": {
+    "quijote": [
+      "Capítulo primero",
+      "En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor. Una olla de algo más vaca que carnero, salpicón las más noches, duelos y quebrantos los sábados, lantejas los viernes, algún palomino de añadidura los domingos, consumían las tres partes de su hacienda."
+    ],
+    "trafalgar": [
+      "Capítulo I",
+      "Se me permitirá que antes de referir el gran suceso de que fui testigo, diga algunas palabras sobre mi infancia, explicando por qué extraña manera me llevaron los azares de la vida a presenciar la terrible catástrofe de nuestra marina."
+    ],
+    "regenta": [
+      "Capítulo I",
+      "La heroica ciudad dormía la siesta. El viento Sur, caliente y perezoso, empujaba las nubes blanquecinas que se rasgaban al correr hacia el Norte. En las calles no había más ruido que el rumor estridente de los remolinos de polvo, trapos, pajas y papeles que iban de arroyo en arroyo, de acera en acera, de esquina en esquina."
+    ]
+  },
+  "demo": {
+    "titulo": "Ábrela y pruébala",
+    "texto": "Elige un libro. Cambia entre leer y escuchar, agranda la letra o apaga la luz de la página.",
+    "nota": "Es una demostración: la parte de audio no suena."
+  },
+  "estante": {
+    "titulo": "Los que siempre quisiste leer",
+    "texto": "Vamos a abrir con {obras} obras de {autores} autores."
+  },
+  "ventajas": {
+    "titulo": "Hecha para leer de verdad",
+    "letra": [
+      "La página, a tu gusto",
+      "Siete tamaños de letra y tres fondos: claro, sepia y noche."
+    ],
+    "audio": [
+      "Escucha a tu paso",
+      "Pon la narración más lenta o hasta al doble de velocidad. El audio sigue con la pantalla apagada."
+    ],
+    "lugar": [
+      "Vuelve a tu página",
+      "Cada libro guarda dónde quedaste, y cada audiolibro también."
+    ],
+    "senal": [
+      "Sin señal, sin problema",
+      "Descarga el libro antes de salir y léelo sin conexión."
+    ]
+  },
+  "gratis": {
+    "titulo": "Gratis, porque tiene anuncios.",
+    "texto": "No hay suscripción ni libros de pago. A cambio, verás anuncios en la app. Para mostrarlos se usa el identificador de publicidad de tu teléfono; en <a href=\"/clasilibros/privacidad/\">Privacidad</a> te contamos qué significa y cómo cambiarlo."
+  },
+  "preguntas": [
+    [
+      "¿Cuándo sale?",
+      "Todavía no hay fecha. Primero llegará a teléfonos Android, en Google Play."
+    ],
+    [
+      "¿Todos los libros tienen audio?",
+      "Casi todos. Unos pocos saldrán sólo en texto, porque no encontramos una narración completa."
+    ],
+    [
+      "¿De dónde salen los libros y las voces?",
+      "De colecciones públicas de obras clásicas y de lecturas hechas por voluntarios. Puedes ver <a href=\"/clasilibros/derechos/\">el origen de cada obra</a>."
+    ],
+    [
+      "¿Es para niños?",
+      "No. Clasilibros está pensada para personas adultas."
+    ]
+  ],
+  "paginas": {
+    "soporte": {
+      "nav": "Soporte",
+      "titulo": "¿En qué te ayudamos?",
+      "intro": "Empieza por aquí. Si tu caso no aparece, escríbenos al final de la página.",
+      "preguntas": [
+        [
+          "No me llega el correo para entrar",
+          "Revisa la carpeta de correo no deseado y confirma que escribiste bien tu dirección. Si pediste varios correos, usa el enlace del último."
+        ],
+        [
+          "Un libro tiene errores",
+          "Escríbenos el título, el capítulo y la frase que está mal. Con eso podemos encontrarla."
+        ],
+        [
+          "El audio se corta o no empieza",
+          "Comprueba tu conexión y vuelve a abrir el capítulo. Si sigue igual, dinos el título, el número de capítulo y qué teléfono usas."
+        ],
+        [
+          "Un anuncio es ofensivo o no me deja cerrar",
+          "Mándanos una captura de pantalla y la hora en que lo viste para poder reportarlo."
+        ],
+        [
+          "Quiero borrar mi cuenta",
+          "Puedes hacerlo desde la app o por correo. Aquí están <a href=\"/clasilibros/eliminar-cuenta/\">los pasos</a>."
+        ]
+      ],
+      "secciones": [
+        [
+          "Escríbenos",
+          "<p class=\"correo\">apps@1platform.pro</p><p>Cuéntanos qué teléfono tienes y qué estabas haciendo cuando pasó. No envíes contraseñas ni códigos.</p>"
+        ]
+      ]
+    },
+    "derechos": {
+      "nav": "Origen de los libros",
+      "titulo": "De dónde sale cada libro",
+      "intro": "Los textos vienen de Project Gutenberg y las voces, de LibriVox. Son dos proyectos que publican obras clásicas de acceso libre. Las portadas son nuestras.",
+      "obras": true,
+      "secciones": [
+        [
+          "Cómo las elegimos",
+          "<p>Miramos cuándo murieron el autor, el traductor y quien escribió las notas, y que la narración esté completa. Si algo no se puede comprobar, la obra no entra. La última revisión es del 27 de diciembre de 2026.</p>"
+        ],
+        [
+          "¿Crees que una obra no debería estar aquí?",
+          "<p>Escríbenos a apps@1platform.pro con el título y el motivo, y la revisamos.</p>"
+        ]
+      ]
+    },
+    "privacidad": {
+      "nav": "Privacidad",
+      "titulo": "Privacidad",
+      "intro": "Qué datos usa Clasilibros, para qué y cómo puedes borrarlos.",
+      "resumen": [
+        "Usamos tu correo para que puedas entrar y tu avance para guardar tu página.",
+        "Los anuncios usan el identificador de publicidad de tu teléfono.",
+        "Puedes borrar tu cuenta y tus datos cuando quieras."
+      ],
+      "secciones": [
+        [
+          "Qué datos usamos",
+          "<ul><li><strong>Tu correo,</strong> para que puedas iniciar sesión.</li><li><strong>Los libros que abres, tu avance y tus listas,</strong> para que sigas donde quedaste.</li><li><strong>Datos técnicos del teléfono y errores de la app,</strong> para arreglar fallas.</li><li><strong>El identificador de publicidad de tu teléfono,</strong> para mostrar anuncios y contar cuáles se vieron.</li></ul>"
+        ],
+        [
+          "Con quién los compartimos",
+          "{{proveedores}}"
+        ],
+        [
+          "Tu permiso para los anuncios",
+          "<p>Si vives en un país que lo exige, te preguntaremos antes de usar tus datos para personalizar anuncios. Podrás cambiar tu respuesta en los ajustes.</p>"
+        ],
+        [
+          "Edad",
+          "<p>Clasilibros es para personas adultas. No la dirigimos a menores.</p>"
+        ],
+        [
+          "Cómo borrar tus datos",
+          "<p>Sigue los pasos para <a href=\"/clasilibros/eliminar-cuenta/\">eliminar tu cuenta</a>, desde la app o por correo.</p>"
+        ],
+        [
+          "Cuánto tiempo los guardamos",
+          "<p>Tu correo, tu avance y tus listas, mientras tengas la cuenta. Al borrarla se eliminan en ese momento. Aquí explicamos <a href=\"/clasilibros/eliminar-cuenta/#conserva\">qué se conserva después y por cuánto tiempo</a>.</p>"
+        ],
+        [
+          "Quién responde por tus datos",
+          "<p>1Platform Labs, que publica Clasilibros con el nombre One Platform Apps. Para cualquier duda o solicitud sobre tus datos, escribe a apps@1platform.pro. Te respondemos en un máximo de 30 días.</p>"
+        ],
+        [
+          "Cambios",
+          "<p>Última actualización: 27 de diciembre de 2026. Si cambia algo importante, lo avisaremos en la app.</p>"
+        ]
+      ]
+    },
+    "terminos": {
+      "nav": "Términos",
+      "titulo": "Términos de uso",
+      "intro": "Las reglas para usar Clasilibros, en pocas palabras.",
+      "resumen": [
+        "Leer y escuchar es gratis. La app se mantiene con anuncios.",
+        "Las reglas sobre obras clásicas cambian de un país a otro.",
+        "No está permitido simular vistas de anuncios ni copiar el catálogo completo."
+      ],
+      "secciones": [
+        [
+          "El servicio",
+          "<p>Clasilibros te deja leer y escuchar libros gratis. Se mantiene con anuncios.</p>"
+        ],
+        [
+          "Los libros",
+          "<p>Son obras de dominio público según las fuentes que indicamos en <a href=\"/clasilibros/derechos/\">Origen de los libros</a>. Los derechos cambian de un país a otro: si vives fuera del país de la fuente, revisa las reglas del tuyo.</p>"
+        ],
+        [
+          "Uso correcto",
+          "<p>No uses programas para simular vistas de anuncios ni para descargar el catálogo completo. Podemos cerrar las cuentas que lo hagan.</p>"
+        ],
+        [
+          "Ley aplicable",
+          "<p>Estos términos se rigen por las leyes de Guatemala. Si la ley de tu país te da más derechos como consumidor, los conservas.</p>"
+        ],
+        [
+          "Cambios",
+          "<p>Última actualización: 27 de diciembre de 2026. Si cambia algo importante, lo avisaremos en la app.</p>"
+        ]
+      ]
+    },
+    "eliminar-cuenta": {
+      "nav": "Eliminar mi cuenta",
+      "titulo": "Eliminar mi cuenta",
+      "intro": "Puedes hacerlo aunque ya no tengas la app instalada.",
+      "pasos": [
+        {
+          "titulo": "Desde la app",
+          "lista": [
+            "Abre Clasilibros e inicia sesión.",
+            "Entra en <strong>Cuenta</strong>.",
+            "Toca <strong>Eliminar cuenta</strong> y confirma. Se borra en ese momento."
+          ]
+        },
+        {
+          "titulo": "Por correo",
+          "lista": [
+            "Escribe a apps@1platform.pro desde el correo de tu cuenta.",
+            "Pon de asunto <strong>Eliminar mi cuenta</strong>.",
+            "Te respondemos a ese mismo correo para confirmar que eres tú. La borramos en un máximo de 30 días."
+          ]
+        }
+      ],
+      "secciones": [
+        [
+          "Qué se borra",
+          "<p>Tu correo, tu nombre, tu avance, tus listas y tu historial. No se pueden recuperar después.</p>"
+        ],
+        [
+          "Qué se conserva y por cuánto tiempo",
+          "<ul id=\"conserva\"><li><strong>Un registro vacío de la cuenta,</strong> sin tu correo ni tu nombre. Sirve para que ninguna sesión abierta siga funcionando. No tiene fecha de borrado porque ya no dice quién eres.</li><li><strong>Los registros técnicos del servidor,</strong> como la dirección IP y la hora de cada visita: hasta 90 días.</li><li><strong>Las copias de seguridad,</strong> si se hizo alguna antes de que borraras la cuenta: hasta 30 días.</li><li><strong>El correo con tu solicitud,</strong> si la pediste por correo: 12 meses, para poder demostrar que la cumplimos.</li></ul><p>Los datos de los anuncios los guarda la empresa que los muestra y no están unidos a tu cuenta. En los ajustes de tu teléfono puedes restablecer o borrar el identificador de publicidad.</p>"
+        ],
+        [
+          "Si la app no te deja borrarla",
+          "<p>Pasa cuando la cuenta está en revisión por un uso indebido. Escríbenos a apps@1platform.pro y la borramos al terminar la revisión.</p>"
+        ]
+      ]
+    }
+  }
+}

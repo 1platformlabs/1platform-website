@@ -1,0 +1,7 @@
+---
+/** The app's icon in relief. Its colour gives the light, the edge and the shadow. */
+import { arte } from '@lib/apps-art'
+interface Props { icono: string; color: string; clase?: string }
+const { icono, color, clase = '' } = Astro.props
+---
+<span class:list={['tile', clase]} style={`--c:${color}`}><span><img src={arte(icono)} width="200" height="200" alt="" /></span></span>

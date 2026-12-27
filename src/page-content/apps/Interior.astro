@@ -1,0 +1,34 @@
+---
+import AppsLayout from '@layouts/AppsLayout.astro'
+import Icono from '@components/apps/Icono.astro'
+import Pieza from '@components/apps/Pieza.astro'
+import Preguntas from '@components/apps/Preguntas.astro'
+import textos from '../../data/apps/textos.json'
+import { conPendientes, fichaDe, obrasDe, tienePendientes, type App, type Obra, type PaginaApp } from '@lib/apps-catalog'
+
+interface Props { app: App; slug: string; pagina: PaginaApp }
+const { app, slug, pagina: d } = Astro.props
+const obras = d.obras ? obrasDe(app) : []
+/** «Texto» y «Audio», numerados cuando la obra viene en varios tomos. */
+const fuentes = (o: Obra) =>
+  ([['Texto', o.texto], ['Audio', o.audio]] as const).flatMap(([nombre, tomos]) =>
+    tomos.map((href, i) => [tomos.length > 1 ? `${nombre} ${i + 1}` : nombre, href] as const),
+  )
+const lado = Object.entries(fichaDe(app).paginas).filter(([s]) => Astro.locals.tenant.pages.includes(`/${app.slug}/${s}/`))
+---
+<AppsLayout titulo={`${d.nav} de ${app.nombre}`} descripcion={d.intro} ruta={`/${app.slug}/${slug}/`} app={app} interior oculta={tienePendientes(d)}>
+  <header class="cabecera"><div class="wrap"><a class="back" href={`/${app.slug}/`}><Pieza icono={app.icono} color={app.color} />{app.nombre}</a><h1>{d.titulo}</h1><p>{d.intro}</p></div></header>
+  <div class="wrap cuerpo"><article class="legal">
+    {d.borrador && <div class="borrador">{d.borrador}</div>}
+    {d.resumen && <div class="resumen"><h2>En resumen</h2><ul>{d.resumen.map((x) => <li>{x}</li>)}</ul></div>}
+    {d.preguntas && <Preguntas lista={d.preguntas} />}
+    {d.pasos && <div class="vias">{d.pasos.map((via) => <div><h2>{via.titulo}</h2><ol>{via.lista.map((x) => <li><div set:html={conPendientes(x)} /></li>)}</ol></div>)}</div>}
+    {obras.length > 0 && <><div class="buscador"><label for="buscar">Buscar por título o autor</label><div><Icono nombre="search" /><input id="buscar" type="search" autocomplete="off" placeholder={textos.buscar} /></div><p role="status" id="hallados">{obras.length} obras</p></div>
+      <div class="tabla"><table><thead><tr><th scope="col">Obra</th><th scope="col">Autor y año de muerte</th><th scope="col">Fuentes</th></tr></thead><tbody>{obras.map((o) => <tr><td>{o.titulo}</td><td>{o.autor}<span> ({o.muerte})</span></td><td>{fuentes(o).map(([nombre, href]) => <a href={href} aria-label={`${nombre} de ${o.titulo}`}>{nombre}</a>)}</td></tr>)}</tbody></table>
+        <p class="vacio" hidden>No hay obras con ese nombre. Prueba con otra palabra o <button type="button" id="limpiar">borra la búsqueda</button>.</p></div></>}
+    {d.secciones.map(([titulo, html]) => <section><h2>{titulo}</h2><Fragment set:html={conPendientes(html ?? '')} /></section>)}
+  </article><nav class="lado" aria-label={`Páginas de ${app.nombre}`}>{lado.map(([s, x]) => <a href={`/${app.slug}/${s}/`} aria-current={s === slug ? 'page' : undefined}>{x.nav}</a>)}</nav></div>
+</AppsLayout>
+<script>
+  import '@scripts/apps-ficha'
+</script>

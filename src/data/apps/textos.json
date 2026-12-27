@@ -1,0 +1,23 @@
+{
+  "inicio": "One Platform Apps, inicio",
+  "principal": "Principal",
+  "letraYFondo": "Letra y fondo",
+  "tamano": "Tamaño de letra",
+  "menor": "Letra más chica",
+  "mayor": "Letra más grande",
+  "muestra": "Texto de muestra",
+  "avance": "Avance de la muestra",
+  "retroceder": "Retroceder 15 segundos",
+  "adelantar": "Avanzar 30 segundos",
+  "reproducir": "Reproducir",
+  "velocidad": "Velocidad: 1×",
+  "candidatos": "Algunos libros",
+  "filtrar": "Filtrar por categoría",
+  "buscar": "Por ejemplo, Galdós",
+  "monto": "Monto y moneda",
+  "descripcion": "Apps en español, sencillas y con las cuentas claras. La primera es Clasilibros, para leer y escuchar los clásicos.",
+  "letraMenos": "A−",
+  "letraMas": "A+",
+  "atras": "−15",
+  "adelante": "+30"
+}

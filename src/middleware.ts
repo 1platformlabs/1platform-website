@@ -1,5 +1,6 @@
 import type { MiddlewareHandler, MiddlewareNext } from 'astro'
 
+import { isAppsCatalog } from './lib/apps-catalog'
 import { manifestSource, repoContentOverrides } from './data/site-tenants'
 import { dictionaryFor } from './i18n'
 import type { Locale } from './i18n/ui'
@@ -275,6 +276,9 @@ async function copyFor(
   locale: Locale,
   host: string,
 ): Promise<Step<{ messages: Record<string, string>; ageMs: number | null }>> {
+  // The apps catalogue carries its copy in the build, so it has none to fetch.
+  if (isAppsCatalog(tenant)) return carryOn({ messages: {}, ageMs: null })
+
   if (manifestSource() === 'repo') {
     // The repo catalogues, for a laptop and the browser suite. Explicitly
     // chosen, never a fallback — see `src/data/site-tenants.ts`.

@@ -1,0 +1,14 @@
+---
+import Ficha from '@page-content/apps/Ficha.astro'
+import Interior from '@page-content/apps/Interior.astro'
+import NoEncontrada from '@page-content/apps/NoEncontrada.astro'
+import Portada from '@page-content/apps/Portada.astro'
+import { destinoDe } from '@lib/apps-catalog'
+
+const destino = destinoDe(Astro.params.ruta ?? '')
+if (!destino) Astro.response.status = 404
+---
+{!destino && <NoEncontrada />}
+{destino?.tipo === 'portada' && <Portada />}
+{destino?.tipo === 'ficha' && <Ficha app={destino.app} />}
+{destino?.tipo === 'pagina' && <Interior app={destino.app} slug={destino.slug} pagina={destino.pagina} />}

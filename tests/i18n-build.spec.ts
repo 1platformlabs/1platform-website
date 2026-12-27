@@ -283,7 +283,7 @@ test('neither RSS feed carries the other language', async () => {
 
 test('no provider name appears under /es/ outside the privacy policy', async () => {
   const banned =
-    /openai|anthropic|\bmigo\b|tributax|pixabay|pexels|valueserp|publisuites|nicho\.ai|\bstripe\b|\bresend\b|pinecone|\bmeta[ -](ads|business|platforms)\b|\bfacebook\b|\binstagram\b/i;
+    /openai|anthropic|\bmigo\b|tributax|pixabay|pexels|valueserp|publisuites|nicho\.ai|\bstripe\b|\bresend\b|pinecone|\bmeta[ -](ads|business|platforms)\b|\bfacebook\b|\binstagram\b|applovin/i;
 
   const { es } = await publishedPagesByLocale();
   const scanned = es.filter((p) => !p.route.startsWith(PRIVACY_ES));

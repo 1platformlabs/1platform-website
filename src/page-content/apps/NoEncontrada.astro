@@ -1,0 +1,7 @@
+---
+import AppsLayout from '@layouts/AppsLayout.astro'
+import textos from '../../data/apps/textos.json'
+---
+<AppsLayout titulo="Página no encontrada" descripcion={textos.descripcion} ruta={null}>
+  <section class="wrap perdida"><h1>No encontramos esa página</h1><p>Puede que la dirección haya cambiado o esté mal escrita.</p><a class="pill" href="/">Ver las apps</a></section>
+</AppsLayout>

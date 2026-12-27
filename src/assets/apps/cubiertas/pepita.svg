@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 350">
+<path fill="#e8f0e4" d="M0 0h240v350H0Z"/><path fill="#cfe0cd" d="M0 286h240v64H0Z"/>
+<path fill="#1f5b57" d="M70 350V196q0-50 50-50t50 50v154Z"/><path fill="#123f3f" d="M80 350V198q0-42 40-42t40 42v152Z"/><circle cx="136" cy="204" r="15" fill="#ffe7a8"/>
+<path stroke="#e8f0e4" stroke-width="3" fill="none" d="M98 161v189M120 156v194M142 161v189M80 226h80M80 288h80"/>
+<g fill="#3f8a56"><path d="M12 262q-4-34 26-36 6-22 26-10 20 8 12 30 14 18-8 28-26 14-56-12Z"/><path d="M182 252q0-30 26-30 16-14 32 2v66q-30 10-44-8-20-8-14-30Z"/></g>
+<g fill="#f08a24"><circle cx="34" cy="248" r="8.500"/><circle cx="56" cy="262" r="8.500"/><circle cx="58" cy="234" r="7.500"/><circle cx="206" cy="246" r="8.500"/><circle cx="226" cy="268" r="8.500"/><circle cx="222" cy="232" r="7"/></g>
+<path fill="#c05a34" d="M24 306h40l-6 44H30ZM194 306h40l-6 44h-28Z"/><path fill="#7b5233" d="M41 272h6v34h-6ZM211 284h6v22h-6Z"/>
+</svg>

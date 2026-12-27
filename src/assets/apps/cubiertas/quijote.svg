@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 350">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffd888"/><stop offset="1" stop-color="#f2783a"/></linearGradient>
+ <g id="mill">
+  <path fill="#ffe9aa" d="M-19 0L-13-71H13L19 0Z"/><path fill="#da843e" d="M-19 0L-13-71H-3L-7 0Z"/>
+  <path fill="#542e2b" d="M-17-70L0-88L17-70ZM-1 0v-16q4-7 8 0V0ZM2-41v-8h4v8Z"/>
+  <g transform="translate(1 -64) rotate(33)">
+  <path id="blade" d="M0 0V-65H9V-23H0M0-57H9M0-51H9M0-45H9M0-39H9M0-33H9M0-27H9M4-65V-23" fill="none" stroke="#462a27" stroke-width="1.6"/>
+  <use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/>
+  <circle r="4" fill="#462a27"/></g>
+ </g>
+</defs>
+<path fill="url(#sky)" d="M0 0H240V350H0Z"/>
+<circle fill="#fff2c3" cx="108" cy="207" r="62"/>
+<path fill="#db612c" d="M0 216Q71 184 160 234L240 190V350H0"/>
+<path fill="#a13d28" d="M0 224Q104 215 240 262V350H0"/>
+<use href="#mill" transform="translate(56 234) scale(.45)"/><use href="#mill" transform="translate(100 246) scale(.62)"/>
+<path fill="#ed9330" d="M0 256Q93 260 240 210V350H0"/>
+<use href="#mill" transform="translate(177 251) scale(.93)"/>
+<path fill="#ae4327" d="M0 300Q100 235 240 239V350H0"/>
+<path fill="#613127" d="M0 243Q139 263 240 338V350H0"/>
+<path fill="#302428" d="M0 323Q85 308 240 262V350H0"/>
+<path d="M180 350Q46 315 158 295Q237 281 174 270Q254 277 161 300Q99 318 229 350" fill="#e79343"/>
+<path fill="none" stroke="#613127" stroke-width="1.8" d="M30 145q7-2 12 4q2-7 10-8M53 130q6 0 8 3q3-5 8-5M54 157q4-1 7 3q1-6 7-6"/>
+</svg>

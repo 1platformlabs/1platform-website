@@ -1,0 +1,74 @@
+{
+  "portada": {
+    "titulo": [
+      "Apps para",
+      "todos los días."
+    ],
+    "una": "Hacemos apps en español, sencillas y con las cuentas claras. La primera es Clasilibros, para leer y escuchar los clásicos.",
+    "varias": "Hacemos apps en español, sencillas y con las cuentas claras. Elige una y mira qué hace antes de instalarla."
+  },
+  "trato": {
+    "titulo": "Lo que puedes esperar de cada app",
+    "puntos": [
+      [
+        "Sabes cómo se paga",
+        "Te decimos desde el principio si una app es gratis, si tiene anuncios o si cuesta.",
+        "/clasilibros/#gratis",
+        "Cómo se paga Clasilibros"
+      ],
+      [
+        "Sabes qué datos usa",
+        "Cada app tiene su propia página de privacidad, escrita para que se entienda.",
+        "/clasilibros/privacidad/",
+        "Privacidad de Clasilibros"
+      ],
+      [
+        "Te puedes ir cuando quieras",
+        "Si creas una cuenta, puedes pedir que se borre aunque ya no tengas la app instalada.",
+        "/clasilibros/eliminar-cuenta/",
+        "Borrar una cuenta de Clasilibros"
+      ]
+    ]
+  },
+  "preguntas": [
+    [
+      "¿Ya puedo descargar Clasilibros?",
+      "Todavía no. Cuando esté disponible, aquí estará el enlace a Google Play. Mientras tanto, puedes <a href=\"/clasilibros/#demo\">probar la demo</a>."
+    ],
+    [
+      "¿Las apps son gratis?",
+      "Clasilibros será gratis y tendrá anuncios. Si alguna app futura se paga, lo verás en su ficha antes de instalarla."
+    ],
+    [
+      "¿Dónde pido ayuda?",
+      "Cada app tiene su página de soporte. La de Clasilibros está <a href=\"/clasilibros/soporte/\">aquí</a>."
+    ],
+    [
+      "¿Qué apps les interesa comprar?",
+      "Apps en español que ya tengan usuarios y cuyo dueño no pueda seguir atendiendo. Puedes <a href=\"#vender\">preparar tu propuesta</a> sin compartir datos privados."
+    ]
+  ],
+  "venta": {
+    "titulo": "¿Quieres vender tu app?",
+    "texto": "Si tu app ya tiene usuarios y no te alcanza el tiempo para mantenerla, cuéntanos. Buscamos apps en español para seguir cuidándolas.",
+    "lista": "Qué vamos a revisar",
+    "puntos": [
+      [
+        "Quién la usa",
+        "Cuántas personas la abren cada mes y desde cuándo."
+      ],
+      [
+        "Qué ingresos tiene",
+        "Lo que genera, con comprobantes que podamos revisar."
+      ],
+      [
+        "Que se pueda transferir",
+        "Que el código, el nombre y las claves de la app sean tuyos."
+      ],
+      [
+        "Su historial en la tienda",
+        "Que no tenga sanciones ni avisos sin resolver."
+      ]
+    ]
+  }
+}
