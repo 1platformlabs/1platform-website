@@ -449,8 +449,8 @@
       "route": "/es/soluciones/envios/",
       "status": 200,
       "file": "es/soluciones/envios/index.html",
-      "sha256": "0b324a75324eb408afadb27aa73651d9eb5ecf29872a8351b7622fff928e8415",
-      "bytes": 50606
+      "sha256": "a426fb10de5093ad02532911f1f26b60ba9a75350eb9662cbabe5d4b22688651",
+      "bytes": 50690
     },
     {
       "route": "/es/soluciones/marca-blanca/",
@@ -639,8 +639,8 @@
       "route": "/solutions/deliveries/",
       "status": 200,
       "file": "solutions/deliveries/index.html",
-      "sha256": "b7ba3cd4c4af00f4a5ca2d82c1a0398b4fe577bbbf7121f6b7c7cb6a834bdc17",
-      "bytes": 49853
+      "sha256": "cbcc743239b60f7cbce780bc3cfdb979b9de31cbe04a3558e1cc8d0118b6bdc0",
+      "bytes": 49943
     },
     {
       "route": "/solutions/growth/",

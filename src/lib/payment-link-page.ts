@@ -35,21 +35,29 @@ function feeExamples(messages: Record<string, string>, formatLocale: string) {
   return { rate: fixedCents > 0 ? `${percent} + ${money(fixedCents)}` : percent, rows }
 }
 
-export function paymentLinkPage(tenant: SiteTenant, messages: Record<string, string>, formatLocale: string) {
-  const fees = feeExamples(messages, formatLocale)
-  const prefix = i18nKey('payment-link.')
+/**
+ * Copy and support link of a one-service page of a brand site. Throws on any
+ * missing text: a published page never renders with holes.
+ */
+export function serviceCopy(tenant: SiteTenant, messages: Record<string, string>, prefix: string, page: string, placeholders: Record<string, string> = {}) {
   const copy = (key: string): string => {
     const value = messages[`${prefix}${key}`]
-    if (typeof value !== 'string' || !value.trim()) throw new Error(`Missing payment link content: ${key}`)
-    return value.replaceAll('{brand}', tenant.brand_name).replaceAll('{rate}', fees?.rate ?? '')
+    if (typeof value !== 'string' || !value.trim()) throw new Error(`Missing ${page} content: ${key}`)
+    return Object.entries(placeholders).reduce((text, [marker, filled]) => text.replaceAll(marker, filled), value.replaceAll('{brand}', tenant.brand_name))
   }
   const items = (group: string, count: number, first: string, second: string) =>
     Array.from({ length: count }, (_, index) => ({ title: copy(`${group}.${index}.${first}`), text: copy(`${group}.${index}.${second}`) }))
   const contact = new URL(tenant.destinations.support ?? '')
-  if (contact.protocol !== 'https:' || contact.username || contact.password) throw new Error('Payment link page requires an HTTPS support destination')
+  if (contact.protocol !== 'https:' || contact.username || contact.password) throw new Error(`The ${page} page requires an HTTPS support destination`)
   if (contact.hostname === 'wa.me' || contact.hostname === 'api.whatsapp.com') contact.searchParams.set('text', copy('contactMessage'))
+  return { copy, items, contactHref: contact.toString() }
+}
+
+export function paymentLinkPage(tenant: SiteTenant, messages: Record<string, string>, formatLocale: string) {
+  const fees = feeExamples(messages, formatLocale)
+  const { copy, items, contactHref } = serviceCopy(tenant, messages, i18nKey('payment-link.'), 'payment link', { '{rate}': fees?.rate ?? '' })
   return {
-    copy, fees, contactHref: contact.toString(),
+    copy, fees, contactHref,
     steps: items('how.steps', 4, 'title', 'text'),
     uses: items('uses', 3, 'title', 'text'),
     faqs: items('faq', 5, 'question', 'answer'),

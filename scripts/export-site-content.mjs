@@ -81,6 +81,7 @@ const ROUTE_OF = {
   'pages/access.ts': '@tenant-access',
   'pages/request-access.ts': '@tenant-request-access',
   'pages/payment-link.ts': '@tenant-payment-link',
+  'pages/cash-on-delivery.ts': '@tenant-cash-on-delivery',
   'pages/contact.ts': '/contact/',
   'pages/cookies.ts': '/cookies/',
   'pages/for-agencies.ts': '/for-agencies/',

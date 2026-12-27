@@ -11,6 +11,7 @@ import { getWithHost } from './helpers/http-host';
 import accessMessages from '../src/i18n/messages/pages/access';
 import requestAccessMessages from '../src/i18n/messages/pages/request-access';
 import paymentLinkMessages from '../src/i18n/messages/pages/payment-link';
+import codMessages from '../src/i18n/messages/pages/cash-on-delivery';
 
 /**
  * Built Astro/Node integration with contractual HTTP responses and actual Host
@@ -112,6 +113,16 @@ const paymentLinkStale: SiteFixture = structuredClone(paymentLink);
 Object.assign(paymentLinkStale.tenant, { slug: 'payment-link-stale', domain: PAYMENT_LINK_STALE_HOST });
 paymentLinkStale.pagesResponse.data.slug = paymentLinkStale.tenant.slug;
 Object.assign(paymentLink.pagesResponse.data.messages, paymentLinkMessages.es);
+// Cash on delivery is opt-in the same way; `stale` lists the route before its copy.
+const COD_HOST = 'cash-on-delivery.example';
+const COD_STALE_HOST = 'cash-on-delivery-stale.example';
+const cod: SiteFixture = structuredClone(accessFixture);
+Object.assign(cod.tenant, { slug: 'cash-on-delivery', domain: COD_HOST, pages: ['/', '/cash-on-delivery/'] });
+cod.pagesResponse.data.slug = cod.tenant.slug;
+const codStale: SiteFixture = structuredClone(cod);
+Object.assign(codStale.tenant, { slug: 'cash-on-delivery-stale', domain: COD_STALE_HOST });
+codStale.pagesResponse.data.slug = codStale.tenant.slug;
+Object.assign(cod.pagesResponse.data.messages, codMessages.es);
 // A commerce tenant with every optional block: Delivery, the named advertising
 // channel, seven shortcuts, the sales route and a visitor-entered percentage.
 const COMMERCE_HOST = 'vendefacil.1platform.pro';
@@ -228,7 +239,7 @@ test.beforeAll(async () => {
       if (host === INFRA_STALE_HOST) return response.end(JSON.stringify({ success: true, data: infrastructureStaleTenant, msg: 'Site resolved' }));
       const transition = accessTransitions.find(candidate => candidate.tenant.domain === host);
       if (transition) return response.end(JSON.stringify({ success: true, data: transition.tenant, msg: 'Site resolved' }));
-      const selected = ({ [HOST]: fixture, [ALTERNATE_HOST]: alternate, [ACCESS_HOST]: accessFixture, [COMMERCE_HOST]: commerce, [PLAIN_COMMERCE_HOST]: plainCommerce, [BEFORE_SERVICES_HOST]: beforeServices, [PAYMENT_LINK_HOST]: paymentLink, [PAYMENT_LINK_STALE_HOST]: paymentLinkStale } as Record<string, SiteFixture>)[host] ?? null;
+      const selected = ({ [HOST]: fixture, [ALTERNATE_HOST]: alternate, [ACCESS_HOST]: accessFixture, [COMMERCE_HOST]: commerce, [PLAIN_COMMERCE_HOST]: plainCommerce, [BEFORE_SERVICES_HOST]: beforeServices, [PAYMENT_LINK_HOST]: paymentLink, [PAYMENT_LINK_STALE_HOST]: paymentLinkStale, [COD_HOST]: cod, [COD_STALE_HOST]: codStale } as Record<string, SiteFixture>)[host] ?? null;
       if (selected) return response.end(JSON.stringify({ success: true, data: selected.tenant, msg: 'Site resolved' }));
     } else {
       const match = /\/sites\/([^/]+)\/pages$/.exec(url.pathname);
@@ -241,7 +252,7 @@ test.beforeAll(async () => {
       }
       const content = match?.[1] === platformTenant.slug ? platformContent.get(url.searchParams.get('locale') ?? '') : null;
       if (content) return response.end(JSON.stringify(content));
-      const selected = [fixture, alternate, accessFixture, commerce, plainCommerce, beforeServices, paymentLink, paymentLinkStale, ...accessTransitions].find((candidate) => candidate.tenant.slug === match?.[1]);
+      const selected = [fixture, alternate, accessFixture, commerce, plainCommerce, beforeServices, paymentLink, paymentLinkStale, cod, codStale, ...accessTransitions].find((candidate) => candidate.tenant.slug === match?.[1]);
       if (selected && url.searchParams.get('locale') === selected.tenant.default_locale) {
         return response.end(JSON.stringify(selected.pagesResponse));
       }
@@ -276,7 +287,7 @@ test.beforeAll(async () => {
     try { return (await getWithHost(`${appBaseUrl}/`, HOST)).status; } catch { return 0; }
   }, { timeout: 30_000, message: 'The built tenant route must start' }).toBe(200);
   tenantBrowser = await chromium.launch({
-    args: [`--host-resolver-rules=${[HOST, ALTERNATE_HOST, PLATFORM_HOST, INFRA_ACCESS_HOST, INFRA_STALE_HOST, ACCESS_HOST, COMMERCE_HOST, PLAIN_COMMERCE_HOST, BEFORE_SERVICES_HOST, PAYMENT_LINK_HOST, PAYMENT_LINK_STALE_HOST, ...accessTransitions.map(candidate => candidate.tenant.domain)].map((name) => `MAP ${name} 127.0.0.1`).join(', ')}`],
+    args: [`--host-resolver-rules=${[HOST, ALTERNATE_HOST, PLATFORM_HOST, INFRA_ACCESS_HOST, INFRA_STALE_HOST, ACCESS_HOST, COMMERCE_HOST, PLAIN_COMMERCE_HOST, BEFORE_SERVICES_HOST, PAYMENT_LINK_HOST, PAYMENT_LINK_STALE_HOST, COD_HOST, COD_STALE_HOST, ...accessTransitions.map(candidate => candidate.tenant.domain)].map((name) => `MAP ${name} 127.0.0.1`).join(', ')}`],
   });
 });
 
@@ -1272,4 +1283,55 @@ test('payment link page stays opt-in and its missing copy never takes the home d
   await expect(page.locator('[data-payment-link-entry]')).toHaveCount(0);
   await gotoLanding(page, PAYMENT_LINK_STALE_HOST);
   await expect(page.locator('[data-payment-link-entry]')).toHaveCount(0);
+});
+
+test('T-34 cash on delivery answers 404 on a site that does not list it', async () => {
+  for (const host of [ACCESS_HOST, PAYMENT_LINK_HOST]) {
+    expect((await getWithHost(`${appBaseUrl}/pago-contra-entrega/`, host)).status).toBe(404);
+  }
+  const sitemap = await getWithHost(`${appBaseUrl}/sitemap-0.xml`, PAYMENT_LINK_HOST);
+  expect(sitemap.body).not.toContain('pago-contra-entrega');
+});
+
+test('T-35 cash on delivery answers 200 once published, with what the product does', async ({ landingPage: page }) => {
+  for (const [width, height] of [[320, 740], [390, 844], [844, 390], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    const response = await page.goto(`http://${COD_HOST}:${appPort}/pago-contra-entrega/`);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveText(codMessages.es['cash-on-delivery.heading']);
+    await checkOverflow(page);
+    if (width === 390 || width === 1440) expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  }
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://${COD_HOST}/pago-contra-entrega/`);
+  await expect(page).toHaveTitle('Pago contra entrega en Guatemala para su negocio | Comercio Aurora');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', codMessages.es['cash-on-delivery.description']);
+  const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!) as { '@type': string }[];
+  expect(jsonLd.map((item) => item['@type'])).toEqual(['Service', 'FAQPage']);
+  await expect(page.locator('#comparacion tbody tr')).toHaveCount(4);
+  const text = await page.locator('main').innerText();
+  // It is not offered to online stores, and dispatching needs a balance.
+  expect(text).not.toMatch(/(para|en) su tienda/i);
+  await page.getByText(codMessages.es['cash-on-delivery.faq.5.question']).click();
+  await expect(page.getByText(codMessages.es['cash-on-delivery.faq.5.answer'])).toBeVisible();
+  await page.getByText(codMessages.es['cash-on-delivery.faq.3.question']).click();
+  await expect(page.getByText(codMessages.es['cash-on-delivery.faq.3.answer'])).toBeVisible();
+  for (const link of await page.locator('[data-support-cta="cash-on-delivery"]').all()) {
+    const target = new URL((await link.getAttribute('href'))!);
+    expect(target.origin + target.pathname).toBe(cod.tenant.destinations.support);
+    expect(target.searchParams.get('text')).toBe(codMessages.es['cash-on-delivery.contactMessage']);
+  }
+  const sitemap = await getWithHost(`${appBaseUrl}/sitemap-0.xml`, COD_HOST);
+  expect(sitemap.body).toContain(`https://${COD_HOST}/pago-contra-entrega/`);
+});
+
+test('T-36 the home links cash on delivery, and missing copy never takes it down', async ({ landingPage: page }) => {
+  await gotoLanding(page, COD_HOST);
+  await page.locator('[data-cash-on-delivery-entry]').click();
+  await expect(page).toHaveURL(/\/pago-contra-entrega\/$/);
+  await page.locator('.payment-link-home').click();
+  await expect(page).toHaveURL(new RegExp(`${COD_HOST}:${appPort}/$`));
+  for (const host of [ACCESS_HOST, COD_STALE_HOST]) {
+    await gotoLanding(page, host);
+    await expect(page.locator('[data-cash-on-delivery-entry]')).toHaveCount(0);
+  }
 });

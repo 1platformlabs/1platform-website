@@ -85,6 +85,7 @@ Options -Indexes +FollowSymLinks
   RedirectMatch 301 "^/es/access/$" /es/acceso/
   RedirectMatch 301 "^/es/request-access/$" /es/solicitar-acceso/
   RedirectMatch 301 "^/es/payment-link/$" /es/link-de-pago/
+  RedirectMatch 301 "^/es/cash-on-delivery/$" /es/pago-contra-entrega/
   RedirectMatch 301 "^/es/contact/$" /es/contacto/
   RedirectMatch 301 "^/es/faq/$" /es/preguntas-frecuentes/
   RedirectMatch 301 "^/es/pricing/$" /es/precios/
