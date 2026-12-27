@@ -79,6 +79,16 @@ test('every work names its sources, and the deletion page says what is kept and 
   for (const plazo of ['90 días', '30 días', '12 meses']) expect(borrar).toContain(plazo)
 })
 
+test('the pages promise what the app does: no account, no email to sign in', async ({ baseURL }) => {
+  for (const p of ['/clasilibros/privacidad/', '/clasilibros/eliminar-cuenta/', '/clasilibros/soporte/', '/clasilibros/terminos/', '/privacidad/', '/']) {
+    const { status, body } = await pedir(baseURL!, p)
+    if (status === 404) continue
+    expect(body, p).not.toMatch(/iniciar sesión|inicia sesión|tu cuenta|mi cuenta|una cuenta de|tu correo|correos? de acceso/i)
+  }
+  expect((await pedir(baseURL!, '/clasilibros/privacidad/')).body).toContain('No pedimos correo, nombre ni contraseña')
+  expect((await pedir(baseURL!, '/clasilibros/eliminar-cuenta/')).body).toContain('Borrar mis datos')
+})
+
 for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [844, 390], [1024, 768], [1440, 900]] as const) {
   test(`fits, loads its artwork and passes axe at ${width}`, async ({ page, baseURL }) => {
     test.setTimeout(90_000)
