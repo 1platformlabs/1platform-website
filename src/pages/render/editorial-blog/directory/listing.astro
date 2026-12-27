@@ -8,6 +8,8 @@
 import Crumbs from '@components/editorial/directory/Crumbs.astro';
 import AnswersCard from '@components/answers/ListingCard.astro';
 import RelatedLinks from '@components/answers/RelatedLinks.astro';
+import OpenNow from '@components/editorial/directory/OpenNow.astro';
+import OpenNowScript from '@components/editorial/directory/OpenNowScript.astro';
 import PlaceVisual from '@components/answers/PlaceVisual.astro';
 import MagazineCard from '@components/editorial/directory/ListingCard.astro';
 import ReportForm from '@components/editorial/directory/ReportForm.astro';
@@ -64,6 +66,16 @@ const shown = (value: unknown): string | null =>
   : typeof value === 'string' && value.trim() ? value
   : null;
 const details = (directory?.fields ?? []).map((field) => ({ ...field, value: shown(listing?.attributes[field.key]), fact: factOf(`field:${field.key}`) }));
+// The `answers` structure gives each list its own section and leaves out what nobody confirmed.
+const answers = modulesOf(editorial).layout.structure === 'answers';
+const bullets = (key: string): string[] => {
+  const value = listing?.attributes[key];
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string' && v.trim() !== '') : [];
+};
+const lists = answers ? details.filter((d) => d.type === 'list' && d.value) : [];
+const rest = answers ? details.filter((d) => d.type !== 'list' && d.value) : details;
+const dayNames = (row: (typeof tables)[number]['rows'][number]) =>
+  row.from === row.to ? s.days[row.from] : s.dayRange(s.days[row.from], s.days[row.to], DAYS.indexOf(row.to) - DAYS.indexOf(row.from) === 1);
 const labels: Record<string, string> = {
   address: s.addressLabel, location: s.locationLabel, phones: s.phoneLabel(1), whatsapp: 'WhatsApp', website: s.websiteLabel, hours: s.hoursLabel, description: s.descriptionLabel,
   ...Object.fromEntries((directory?.fields ?? []).map((f) => [`field:${f.key}`, f.label])),
@@ -74,7 +86,18 @@ const cited = [...sources.values()].flatMap((source) => {
   const fields = facts.flatMap(([field]) => labels[field] ?? []);
   return latest ? [{ ...source, fields: fields.join(', '), date: formatEditorialDate(latest, locale) }] : [];
 });
-const incomplete = listing !== null && (!listing.address || listing.phones.length === 0 || !listing.whatsapp || !listing.website || tables.length === 0 || details.some((d) => d.value === null));
+// Answers made only of what this page already shows with its source. Nothing is written for them.
+const cite = (fact: string | null) => (fact ? ` ${fact}.` : '');
+const general = tables.find((t) => t.label === null)?.rows.filter((r) => r.spans.length > 0) ?? [];
+const quick = !listing || !directory?.sections.includes('quick_answers') ? [] : [
+  ...(general.length > 0 ? [{ question: s.askHours(listing.name), answer: `${general.map((r) => `${dayNames(r)}: ${r.spans.map((x) => (x.allDay ? s.allDay : s.hoursSpan(x.opens, x.closes))).join(', ')}`).join('. ')}.${cite(factOf('hours'))}` }] : []),
+  ...(listing.address ? [{ question: s.askWhere(listing.name), answer: `${[listing.address, listing.city.name, listing.state.name].join(', ')}.${cite(factOf('address'))}` }] : []),
+  ...(listing.phones.length > 0 || listing.whatsapp ? [{ question: s.askContact(listing.name), answer: `${[...(listing.phones.length > 0 ? [`${s.phoneLabel(listing.phones.length)}: ${listing.phones.map(readablePhone).join(', ')}`] : []), ...(listing.whatsapp ? [`WhatsApp: ${readablePhone(listing.whatsapp)}`] : [])].join('. ')}.${cite(factOf(listing.phones.length > 0 ? 'phones' : 'whatsapp'))}` }] : []),
+  ...details.flatMap((d) => (d.value ? [{ question: s.askField(listing.name, d.label), answer: `${d.value.replace(/\.$/, '')}.${cite(d.fact)}` }] : [])),
+];
+const asked = new Set(listing?.faq.map((x) => x.question.trim().toLocaleLowerCase()));
+const faq = [...(listing?.faq ?? []), ...quick.filter((x) => !asked.has(x.question.toLocaleLowerCase()))];
+const incomplete = listing !== null && (!listing.address || listing.phones.length === 0 || !listing.whatsapp || !listing.website || tables.length === 0 || (!answers && details.some((d) => d.value === null)));
 const crumbs = listing
   ? [
       { name: s.home, path: Astro.locals.localizePath('/', locale) },
@@ -86,7 +109,6 @@ const crumbs = listing
   : [];
 const where = listing ? [listing.address, listing.city.name, listing.state.name].filter(Boolean).join(', ') : '';
 const outcome = takeReportOutcome(Astro);
-const answers = modulesOf(editorial).layout.structure === 'answers';
 const ListingCard = answers ? AnswersCard : MagazineCard;
 const kind = (listing?.categories ?? []).map((id) => names(id) ?? '').join(' ');
 const archive = answers && listing ? await soon(resolveArchive(tenant.slug, locale)) : null;
@@ -127,6 +149,7 @@ const shownToo = !answers || !listing ? {} : {
             )}
             <h1 style="font-family:var(--display)">{listing.name}</h1>
             <p class="listing-where">{where}</p>
+            <OpenNow listing={listing} />
             <nav class="listing-actions" aria-label={s.actions}>
               {listing.phones[0] && <a class="button" href={`tel:${listing.phones[0]}`} data-action="call"><Icon name="phone" size={18} />{s.call}</a>}
               {listing.whatsapp && <a class="button button-quiet" href={whatsappUrl(listing.whatsapp)} data-action="whatsapp"><Icon name="whatsapp" size={18} />WhatsApp</a>}
@@ -169,7 +192,7 @@ const shownToo = !answers || !listing ? {} : {
                         {table.label && <div class="hours-label"><dt>{table.label}</dt><dd></dd></div>}
                         {table.rows.map((row) => (
                           <div>
-                            <dt>{row.from === row.to ? s.days[row.from] : s.dayRange(s.days[row.from], s.days[row.to], DAYS.indexOf(row.to) - DAYS.indexOf(row.from) === 1)}</dt>
+                            <dt>{dayNames(row)}</dt>
                             <dd>{row.spans.length === 0 ? <span class="unconfirmed">{s.hoursUnknown}</span> : row.spans.map((span) => <span>{span.allDay ? s.allDay : s.hoursSpan(span.opens, span.closes)}</span>)}</dd>
                           </div>
                         ))}
@@ -180,13 +203,21 @@ const shownToo = !answers || !listing ? {} : {
                 )}
               </section>
 
-              {(listing.description || details.length > 0) && (
+              {lists.map((d) => (
+                <section aria-labelledby={`l-${d.key}`} data-field={`field:${d.key}`}>
+                  <h2 id={`l-${d.key}`}>{d.label}</h2>
+                  <ul class="listing-bullets">{bullets(d.key).map((item) => <li>{item}</li>)}</ul>
+                  {d.fact && <p class="listing-note">{d.fact}.</p>}
+                </section>
+              ))}
+
+              {(listing.description || rest.length > 0) && (
                 <section aria-labelledby="l-details">
-                  <h2 id="l-details">{s.details}</h2>
+                  <h2 id="l-details">{!answers ? s.details : rest.length > 0 ? s.practical : s.descriptionLabel}</h2>
                   {listing.description && <p class="listing-description">{listing.description}</p>}
-                  {details.length > 0 && (
+                  {rest.length > 0 && (
                     <dl class="facts">
-                      {details.map((d) => (
+                      {rest.map((d) => (
                         <div data-field={`field:${d.key}`}>
                           <dt>{d.label}</dt>
                           <dd>{d.value ? <span>{d.value}</span> : <span class="unconfirmed">{s.unconfirmed}</span>}{d.fact && <small>{d.fact}</small>}</dd>
@@ -198,10 +229,10 @@ const shownToo = !answers || !listing ? {} : {
               )}
               {incomplete && <p class="listing-note">{s.unconfirmedNote}</p>}
 
-              {listing.faq.length > 0 && (
+              {faq.length > 0 && (
                 <section aria-labelledby="l-faq" data-faq>
                   <h2 id="l-faq">{s.faqTitle}</h2>
-                  {listing.faq.map((item) => (<><h3>{item.question}</h3><p>{item.answer}</p></>))}
+                  {faq.map((item) => (<><h3>{item.question}</h3><p>{item.answer}</p></>))}
                 </section>
               )}
 
@@ -233,6 +264,7 @@ const shownToo = !answers || !listing ? {} : {
           )}
           <RelatedLinks id="l-guides" title={s.relatedGuides} links={guides.map((p) => ({ name: p.title, path: Astro.locals.localizePath(`/blog/${p.slug}/`, locale) }))} />
         </article>
+        {directory?.sections.includes('open_now') && <OpenNowScript />}
         <script is:inline type="application/ld+json" set:html={safeJson({ ...listingJsonLd(listing, module.schemaType, `${siteOrigin(Astro.locals)}${path}`, tenant.region), ...shownToo })} />
       </>
     )}

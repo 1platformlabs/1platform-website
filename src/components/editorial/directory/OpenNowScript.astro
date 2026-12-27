@@ -1,0 +1,43 @@
+---
+/** Fills in every `OpenNow` of the page and works its `OpenFilter`. Only where the site asked for it. */
+---
+
+<script>
+  import { openState } from '@lib/open-now';
+
+  const marks = [...document.querySelectorAll<HTMLElement>('[data-open-now]')];
+  const filter = document.querySelector<HTMLElement>('[data-open-filter]');
+  const button = filter?.querySelector('button');
+  const status = filter?.querySelector<HTMLElement>('[role=status]');
+
+  function refresh() {
+    const now = new Date();
+    let open = 0;
+    let known = 0;
+    for (const mark of marks) {
+      const state = openState(JSON.parse(mark.dataset.hours ?? '[]'), mark.dataset.openNow ?? null, now);
+      mark.hidden = state === null;
+      mark.dataset.state = state ?? '';
+      mark.textContent = state === 'open' ? (mark.dataset.open ?? '') : state === 'closed' ? (mark.dataset.closed ?? '') : '';
+      if (state) known += 1;
+      if (state === 'open') open += 1;
+    }
+    if (!filter || !button || !status) return;
+    const only = button.getAttribute('aria-pressed') === 'true';
+    filter.hidden = known === 0 && !only;
+    for (const card of document.querySelectorAll<HTMLElement>('[data-open-list] [data-listing]')) {
+      card.hidden = only && card.querySelector<HTMLElement>('[data-open-now]')?.dataset.state !== 'open';
+    }
+    const message = only ? (status.dataset.text ?? '').replace('{n}', String(open)) : '';
+    if (status.textContent !== message) status.textContent = message;
+  }
+
+  button?.addEventListener('click', () => {
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+    refresh();
+  });
+  if (marks.length > 0) {
+    refresh();
+    setInterval(refresh, 60_000);
+  }
+</script>
