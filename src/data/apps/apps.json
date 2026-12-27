@@ -1,0 +1,35 @@
+[
+  {
+    "slug": "clasilibros",
+    "nombre": "Clasilibros",
+    "categoria": "Libros",
+    "frase": "Lee y escucha los grandes clásicos en español, gratis desde tu teléfono.",
+    "estado": "Próximamente en Google Play",
+    "destacada": true,
+    "icono": "book.svg",
+    "color": "#1c7a63",
+    "piezas": [
+      {
+        "icono": "headphones.svg",
+        "color": "#e8703a"
+      },
+      {
+        "icono": "letra.svg",
+        "color": "#e9a81f"
+      },
+      {
+        "icono": "luna.svg",
+        "color": "#3a4aa8"
+      }
+    ],
+    "tema": {
+      "tela": "#0b473d",
+      "acento": "#ffcf6e",
+      "suave": "#d9ebe0",
+      "papel": "#f3f8f4",
+      "linea": "#d3e2d9",
+      "tinta": "#12312b",
+      "texto": "#40594f"
+    }
+  }
+]

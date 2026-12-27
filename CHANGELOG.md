@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A site can be a catalogue of apps: a portal, a page per app and its support, privacy, terms and account deletion pages. Pages with unsettled legal facts stay marked and out of search.
+
 - A new Blanco directory invites its first listing on the home page until there is something to search. A clinic can keep its generic business schema and still use the clinic artwork. Directory forms take keyboard users to the result with or without JavaScript. Listing requests catch an invalid website or email before submission.
 
 - The Blanco directory home puts search and links to up to three cities next to the opening photograph. Compact category links show listing counts, with state and city links beside the map. These use the same directory data and work without JavaScript.

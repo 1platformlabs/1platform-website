@@ -404,6 +404,8 @@ test('the route edge selects a closed template catalogue and contains no tenant 
     // blog-sitio-de-marca-generado §23 E-1 (2026-11-09): the editorial preset,
     // selected by data, rendered from its own physical routes.
     'editorial-blog',
+    // One Platform Apps (2026-12-27): a portal of apps, rendered from its own route.
+    'apps-catalog',
   ])
   expect(routingSource).toContain('HOME_RENDER_ROUTES[tenant.home_template]')
 

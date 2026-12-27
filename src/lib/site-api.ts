@@ -31,6 +31,8 @@ export const HOME_TEMPLATES = [
   // blog-sitio-de-marca-generado §23 E-1: the home IS the blog. Configured by
   // the site's editorial block in the Core, never by tenant code.
   'editorial-blog',
+  // One Platform Apps: a portal of apps with a product page and legal pages per app.
+  'apps-catalog',
 ] as const
 
 export type HomeTemplate = (typeof HOME_TEMPLATES)[number]
@@ -190,7 +192,9 @@ export interface SiteTenant {
 export function apiBaseUrl(): string {
   const configured =
     typeof process !== 'undefined' ? process.env?.SITE_API_BASE_URL : undefined
-  return (configured || 'https://api.1platform.pro').replace(/\/+$/, '')
+  let base = configured || 'https://api.1platform.pro'
+  while (base.endsWith('/')) base = base.slice(0, -1)
+  return base
 }
 
 /** How long the site waits for the API before giving up on one attempt. */

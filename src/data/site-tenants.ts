@@ -183,6 +183,33 @@ const CLINICAS: SiteTenant = {
   indexable: false,
 }
 
+/** `apps.1platform.pro` as it will be described in the Core. `tests/apps-catalog.spec.ts`
+ * compares these pages with the ones the catalogue can serve. */
+const APPS: SiteTenant = {
+  slug: 'oneplatform-apps',
+  brand_name: 'One Platform Apps',
+  brand_mark: null,
+  brand_wordmark: null,
+  domain: 'apps.1platform.dev',
+  locales: ['es'],
+  default_locale: 'es',
+  home_template: 'apps-catalog',
+  theme: { accent: '#2354d8', accent_contrast: '#ffffff', display_font: 'manrope' },
+  destinations: { docs: null, app: null, support: null, status: null },
+  pages: [
+    '/',
+    '/clasilibros/',
+    '/clasilibros/soporte/',
+    '/clasilibros/derechos/',
+    '/clasilibros/privacidad/',
+    '/clasilibros/terminos/',
+    '/clasilibros/eliminar-cuenta/',
+  ],
+  google_site_verification: null,
+  // Local only, and closed until the owner publishes the first app.
+  indexable: false,
+}
+
 /**
  * Hosts that resolve to a tenant while the manifest lives here.
  *
@@ -196,6 +223,8 @@ const REPO_TENANTS: ReadonlyArray<readonly [string, SiteTenant]> = [
   ['localhost', ONEPLATFORM],
   ['127.0.0.1', ONEPLATFORM],
   ['clinicas.1platform.dev', CLINICAS],
+  ['apps.1platform.dev', APPS],
+  ['apps.localhost', APPS],
 ]
 
 /** Which source the manifest comes from. The API unless someone said otherwise. */

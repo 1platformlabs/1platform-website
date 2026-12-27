@@ -203,7 +203,7 @@ report "fonts are self-hosted and preloaded" \
 # out: an earlier version of this rule matched only `privacy.astro|privacy.ts`,
 # which silently excluded nothing that mattered and turned the legally-required
 # processor disclosure into a permanent red.
-m=$(grep -rniE 'openai|anthropic|\bmigo\b|tributax|pixabay|pexels|valueserp|publisuites|nicho\.ai|\bstripe\b|\bresend\b|pinecone|\bmeta[ -](ads|business|platforms)\b|\bfacebook\b|\binstagram\b' $SRC $PROSE \
+m=$(grep -rniE 'openai|anthropic|\bmigo\b|tributax|pixabay|pexels|valueserp|publisuites|nicho\.ai|\bstripe\b|\bresend\b|pinecone|\bmeta[ -](ads|business|platforms)\b|\bfacebook\b|\binstagram\b|applovin' $SRC $PROSE \
   | grep -viE '(^|/)privacy(\.(en|es))?\.(astro|ts):' | strip_comments)
 # Two exemptions by PLACE and by WORD. A line in one of these files is dropped
 # only if, with that file's words removed, it no longer matches -- so any other
@@ -285,21 +285,21 @@ report "no untranslated literal attributes" \
 m=$({
   client_dir=""
   for candidate in dist/client dist; do
-    if [ -d "$candidate/_astro" ]; then client_dir="$candidate"; break; fi
+    if [[ -d "$candidate/_astro" ]]; then client_dir="$candidate"; break; fi
   done
-  if [ -z "$client_dir" ]; then
+  if [[ -z "$client_dir" ]]; then
     echo "no _astro asset directory under dist/client or dist — run 'npm run build' before 'npm run check'"
   else
     total=0
     for f in "$client_dir"/_astro/*.js; do
-      [ -f "$f" ] || continue
+      [[ -f "$f" ]] || continue
       size=$(gzip -c "$f" | wc -c | tr -d ' ')
       total=$((total + size))
     done
-    if [ "$total" -gt 65536 ]; then
+    if [[ "$total" -gt 65536 ]]; then
       echo "built JS is ${total} bytes gzip — over the 65536-byte (64 KB) budget"
     fi
-    if [ "$total" -lt 1000 ]; then
+    if [[ "$total" -lt 1000 ]]; then
       echo "built JS totals ${total} bytes — the scan found nothing, which is a broken probe, not a pass"
     fi
   fi
