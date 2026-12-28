@@ -43,7 +43,7 @@ export default defineMessages({
 
     'solutions-content.feature.domain.title': 'The domain comes first',
     'solutions-content.feature.domain.desc':
-      'It starts with a domain of your own — register one here or bring the one you already have and verify it. The site goes up on that, never on a borrowed address.',
+      'It starts with a domain of your own — register one here or bring the one you already have and verify it. The site goes up on that, never on a borrowed address. Want another domain later? Move the site to it and choose whether the old address redirects.',
     'solutions-content.feature.site.title': 'The site, raised for you',
     'solutions-content.feature.site.desc':
       'Choose what it is — a content site, a storefront, or WordPress — and it goes up on your domain: DNS, routing, media CDN and mail.',
@@ -119,7 +119,7 @@ export default defineMessages({
 
     'solutions-content.feature.domain.title': 'El dominio va primero',
     'solutions-content.feature.domain.desc':
-      'Todo empieza por un dominio tuyo: regístralo aquí o trae el que ya tienes y verifícalo. El sitio se levanta sobre ese, nunca sobre una dirección prestada.',
+      'Todo empieza por un dominio tuyo: regístralo aquí o trae el que ya tienes y verifícalo. El sitio se levanta sobre ese, nunca sobre una dirección prestada. ¿Quieres otro dominio más adelante? Muda el sitio y elige si la dirección anterior redirige.',
     'solutions-content.feature.site.title': 'El sitio, levantado por ti',
     'solutions-content.feature.site.desc':
       'Elige qué es —un sitio de contenido, una tienda o WordPress— y sube sobre tu dominio: DNS, enrutamiento, CDN de medios y correo.',
