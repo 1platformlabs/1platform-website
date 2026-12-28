@@ -157,10 +157,12 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.chip-links {
+.chip-links,
+.listing-comparison {
   margin-bottom: 36px;
 }
 .chip-links h2,
+.listing-comparison h2,
 .directory-places > h2,
 .directory-count {
   margin-bottom: 16px;

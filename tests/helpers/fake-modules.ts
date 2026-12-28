@@ -26,6 +26,8 @@ export interface FakeDirectory {
   categories: { id: string; name: string }[];
   sources: { id: string; name: string; url: string | null; note: string | null }[];
   sections?: string[];
+  /** What the Core says of a first page: whether it is worth indexing, and what its listings share. */
+  compare?: (items: FakeListing[]) => { indexable: boolean; comparison: unknown };
   listings: FakeListing[];
   /** Every read that reached this fake, as `path?query`. */
   reads?: string[];
@@ -171,6 +173,7 @@ function directoryAnswer(d: FakeDirectory, path: string, query: URLSearchParams,
       status: 200,
       data: {
         items: items.slice((page - 1) * PAGE, page * PAGE).map(card), page, page_size: PAGE, total: items.length, complete_total: complete(items),
+        ...(d.compare && page === 1 && !q && d.compare(items)),
         state: state ? inPlace[0].state : null, city: city ? inPlace[0].city : null,
         category: d.categories.find((c) => c.id === category) ?? null, categories: state ? categoryCounts(d, inPlace).sort((a, b) => compare(a.id, b.id)) : [],
       },
@@ -198,9 +201,11 @@ function directoryAnswer(d: FakeDirectory, path: string, query: URLSearchParams,
       const states = group(all, (l) => l.state);
       const cities = states.flatMap((s) => group(s.items, (l) => l.city).map((c) => ({ state: s.slug, city: c.slug, items: c.items })));
       const categories = d.categories.map((k) => k.id).sort(compare);
-      for (const s of states) add(s.items, { category: null, state: s.slug, city: null });
-      for (const c of cities) add(c.items, { category: null, state: c.state, city: c.city });
-      for (const k of categories) add(all.filter((l) => l.categories.includes(k)), { category: k, state: null, city: null });
+      const most = (subset: FakeListing[]) => Math.max(0, ...cities.map((c) => complete(c.items.filter((l) => subset.includes(l)))));
+      const wider = (subset: FakeListing[], entry: (typeof lists)[number]) => { if (complete(subset) > most(subset)) add(subset, entry); };
+      for (const s of states) wider(s.items, { category: null, state: s.slug, city: null });
+      for (const c of cities) if (!categories.some((k) => complete(c.items.filter((l) => l.categories.includes(k))) === complete(c.items))) add(c.items, { category: null, state: c.state, city: c.city });
+      for (const k of categories) wider(all.filter((l) => l.categories.includes(k)), { category: k, state: null, city: null });
       for (const k of categories) for (const c of cities) add(c.items.filter((l) => l.categories.includes(k)), { category: k, state: c.state, city: c.city });
     }
     return {
