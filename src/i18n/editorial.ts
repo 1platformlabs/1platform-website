@@ -164,6 +164,24 @@ function createEditorialStrings(locale: EditorialLocale) {
         `Consulta teléfono, horario y dirección de ${count} en ${place}, con la fuente y la fecha de cada dato.`,
         `Check the phone, opening hours and address of ${count} in ${place}, with the source and date of every detail.`,
       ),
+    // ── what the listings of a list have in common. No sentence depends on the gender of `plural`.
+    comparisonTitle: (plural: string, place: string) =>
+      place ? text(`Compara ${plural} en ${place}`, `Compare ${plural} in ${place}`) : text(`Compara ${plural}`, `Compare ${plural}`),
+    comparisonLabel: {
+      saturday: text('Abren en sábado', 'Open on Saturday'),
+      sunday: text('Abren en domingo', 'Open on Sunday'),
+      early: text('Abren antes de las 8:00', 'Open before 8:00'),
+      late: text('Atienden hasta las 20:00 o más tarde', 'Open until 20:00 or later'),
+      whatsapp: text('Publican WhatsApp', 'Publish a WhatsApp number'),
+    },
+    comparisonOf: (count: number, of: number) => text(`${count} de ${of}`, `${count} of ${of}`),
+    comparisonNote: text(
+      'Son cuentas hechas con todas las fichas de este listado y sus horarios publicados. Un dato que falta no se cuenta.',
+      'These are counts of all the listings in this list and their published hours. Missing details are not counted.',
+    ),
+    comparisonChecked: (date: string) => text(`Datos consultados el ${date}.`, `Details checked on ${date}.`),
+    comparisonCheckedBetween: (from: string, to: string) =>
+      text(`Datos consultados entre el ${from} y el ${to}.`, `Details checked between ${from} and ${to}.`),
     pageOf: (page: number, pages: number) => text(`Página ${page} de ${pages}`, `Page ${page} of ${pages}`),
     // ── one listing
     listingTitle: (name: string, city: string) =>
@@ -227,10 +245,11 @@ function createEditorialStrings(locale: EditorialLocale) {
     ),
     faqTitle: text('Preguntas frecuentes', 'Frequently asked questions'),
     askHours: (name: string) => text(`¿Cuál es el horario de ${name}?`, `What are the opening hours of ${name}?`),
-    askWhere: (name: string) => text(`¿Dónde está ${name}?`, `Where is ${name}?`),
-    askContact: (name: string) => text(`¿Cómo contacto a ${name}?`, `How do I contact ${name}?`),
-    askField: (name: string, field: string) =>
-      text(`${field} en ${name}`, `${field} at ${name}`),
+    askWeekend: (name: string) => text(`¿${name} abre en fin de semana?`, `Is ${name} open at the weekend?`),
+    weekendNone: text(
+      'No publica horario para sábado ni domingo. Confírmalo por teléfono antes de ir.',
+      'It publishes no hours for Saturday or Sunday. Confirm by phone before you go.',
+    ),
     nearby: text('Otras opciones cercanas', 'Other options nearby'),
     sourcesTitle: text('Fuentes de los datos', 'Where the data comes from'),
     factSource: (source: string, date: string) =>

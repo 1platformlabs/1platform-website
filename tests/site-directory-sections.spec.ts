@@ -18,11 +18,21 @@ const parts = (sections?: string[]) => directory([
 ], { sections });
 const answers = () => ({ layout: { card_style: 'border', home_sections: ['directory'], structure: 'answers' } });
 
+const COMPARED = {
+  total: 6, with_hours: 5, saturday: 4, sunday: 0, early: 1, late: 0, whatsapp: 3,
+  fields: [{ key: 'seguros', label: 'Seguros aceptados', values: [{ name: 'Aseguradora <Uno>', count: 4 }] }, { key: 'estacionamiento', label: 'Estacionamiento', values: [{ name: null, count: 2 }] }],
+  checked_from: '2026-12-10', checked_to: '2026-12-12',
+};
+const six = (indexable: boolean) => directory(
+  Array.from({ length: 6 }, (_, i) => completeListing(`c-${i}`, `C ${i}`)), { compare: () => ({ indexable, comparison: COMPARED }) });
+
 let stack: FakeSiteStack;
 test.beforeAll(async () => {
   stack = await startFakeSiteStack([
     moduleSite({ slug: 'partes', modules: { blocks: answers, directory: parts(['open_now', 'quick_answers', 'distance', 'algo-nuevo']) } }),
     moduleSite({ slug: 'partes-revista', modules: { directory: parts(['open_now']) } }),
+    moduleSite({ slug: 'compara', modules: { blocks: answers, directory: six(true) } }),
+    moduleSite({ slug: 'repetida', modules: { directory: six(false) } }),
     moduleSite({ slug: 'sin-partes', modules: { blocks: answers, directory: parts() } }),
   ], { host: 'partes.localhost', path: '/' });
 });
@@ -87,8 +97,9 @@ test('a listing: its lists with bullets, only what is confirmed, answers with th
   // The owner's own come first.
   expect(faq.indexOf('¿Necesito cita?')).toBeGreaterThan(0);
   expect(faq.indexOf('¿Necesito cita?')).toBeLessThan(faq.indexOf('¿Cuál es el horario de Uno?'));
-  expect(faq).toMatch(/¿Dónde está Uno\?<\/h3>\s*<p>Av\. Ejemplo 123, Col\. Centro, Guadalajara, Jalisco\. Registro público de ejemplo, consultado el/);
-  expect(faq).toMatch(/Seguros aceptados en Uno<\/h3>\s*<p>Aseguradora Uno, Aseguradora Dos\. Sitio oficial del negocio/);
+  expect(faq).toMatch(/¿Uno abre en fin de semana\?<\/h3>\s*<p>Sábado: 24 horas\. Domingo: 24 horas\./);
+  // What the page already says once is not asked again.
+  expect(faq).not.toMatch(/Dónde está|Cómo contacto|Seguros aceptados/);
   expect(faq).not.toContain('Idiomas');
   expect(section('l-nearby')).toContain('A 350 m en línea recta');
   await page.goto(at('partes', `${LIST}uno/`));
@@ -102,4 +113,23 @@ test('a site that did not ask for them has none of it', async ({ page }) => {
   expect(await get('sin-partes', LIST)).not.toContain('data-open-filter');
   await page.goto(at('sin-partes', LIST));
   await expect(page.locator('.open-now:visible')).toHaveCount(0);
+});
+
+test('a list says what its listings have in common, and only what somebody meets', async () => {
+  const body = await get('compara', LIST);
+  const block = /<section class="listing-comparison"[\s\S]*?<\/section>/.exec(body)?.[0] ?? '';
+  expect(block).toContain('Compara clínicas en Guadalajara, Jalisco');
+  expect(block).toMatch(/data-compare="saturday"[\s\S]*?4 de 5/);
+  expect(block).toMatch(/data-compare="whatsapp"[\s\S]*?3 de 6/);
+  expect(block).toContain('Aseguradora &lt;Uno&gt; (4)');
+  expect(block).toMatch(/data-compare="field:estacionamiento"[\s\S]*?2 de 6/);
+  expect(block).not.toMatch(/data-compare="(?:sunday|late)"/);
+  expect(block).toMatch(/entre el .*10.* y el .*12/);
+  expect(body).toContain('content="index,follow');
+});
+
+test('a list the Core calls a repetition is served and kept out of search engines', async () => {
+  expect(await get('repetida', LIST)).toContain('content="noindex,follow"');
+  // A Core that does not say it yet: the count decides, as before.
+  expect(await get('partes', LIST)).not.toContain('listing-comparison');
 });

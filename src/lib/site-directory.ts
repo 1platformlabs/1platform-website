@@ -93,6 +93,19 @@ export interface DirectorySummary {
   total: number
   indexableCount: number
 }
+/** What the listings of a list have in common, counted by the Core. */
+export interface Comparison {
+  total: number
+  withHours: number
+  saturday: number
+  sunday: number
+  early: number
+  late: number
+  whatsapp: number
+  fields: { key: string; label: string; values: { name: string | null; count: number }[] }[]
+  checkedFrom: string | null
+  checkedTo: string | null
+}
 export interface ListingPage {
   items: ListingCard[]
   page: number
@@ -103,6 +116,9 @@ export interface ListingPage {
   city: Place | null
   category: { id: string; name: string } | null
   categories: Category[]
+  /** The Core's own answer; `null` from one that does not give it yet. */
+  indexable: boolean | null
+  comparison: Comparison | null
 }
 export interface SitemapPage {
   items: { slug: string; state: string; city: string; updatedAt: string | null }[]
@@ -209,6 +225,28 @@ function summary(value: unknown): DirectorySummary {
   }
 }
 
+function comparison(value: unknown): Comparison | null {
+  const raw = record(value)
+  const total = count(raw.total)
+  if (total === 0) return null
+  const day = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null)
+  return {
+    total, withHours: count(raw.with_hours), saturday: count(raw.saturday), sunday: count(raw.sunday),
+    early: count(raw.early), late: count(raw.late), whatsapp: count(raw.whatsapp),
+    fields: list(raw.fields).flatMap((item) => {
+      const f = record(item)
+      const key = text(f.key)
+      const label = text(f.label)
+      const values = list(f.values).flatMap((v) => {
+        const n = count(record(v).count)
+        return n > 0 ? [{ name: text(record(v).name), count: n }] : []
+      })
+      return key && label && values.length > 0 ? [{ key, label, values }] : []
+    }),
+    checkedFrom: day(raw.checked_from), checkedTo: day(raw.checked_to),
+  }
+}
+
 function listingPage(value: unknown): ListingPage {
   const raw = record(value)
   if (!Array.isArray(raw.items)) throw new SiteApiUnavailable('site API returned an unrecognised listing page')
@@ -223,6 +261,8 @@ function listingPage(value: unknown): ListingPage {
     city: place(raw.city),
     category: readNamed([raw.category])[0] ?? null,
     categories: categories(raw.categories),
+    indexable: typeof raw.indexable === 'boolean' ? raw.indexable : null,
+    comparison: comparison(raw.comparison),
   }
 }
 
