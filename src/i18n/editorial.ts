@@ -176,8 +176,8 @@ function createEditorialStrings(locale: EditorialLocale) {
     },
     comparisonOf: (count: number, of: number) => text(`${count} de ${of}`, `${count} of ${of}`),
     comparisonNote: text(
-      'Son cuentas hechas con las fichas de esta página y sus horarios publicados. Un dato que falta no se cuenta.',
-      'These are counts of the listings on this page and their published hours. Missing details are not counted.',
+      'Son cuentas hechas con todas las fichas de este listado y sus horarios publicados. Un dato que falta no se cuenta.',
+      'These are counts of all the listings in this list and their published hours. Missing details are not counted.',
     ),
     comparisonChecked: (date: string) => text(`Datos consultados el ${date}.`, `Details checked on ${date}.`),
     comparisonCheckedBetween: (from: string, to: string) =>
