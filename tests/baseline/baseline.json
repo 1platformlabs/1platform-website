@@ -491,8 +491,8 @@
       "route": "/es/soluciones/sitio-web-y-contenido/",
       "status": 200,
       "file": "es/soluciones/sitio-web-y-contenido/index.html",
-      "sha256": "50c6b889599062f45a3a9e8ead985230826ef1f2bff6d72a4fca37342be7e689",
-      "bytes": 45260
+      "sha256": "8b2ccdabb7f56309bef60e31484a838def783656395325d8c58cdf4de7a8e06e",
+      "bytes": 45356
     },
     {
       "route": "/es/soluciones/sitios-de-contenido/",
@@ -625,8 +625,8 @@
       "route": "/solutions/content/",
       "status": 200,
       "file": "solutions/content/index.html",
-      "sha256": "455c5f5e9df6a3fef3dfc14cdbe5749f120116b6da1109f83ede1dc793b52bd5",
-      "bytes": 44567
+      "sha256": "c28c12cc5021e60d2a871578092d205e794318d623cb35fdd44329d1a41b74ca",
+      "bytes": 44660
     },
     {
       "route": "/solutions/coupons/",
