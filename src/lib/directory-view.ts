@@ -3,7 +3,7 @@
  * and structured data. Pure — no I/O, no clock: «open now» is `open-now.ts`, in the browser.
  */
 import { addSegment, categorySegment, type DirectoryRoute } from './module-routes'
-import { DAYS, INDEXABLE_FROM, type Day, type Hours, type Listing, type ListingCard } from './site-directory'
+import { DAYS, INDEXABLE_FROM, type Comparison, type Day, type Hours, type Listing, type ListingCard } from './site-directory'
 
 // ── addresses (D-12) ────────────────────────────────────────────────────────
 export function directoryPath(base: string, locale: string, route: DirectoryRoute): string {
@@ -26,6 +26,13 @@ export const listingPath = (base: string, l: Pick<ListingCard, 'slug' | 'state' 
 
 /** Page 1 with enough complete listings. Everything after it is `noindex, follow` (D-12, D-13). */
 export const isIndexableList = (completeTotal: number, page: number): boolean => page === 1 && completeTotal >= INDEXABLE_FROM
+
+/** The lines of a comparison with something to say: not those nobody meets, nor hours without hours. */
+export type ComparisonKey = 'saturday' | 'sunday' | 'early' | 'late' | 'whatsapp'
+export function comparisonLines(c: Comparison): { key: ComparisonKey; count: number; of: number }[] {
+  const ofHours = (['saturday', 'sunday', 'early', 'late'] as const).map((key) => ({ key, count: c[key], of: c.withHours }))
+  return [...ofHours, { key: 'whatsapp' as const, count: c.whatsapp, of: c.total }].filter((x) => x.count > 0 && x.of > 1)
+}
 
 /** `?page=` as a page number; anything else is page 1. */
 export function pageOf(params: URLSearchParams): number {

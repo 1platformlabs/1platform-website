@@ -1,0 +1,34 @@
+---
+/**
+ * What the listings of a list have in common, counted by the Core from their own data:
+ * the part of the page that no single listing says. Only lines with something to compare.
+ */
+import { formatEditorialDate, editorialStrings } from '@i18n/editorial';
+import { comparisonLines } from '@lib/directory-view';
+import type { Comparison } from '@lib/site-directory';
+
+interface Props { comparison: Comparison; plural: string; place: string; locale: string }
+const { comparison, plural, place, locale } = Astro.props;
+const s = editorialStrings(locale);
+const lines = comparisonLines(comparison);
+const from = comparison.checkedFrom && formatEditorialDate(comparison.checkedFrom, locale);
+const to = comparison.checkedTo && formatEditorialDate(comparison.checkedTo, locale);
+---
+
+{(lines.length > 0 || comparison.fields.length > 0) && (
+  <section class="listing-comparison" aria-labelledby="l-comparison">
+    <h2 id="l-comparison">{s.comparisonTitle(plural, place)}</h2>
+    <dl class="facts">
+      {lines.map((line) => (
+        <div data-compare={line.key}><dt>{s.comparisonLabel[line.key]}</dt><dd>{s.comparisonOf(line.count, line.of)}</dd></div>
+      ))}
+      {comparison.fields.map((field) => (
+        <div data-compare={`field:${field.key}`}>
+          <dt>{field.label}</dt>
+          <dd>{field.values.map((v) => (v.name === null ? s.comparisonOf(v.count, comparison.total) : `${v.name} (${v.count})`)).join(', ')}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="listing-note">{s.comparisonNote}{from && to && ` ${from === to ? s.comparisonChecked(to) : s.comparisonCheckedBetween(from, to)}`}</p>
+  </section>
+)}

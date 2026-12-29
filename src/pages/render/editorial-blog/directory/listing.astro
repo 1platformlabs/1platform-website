@@ -89,11 +89,14 @@ const cited = [...sources.values()].flatMap((source) => {
 // Answers made only of what this page already shows with its source. Nothing is written for them.
 const cite = (fact: string | null) => (fact ? ` ${fact}.` : '');
 const general = tables.find((t) => t.label === null)?.rows.filter((r) => r.spans.length > 0) ?? [];
+// The address, the phone and every detail are already on the page once: repeating them as questions adds nothing.
+const weekend = (['sat', 'sun'] as const).flatMap((day) => {
+  const row = general.find((r) => DAYS.indexOf(r.from) <= DAYS.indexOf(day) && DAYS.indexOf(day) <= DAYS.indexOf(r.to));
+  return row ? [{ day, spans: row.spans }] : [];
+});
 const quick = !listing || !directory?.sections.includes('quick_answers') ? [] : [
   ...(general.length > 0 ? [{ question: s.askHours(listing.name), answer: `${general.map((r) => `${dayNames(r)}: ${r.spans.map((x) => (x.allDay ? s.allDay : s.hoursSpan(x.opens, x.closes))).join(', ')}`).join('. ')}.${cite(factOf('hours'))}` }] : []),
-  ...(listing.address ? [{ question: s.askWhere(listing.name), answer: `${[listing.address, listing.city.name, listing.state.name].join(', ')}.${cite(factOf('address'))}` }] : []),
-  ...(listing.phones.length > 0 || listing.whatsapp ? [{ question: s.askContact(listing.name), answer: `${[...(listing.phones.length > 0 ? [`${s.phoneLabel(listing.phones.length)}: ${listing.phones.map(readablePhone).join(', ')}`] : []), ...(listing.whatsapp ? [`WhatsApp: ${readablePhone(listing.whatsapp)}`] : [])].join('. ')}.${cite(factOf(listing.phones.length > 0 ? 'phones' : 'whatsapp'))}` }] : []),
-  ...details.flatMap((d) => (d.value ? [{ question: s.askField(listing.name, d.label), answer: `${d.value.replace(/\.$/, '')}.${cite(d.fact)}` }] : [])),
+  ...(general.length > 0 ? [{ question: s.askWeekend(listing.name), answer: `${weekend.length > 0 ? `${weekend.map((d) => `${s.days[d.day]}: ${d.spans.map((x) => (x.allDay ? s.allDay : s.hoursSpan(x.opens, x.closes))).join(', ')}`).join('. ')}.` : s.weekendNone}${cite(factOf('hours'))}` }] : []),
 ];
 const asked = new Set(listing?.faq.map((x) => x.question.trim().toLocaleLowerCase()));
 const faq = [...(listing?.faq ?? []), ...quick.filter((x) => !asked.has(x.question.toLocaleLowerCase()))];
