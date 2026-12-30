@@ -50,12 +50,17 @@ RUN npm ci --omit=dev && npm i --no-save sharp@^0.35.5
 # justo la familia que no arranca). Se parte de lo que se sabe que corre y se le
 # agrega lo que falta.
 #
-# Node llega por `apk`, y la versión alcanza: medido, `nginx:1.27-alpine` es
-# Alpine 3.21.3 y su paquete `nodejs` es de la línea **22**, contra el
-# `>=22.12.0` que Astro 7 declara en `engines`. El bundle se construye con
-# Node 24 y se ejecuta con Node 22; son artefactos ESM planos, no binarios.
+# Node llega por `apk`, pero NO del índice de la imagen base: `nginx:1.27-alpine`
+# es Alpine 3.21, sin soporte desde el 2026-11-01, y su `nodejs` quedó en 22.23.5
+# (sin el release de seguridad 22.24.0 del 2026-12-07; website#182). Se toma del
+# índice de Alpine 3.22, que sube con él las bibliotecas que Node enlaza
+# (musl, OpenSSL, ICU). El binario de nginx no cambia: sigue siendo el 1.27 que
+# arranca en el host. Medido el 2026-12-29 sobre `nginx:1.27-alpine`: node
+# v22.24.0, `nginx -t` correcto y fechas en español. El bundle se construye con
+# Node 24 y se ejecuta con Node 22 (`>=22.12.0` que Astro 7 declara en
+# `engines`); son artefactos ESM planos, no binarios.
 #
-# ⚠️ PISO DE SEGURIDAD: Node >= 22.23.4. El 2026-10-23 el contenedor de PROD
+# ⚠️ PISO DE SEGURIDAD: Node >= 22.24.0 (antes 22.23.4, por lo que sigue). El 2026-10-23 el contenedor de PROD
 # (arrancado el 2026-10-21) corría **22.23.2**, afectado por el release de
 # seguridad de Node del 2026-10-21 (10 CVE: RCE en el decodificador Brotli
 # CVE-2026-111497, bypass de verificación de hostname en TLS, truncamiento por
@@ -72,7 +77,8 @@ RUN npm ci --omit=dev && npm i --no-save sharp@^0.35.5
 # Verificar tras el deploy: `docker exec 1platform-website-prod node -v`.
 FROM nginx:1.27-alpine AS runtime
 
-ARG NODE_RUNTIME_MIN=22.23.4
+ARG NODE_RUNTIME_MIN=22.24.0
+ARG NODE_APK_REPO=https://dl-cdn.alpinelinux.org/alpine/v3.22/main
 
 # `sharp` rasterises the tenant social card from SVG at request time. Alpine's
 # nginx image carries neither a font nor fontconfig, which would let the PNG
@@ -84,7 +90,7 @@ ARG NODE_RUNTIME_MIN=22.23.4
 # `icu-data-en` (English only). Without it `Intl.DateTimeFormat('es', …)` falls
 # back to English and every Spanish blog page showed «May 20, 2026» (#179). The
 # second `node -e` fails the build if Spanish still formats as English.
-RUN apk add --no-cache --upgrade "nodejs>=${NODE_RUNTIME_MIN}" icu-data-full fontconfig font-dejavu \
+RUN apk add --no-cache --upgrade --repository="${NODE_APK_REPO}" "nodejs>=${NODE_RUNTIME_MIN}" icu-data-full fontconfig font-dejavu \
  && node -e 'const m=new Intl.DateTimeFormat("es",{month:"long",timeZone:"UTC"}).format(new Date(Date.UTC(2026,4,20)));if(m!=="mayo"){console.error(`Intl sin datos de español (mes=${m}): falta icu-data-full`);process.exit(1)}' \
  && node -e 'const [m,c]=[process.argv[1],process.versions.node].map(v=>v.split(".").map(Number));if((c.map((x,i)=>x-m[i]).find(x=>x!==0)??0)<0){console.error(`Node ${process.version} está por debajo del piso de seguridad v${process.argv[1]}`);process.exit(1)}' "${NODE_RUNTIME_MIN}" \
  && echo "runtime: node $(node -v) (piso v${NODE_RUNTIME_MIN})"
