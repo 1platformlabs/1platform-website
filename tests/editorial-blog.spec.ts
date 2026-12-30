@@ -77,6 +77,21 @@ function post(path: string, host: string, body: string, headers: Record<string, 
 }
 
 test.describe('editorial home', () => {
+  // #231: axe `landmark-unique` — the article filters are not the main navigation.
+  for (const [host, path] of [
+    ['peptidos.localhost', '/'],
+    ['peptidos.localhost', '/blog/'],
+    ['cuaderno.localhost', '/en/blog/'],
+  ]) {
+    test(`every navigation region has a name of its own (${host}${path})`, async () => {
+      const r = await get(path, host);
+      expect(r.status).toBe(200);
+      const names = [...r.body.matchAll(/<nav\b[^>]*?aria-label="([^"]+)"/g)].map((m) => m[1]);
+      expect(names.length).toBeGreaterThan(1);
+      expect(new Set(names).size).toBe(names.length);
+    });
+  }
+
   test('the first customer renders its own hero, featured post, three paths and external CTA', async () => {
     const r = await get('/', 'peptidos.localhost');
     expect(r.status).toBe(200);
