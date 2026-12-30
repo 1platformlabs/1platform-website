@@ -31,7 +31,7 @@ const s = editorialStrings(locale);
     </div>
     <a href={l('/blog/')}>{s.viewArchive} <Icon name="arrow-up-right" size={16} /></a>
   </div>
-  <nav class="filters" aria-label={s.nav}>
+  <nav class="filters" aria-label={s.filters}>
     <a href={l('/blog/')}>{s.allPosts}</a>
     {editorial?.categories.map((c) => <a href={`${l('/blog/')}?category=${encodeURIComponent(c.id)}#resultados`}>{c.name}</a>)}
   </nav>

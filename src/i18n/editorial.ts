@@ -21,6 +21,8 @@ function createEditorialStrings(locale: EditorialLocale) {
     skip: text('Saltar al contenido', 'Skip to content'),
     menu: text('Menú', 'Menu'),
     nav: text('Secciones del blog', 'Blog sections'),
+    // Its own name: two regions with one name cannot be told apart by a screen reader (#231).
+    filters: text('Filtrar lecturas por tema', 'Filter readings by topic'),
     home: text('Inicio', 'Home'),
     library: text('Biblioteca', 'Library'),
     allPosts: text('Todas', 'All'),

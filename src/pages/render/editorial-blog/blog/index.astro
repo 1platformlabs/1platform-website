@@ -89,7 +89,7 @@ const state = !data.ok ? 'error' : archive.length === 0 ? 'empty-archive' : inCa
           {q && <a id="clear-search" href={href({ q: '' })}>{s.clearSearch}</a>}
         </form>
 
-        <nav class="filters" aria-label={s.nav}>
+        <nav class="filters" aria-label={s.filters}>
           <a href={href({ category: null, page: 1 })} aria-current={!category ? 'page' : undefined}>{s.allPosts}</a>
           {editorial?.categories.map((c) => (
             <a href={href({ category: c.id, page: 1 })} aria-current={category?.id === c.id ? 'page' : undefined} data-category={c.id}>{c.name}</a>

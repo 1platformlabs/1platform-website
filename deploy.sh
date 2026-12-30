@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 1platform.pro — deployment helper
-# Usage: ./deploy.sh <prod> <build|start|stop|restart|update|logs|status>
+# Usage: ./deploy.sh <prod> <build|probe|start|stop|restart|update|logs|status>
 #
 # Clonado de `bower-dashboard/deploy.sh` (el molde vivo que despliega al mismo
 # dedicado), con UNA corrección deliberada — ver `remove_orphan_container`.
@@ -45,6 +45,7 @@ su compose es una trampa: fallaría recién en `check_requirements`.
 
 Commands:
   build    Construir la imagen
+  probe    Probar la imagen construida en un contenedor temporal
   start    Arrancar servicios (detached)
   stop     Detener servicios
   restart  Reiniciar servicios
@@ -118,9 +119,14 @@ cmd_start()   {
     log_error "compose up falló tras los reintentos"
     return 1
 }
+# Arranca la imagen recién construida aparte, antes de tocar el contenedor que atiende.
+cmd_probe()   {
+    log_env "Probando la imagen nueva..."
+    bash deploy/docker/probe-image.sh 1platform-website-prod-web "$ENV_FILE" "${PROJECT_NAME}_default"
+}
 cmd_stop()    { log_env "Deteniendo servicios..."; dc down --remove-orphans; remove_orphan_container; }
 cmd_restart() { log_env "Reiniciando..."; dc restart; }
-cmd_update()  { cmd_stop; cmd_build; cmd_start; }
+cmd_update()  { cmd_build; cmd_probe; cmd_stop; cmd_start; }
 cmd_logs()    { log_env "Siguiendo logs..."; dc logs -f --tail=200; }
 cmd_status()  { log_env "Estado:"; dc ps; }
 
@@ -133,6 +139,7 @@ main() {
 
     case "$action" in
         build)   cmd_build ;;
+        probe)   cmd_probe ;;
         start)   cmd_start ;;
         stop)    cmd_stop ;;
         restart) cmd_restart ;;

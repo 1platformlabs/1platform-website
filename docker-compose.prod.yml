@@ -10,6 +10,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    # El nombre que `compose` ya le ponía, escrito: `deploy.sh prod probe` arranca ESTA imagen.
+    image: 1platform-website-prod-web
     # Nombre derivado del repo. Ver el comentario de `deploy.sh`: el molde
     # hardcodeaba `bower-dashboard-prod` y lo borraba en cada corrida.
     container_name: 1platform-website-prod
