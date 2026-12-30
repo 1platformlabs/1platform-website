@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The production deploy now tries the new image in a temporary container on the server before stopping the live one: if it does not start or serve there, the deploy fails and the site stays up (#182).
 - Editorial blogs: the article filters have their own accessible name, apart from the main navigation, on the home page and the archive (#231).
 - The production image runs Node 22.24.0 (security release of 2026-12-07), taken from the Alpine 3.22 index because the base image's own branch no longer receives it (#182).
 - Dependencies with advisories are up to date (Astro 7.5.5, Node adapter 11.2.3); `npm audit` reports none (#182).

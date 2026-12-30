@@ -730,6 +730,9 @@ jobs:
             echo "config del contenedor: $(wc -l < .env.prod) variable(s) — $(cut -d= -f1 .env.prod | paste -sd, -)"
 
             ./deploy.sh prod build
+            # La imagen nueva arranca aparte ANTES de detener la que atiende: si no corre
+            # en el kernel 3.10 de este host, el deploy falla y el sitio sigue en pie.
+            ./deploy.sh prod probe
             ./deploy.sh prod stop || true
             ./deploy.sh prod start
 
