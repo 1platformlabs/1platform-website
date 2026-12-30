@@ -309,7 +309,7 @@ test('the container carries a runtime for the application it now proxies to', ()
   const floor = dockerfile.match(/^ARG NODE_RUNTIME_MIN=(\d+)\.(\d+)\.(\d+)$/m)
   expect(floor, 'the runtime stage must declare a Node security floor').not.toBeNull()
   const [maj, min, pat] = floor!.slice(1).map(Number)
-  expect(maj * 1e6 + min * 1e3 + pat, 'the floor cannot drop below 22.23.4').toBeGreaterThanOrEqual(22023004)
+  expect(maj * 1e6 + min * 1e3 + pat, 'the floor cannot drop below 22.24.0').toBeGreaterThanOrEqual(22024000)
   expect(dockerfile, 'the build must fail when node is below the floor').toMatch(
     /process\.versions\.node[\s\S]*process\.exit\(1\)[\s\S]*"\$\{NODE_RUNTIME_MIN\}"/,
   )

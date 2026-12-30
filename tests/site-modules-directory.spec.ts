@@ -656,6 +656,36 @@ test.describe('asking for a listing', () => {
     expect((await getWithHost(`${stack.baseUrl}${ADD}`, 'salud.localhost', { cookie })).body).toMatch(/data-state="ok">Listo\. Recibimos tu solicitud/);
   });
 
+  test('the answer stays on screen when it arrives while the page is still gliding elsewhere', async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 375, height: 740 } });
+    await page.addInitScript(() => {
+      const send = window.fetch;
+      window.fetch = async (...args) => {
+        const response = await send(...args);
+        // The button sits right above the answer, which has no box until it has text.
+        document.querySelector('form[data-report] button')!.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const from = window.scrollY;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        while (window.scrollY === from) await new Promise(requestAnimationFrame);
+        return response;
+      };
+    });
+    await page.goto('http://salud.localhost:' + stack.port + ADD);
+    for (const field of ['name', 'state', 'city', 'email'] as const) await page.locator('#add-' + field).fill(ASKED[field]);
+    await page.getByRole('button', { name: 'Enviar solicitud' }).press('Enter');
+    const result = page.locator('[data-report-status]');
+    await expect(result).toBeFocused();
+    // Look once the page has stopped: the same position for 20 frames in a row.
+    await page.evaluate(async () => {
+      for (let still = 0, last = window.scrollY; still < 20; last = window.scrollY) {
+        await new Promise(requestAnimationFrame);
+        still = window.scrollY === last ? still + 1 : 0;
+      }
+    });
+    await expect(result).toBeInViewport({ timeout: 1 });
+    await page.close();
+  });
+
   for (const javaScriptEnabled of [true, false]) {
     test('keyboard validation and request result focus with JavaScript ' + javaScriptEnabled, async ({ browser }) => {
       const page = await browser.newPage({ javaScriptEnabled, viewport: { width: 375, height: 740 } });
