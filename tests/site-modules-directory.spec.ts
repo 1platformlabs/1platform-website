@@ -675,8 +675,13 @@ test.describe('asking for a listing', () => {
     await page.getByRole('button', { name: 'Enviar solicitud' }).press('Enter');
     const result = page.locator('[data-report-status]');
     await expect(result).toBeFocused();
-    // The glide takes well under a second: look once it would have finished.
-    await page.waitForTimeout(1200);
+    // Look once the page has stopped: the same position for 20 frames in a row.
+    await page.evaluate(async () => {
+      for (let still = 0, last = window.scrollY; still < 20; last = window.scrollY) {
+        await new Promise(requestAnimationFrame);
+        still = window.scrollY === last ? still + 1 : 0;
+      }
+    });
     await expect(result).toBeInViewport({ timeout: 1 });
     await page.close();
   });
