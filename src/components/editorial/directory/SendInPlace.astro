@@ -28,7 +28,12 @@
       status.textContent = form.dataset[outcome] ?? '';
       button.disabled = false;
       // A disabled submit button loses focus. Leave a reader who already moved on alone.
-      if (document.activeElement === active || document.activeElement === document.body) status.focus();
+      if (document.activeElement === active || document.activeElement === document.body) {
+        // The page may still be gliding to a field: `nearest` would do nothing while the answer is
+        // in view, and the glide would carry it off screen. Centring at once stops the glide.
+        status.focus({ preventScroll: true });
+        status.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
     });
   }
 </script>
