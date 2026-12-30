@@ -6,6 +6,7 @@
 - Editorial blogs: the article filters have their own accessible name, apart from the main navigation, on the home page and the archive (#231).
 - The production image runs Node 22.24.0 (security release of 2026-12-07), taken from the Alpine 3.22 index because the base image's own branch no longer receives it (#182).
 - Dependencies with advisories are up to date (Astro 7.5.5, Node adapter 11.2.3); `npm audit` reports none (#182).
+- `js-yaml`, used by the blog export script, is now declared: the previous Astro brought it along and the new one does not (#182).
 
 - Website and content page: a site can move to another domain later, and the old address can redirect. No new copy keys. Merge only once the capability is ON in production, then load the two changed strings in the API (epic `dominio-nuevo-para-sitio-existente`, DSE-06).
 
