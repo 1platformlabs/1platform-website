@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Editorial blogs: the article filters have their own accessible name, apart from the main navigation, on the home page and the archive (#231).
+- The production image runs Node 22.24.0 (security release of 2026-12-07), taken from the Alpine 3.22 index because the base image's own branch no longer receives it (#182).
+- Dependencies with advisories are up to date (Astro 7.5.5, Node adapter 11.2.3); `npm audit` reports none (#182).
+
 - Website and content page: a site can move to another domain later, and the old address can redirect. No new copy keys. Merge only once the capability is ON in production, then load the two changed strings in the API (epic `dominio-nuevo-para-sitio-existente`, DSE-06).
 
 - Directory listings show WhatsApp numbers as people write them, lists such as services or insurers with bullets, and each fact with its source. Each site can also switch on, separately, «Open now» with a filter in its lists, quick answers made only of facts the page already cites, and the straight-line distance to nearby options. All three are off until the owner asks for them, and need the Core that serves `sections`.
