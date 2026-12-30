@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Privacy and Terms (en/es) explain the YouTube connection: what is read and why, Google's policies and Limited Use, how long it is kept and how to revoke (epic `youtube-videos-y-shorts`, YVS-05).
+
 - Website and content page: a site can move to another domain later, and the old address can redirect. No new copy keys. Merge only once the capability is ON in production, then load the two changed strings in the API (epic `dominio-nuevo-para-sitio-existente`, DSE-06).
 
 - Directory listings show WhatsApp numbers as people write them, lists such as services or insurers with bullets, and each fact with its source. Each site can also switch on, separately, «Open now» with a filter in its lists, quick answers made only of facts the page already cites, and the straight-line distance to nearby options. All three are off until the owner asks for them, and need the Core that serves `sections`.

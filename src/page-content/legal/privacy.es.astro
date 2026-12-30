@@ -37,6 +37,18 @@ const { l } = useI18n(Astro.url.pathname, Astro.locals);
 </ul>
 <p>Usamos estos datos sólo para crear, publicar e informar las campañas de búsqueda que nos pides. No los vendemos, no los usamos para mostrarle publicidad a nadie, no los usamos para entrenar modelos de inteligencia artificial, y nadie en One Platform los lee salvo para darte soporte a tu pedido, por seguridad o cuando la ley lo exige. El uso que hacemos de la información recibida de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de datos de usuario de los servicios de API de Google</a>, incluidos sus requisitos de uso limitado. Para desvincular la cuenta, abre <strong>Publicidad</strong> en tu panel y elige <strong>Desvincular</strong>; también puedes quitar One Platform de los accesos de terceros de tu cuenta de Google.</p>
 
+<h3>Información de los canales de YouTube que conectas</h3>
+<p>Si conectas un canal de YouTube a One Platform, usamos los YouTube API Services. Google nos comparte, sólo del canal que eliges y con los permisos que apruebas:</p>
+<ul>
+  <li><strong>Datos del canal:</strong> el nombre, el ID y la foto del canal</li>
+  <li><strong>Credenciales de acceso:</strong> los tokens de acceso y de actualización que Google emite para esa conexión, guardados cifrados</li>
+  <li><strong>Videos:</strong> los videos que publicas a través de One Platform, sus identificadores, enlaces y estado de publicación</li>
+  <li><strong>Comentarios:</strong> los comentarios del canal, con el nombre público de quien comenta, su identificador y el texto, para que puedas leerlos, responderlos y ocultarlos desde tu panel</li>
+  <li><strong>Estadísticas:</strong> las métricas que YouTube reporta del canal y de sus videos, como visualizaciones, suscriptores, reacciones y comentarios</li>
+</ul>
+<p>Usamos estos datos sólo para publicar los videos que nos pides, mostrarte los comentarios para que los atiendas e informarte del rendimiento. No los vendemos ni los usamos para publicidad. El uso que hacemos de la información recibida de las API de Google, y su transferencia, cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de datos de usuario de los servicios de API de Google</a>, incluidos sus requisitos de uso limitado. Google trata tus datos según la <a href="https://policies.google.com/privacy">Política de Privacidad de Google</a>.</p>
+<p>Para quitar el acceso, abre <strong>Redes sociales &rsaquo; Cuentas</strong> en tu panel y elige <strong>Desconectar</strong>, o quita One Platform en la <a href="https://security.google.com/settings/security/permissions">página de permisos de tu cuenta de Google</a>. Cuánto guardamos estos datos se explica en la sección 5.</p>
+
 <h3>Fotos de rostros en el Estudio creativo</h3>
 <p>En el Estudio creativo puedes subir la foto de un rostro (el tuyo o el de otra persona que te dio permiso por escrito) para que aparezca como «presentador» en los videos e imágenes que pidas. Sólo debes subir el rostro de otra persona si cuentas con su permiso por escrito; esa autorización es tu responsabilidad, y podemos pedirte que la acredites. Guardamos:</p>
 <ul>
@@ -103,6 +115,8 @@ const { l } = useI18n(Astro.url.pathname, Astro.locals);
 <h3>Redes sociales</h3>
 <p>Cuando conectas una página de Facebook o una cuenta profesional de Instagram, intercambiamos datos con <strong>Meta Platforms</strong> en tu nombre: le enviamos las publicaciones que haces, las respuestas que escribes y las respuestas a los mensajes que te envían, y recibimos los datos descritos en la sección 1. Los términos y la política de datos de Meta se aplican a ese contenido dentro de sus plataformas.</p>
 
+<p>Cuando conectas un canal de YouTube, intercambiamos datos con <strong>Google</strong> en tu nombre: le enviamos los videos que publicas y las respuestas que escribes, y recibimos los datos descritos en la sección 1. Los <a href="https://www.youtube.com/t/terms">Términos de YouTube</a> y la <a href="https://policies.google.com/privacy">Política de Privacidad de Google</a> se aplican a ese contenido dentro de sus plataformas.</p>
+
 <h3>Redes publicitarias</h3>
 <p>Si conectas una cuenta publicitaria para lanzar campañas pagadas, nos otorgas permisos de gestión sobre las páginas y campañas que elijas en esa red para que podamos publicarlas y controlarlas en tu nombre. El material de campaña que creas, el presupuesto que le asignas y las métricas de rendimiento que la red informa se intercambian con esa red. Esto ocurre únicamente con las cuentas que tú mismo conectas, y nunca vendemos tus datos a anunciantes.</p>
 
@@ -137,6 +151,7 @@ const { l } = useI18n(Astro.url.pathname, Astro.locals);
   <li><strong>Registros de facturación:</strong> Se conservan según lo exijan las leyes tributarias y contables aplicables</li>
   <li><strong>Credenciales de redes sociales:</strong> Se eliminan automáticamente después de que desconectas una página o cuenta, dentro de las 24 horas siguientes a que no quede conectada ninguna otra página o cuenta con la misma autorización. Si la autorización vence o se revoca en Meta, las credenciales dejan de funcionar y la página o cuenta queda marcada para reconectar; se eliminan cuando la desconectas o nos pides eliminar tus datos</li>
   <li><strong>Comentarios de redes sociales:</strong> Se conservan mientras la página o cuenta esté conectada, y se eliminan 90 días después de que la desconectas, o antes si lo pides</li>
+  <li><strong>Datos de canales de YouTube:</strong> Los comentarios de YouTube se conservan 30 días. Las estadísticas se conservan mientras el canal siga conectado, hasta 16 meses. Al desconectar el canal borramos sus comentarios y estadísticas y revocamos el acceso en Google, dentro de los 7 días siguientes. Las publicaciones que hiciste quedan en tu historial. Para estos datos, este plazo sustituye a los generales de redes sociales de esta lista</li>
   <li><strong>Conversaciones de Messenger e Instagram:</strong> Se conservan como parte de tus registros de ventas mientras tu cuenta esté activa, y se eliminan cuando tú o la persona que escribió lo piden, o cuando se elimina tu cuenta</li>
   <li><strong>Métricas de redes sociales:</strong> Se conservan hasta 16 meses para mostrar comparaciones entre períodos, y se eliminan antes si nos pides eliminar tu cuenta</li>
   <li><strong>Fotos de rostros del Estudio creativo (presentadores):</strong> Se conservan en nuestros sistemas mientras el presentador exista en tu cuenta. Si el equipo rechaza la foto, la quitamos de nuestros sistemas. Si eliminas el presentador, desaparece de tu lista y de tus pedidos y quitamos la foto de nuestros sistemas. Si la foto ya se envió a Higgsfield, la copia que allí exista sólo se borra cuando nuestro equipo la elimina a mano, tras tu eliminación del presentador o tu solicitud; esto puede tardar. Conservamos el registro del consentimiento como constancia. Las piezas ya entregadas siguen en tu biblioteca</li>
@@ -163,6 +178,7 @@ const { l } = useI18n(Astro.url.pathname, Astro.locals);
 <ol>
   <li>Para que dejemos de recibir y enviar mensajes de WhatsApp de tu número, desactiva el canal en tu panel, en <strong>Ventas &rsaquo; Canales</strong>, o quita One Platform de las apps conectadas a tu portfolio comercial en Meta Business Suite.</li>
   <li>Para que dejemos de publicar en una página de Facebook o una cuenta de Instagram, o de leerla, abre <strong>Redes sociales &rsaquo; Cuentas</strong> en tu panel y elige <strong>Desconectar</strong>; sus credenciales de acceso se eliminan automáticamente y dejamos de recibir y responder sus mensajes de Messenger o Instagram. Para retirar también el permiso en Meta, quita One Platform en <strong>Configuración &rsaquo; Integraciones comerciales</strong> de Facebook.</li>
+  <li>Para que dejemos de publicar en un canal de YouTube o de leerlo, abre <strong>Redes sociales &rsaquo; Cuentas</strong> en tu panel y elige <strong>Desconectar</strong>: borramos sus comentarios y estadísticas y revocamos el acceso dentro de los 7 días. También puedes quitar el acceso tú mismo en la <a href="https://security.google.com/settings/security/permissions">página de permisos de tu cuenta de Google</a>.</li>
   <li>Para que eliminemos tu cuenta y sus datos, escribe a <strong>privacy@1platform.pro</strong> desde el correo de tu cuenta, con el asunto <strong>&laquo;Solicitud de eliminación de datos&raquo;</strong>.</li>
 </ol>
 
