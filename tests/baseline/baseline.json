@@ -484,8 +484,8 @@
       "route": "/es/soluciones/redes-sociales/",
       "status": 200,
       "file": "es/soluciones/redes-sociales/index.html",
-      "sha256": "368d0741233bf72b0c6c5fcc2b63f5e6d36a56ad9bf6ab21aaaad380de19796b",
-      "bytes": 35833
+      "sha256": "9dd3073030efac30b18012a155f68fd30e8b69ca7df2be47506de6c6aedcb3e6",
+      "bytes": 38895
     },
     {
       "route": "/es/soluciones/sitio-web-y-contenido/",
@@ -679,8 +679,8 @@
       "route": "/solutions/social-media/",
       "status": 200,
       "file": "solutions/social-media/index.html",
-      "sha256": "99f10b72e77906a8e21e03d8d44a70851b8550e7f332c9677e1f2b8ed29dc79b",
-      "bytes": 35227
+      "sha256": "d883e3ff9ea556a7e8e68666bb1490bc80032b18b9752507f2254d824b4ae60a",
+      "bytes": 38233
     },
     {
       "route": "/solutions/website/",
