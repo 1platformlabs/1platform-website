@@ -411,8 +411,8 @@
       "route": "/es/privacidad/",
       "status": 200,
       "file": "es/privacidad/index.html",
-      "sha256": "d8053620bb5974fa4bd92d6b9f0502da983b41388048b3417590b13959929f7e",
-      "bytes": 40978
+      "sha256": "c8025f046a590b1c2518b47f62994b5c20c8007a6ce2d3f15db7e1dfdd3cbb62",
+      "bytes": 44199
     },
     {
       "route": "/es/privacy/",
@@ -547,8 +547,8 @@
       "route": "/es/terminos/",
       "status": 200,
       "file": "es/terminos/index.html",
-      "sha256": "5370c843edf96d3430ce88471f1007804db175539a3c47eb8f789cb932d768fd",
-      "bytes": 28475
+      "sha256": "60d83ae5804ffcb5399fa7a4deffc5783cb9a6eb854e3f0c049f0f7312c73d1a",
+      "bytes": 28749
     },
     {
       "route": "/es/terms/",
@@ -597,8 +597,8 @@
       "route": "/privacy/",
       "status": 200,
       "file": "privacy/index.html",
-      "sha256": "89892103acbb947f42471f3c60341108ee4ce3f16cf48eb9d28dc17cdb480ba1",
-      "bytes": 38147
+      "sha256": "70e9ef66ef8b41f295b453257efe9f1dd142ffc7a5b65d7095a0980b99054839",
+      "bytes": 41139
     },
     {
       "route": "/solutions/",
@@ -698,8 +698,8 @@
       "route": "/terms/",
       "status": 200,
       "file": "terms/index.html",
-      "sha256": "e1b1c944d37b188b153c69956a84ae65363fa33516a1c4568b9e696f310ce528",
-      "bytes": 26884
+      "sha256": "45c465ab2854dd5e9487ea7a3c89e2ca600bccb3346ec183431474e670e50529",
+      "bytes": 27152
     },
     {
       "route": "/why-1platform/",
