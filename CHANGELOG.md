@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Privacy Policy (en/es): says at the top who operates One Platform and who "we" is, and explains the TikTok connection: what is read and why, and how to revoke it.
 - Privacy and Terms (en/es) explain the YouTube connection: what is read and why, Google's policies and Limited Use, how long it is kept and how to revoke (epic `youtube-videos-y-shorts`, YVS-05).
 - The production deploy now tries the new image in a temporary container on the server before stopping the live one: if it does not start or serve there, the deploy fails and the site stays up (#182).
 - Editorial blogs: the article filters have their own accessible name, apart from the main navigation, on the home page and the archive (#231).
