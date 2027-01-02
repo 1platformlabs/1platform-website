@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Privacy Policy and Terms (en/es) name the registered company that operates One Platform, AdClicker S.A., next to its trade name 1Platform Labs, in the opening and under contact.
 - Privacy Policy (en/es): says at the top who operates One Platform and who "we" is, and explains the TikTok connection: what is read and why, and how to revoke it.
 - Social media page (en/es): a short section on the daily review of the connected profiles (epic `revision-de-redes-y-enlaces`, RRE-07). Merge only once the review is ON in production, and load the new keys in the API content first: the page reads every string by key, and in `api` mode a missing one breaks it.
   - Keys, `en` and `es`, document `/solutions/social-media/` of each tenant that publishes that route: `solutions-social-media.review.eyebrow`, `.review.title`, `.review.desc`, `.review.states.title`, `.review.states.desc`, `.review.fix.title`, `.review.fix.desc`, `.review.task.title`, `.review.task.desc`.
