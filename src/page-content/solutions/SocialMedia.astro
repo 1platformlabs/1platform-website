@@ -55,6 +55,12 @@ const sources: { icon: IconName; title: string; description: string }[] = [
   { icon: 'tag', title: t('solutions-social-media.fromSections.offer.title'), description: t('solutions-social-media.fromSections.offer.desc') },
 ];
 
+const review: { icon: IconName; title: string; description: string }[] = [
+  { icon: 'search', title: t('solutions-social-media.review.states.title'), description: t('solutions-social-media.review.states.desc') },
+  { icon: 'link', title: t('solutions-social-media.review.fix.title'), description: t('solutions-social-media.review.fix.desc') },
+  { icon: 'clipboard', title: t('solutions-social-media.review.task.title'), description: t('solutions-social-media.review.task.desc') },
+];
+
 const steps = [
   { label: t('solutions-social-media.step.connect') },
   { label: t('solutions-social-media.step.draft') },
@@ -118,6 +124,23 @@ const steps = [
           <p class="note__label">{t('solutions-social-media.fromSections.originLabel')}</p>
           <p>{t('solutions-social-media.fromSections.origin')}</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="daily-review">
+    <div class="container">
+      <div class="section__rule">
+        <p class="eyebrow">{t('solutions-social-media.review.eyebrow')}</p>
+      </div>
+      <div class="statement reveal">
+        <h2>{t('solutions-social-media.review.title')}</h2>
+        <p>{t('solutions-social-media.review.desc')}</p>
+      </div>
+      <div class="features">
+        {review.map((item) => (
+          <Card icon={item.icon} title={item.title} description={item.description} headingLevel={3} class="reveal" />
+        ))}
       </div>
     </div>
   </section>

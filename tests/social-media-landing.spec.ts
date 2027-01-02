@@ -71,6 +71,7 @@ for (const [locale, path, headline, cta, section, sources] of [
     const hrefs = ctaHrefs(res.body, cta);
     expect(hrefs.length, 'the CTA is missing — a broken probe would pass the checks below').toBeGreaterThanOrEqual(2);
     for (const href of hrefs) expect(href).toBe(`https://app.1platform.pro/app/auth/login?${SOCIAL_QUERY}`);
+    expect(text).toContain(locale === 'en' ? 'We review your social accounts every day' : 'Revisamos tus redes todos los días');
     expect(text).not.toMatch(PROVIDERS);
     expect(res.body).toMatch(/<main[\s\S]*<h1/);
   });

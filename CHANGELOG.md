@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Privacy Policy (en/es): says at the top who operates One Platform and who "we" is, and explains the TikTok connection: what is read and why, and how to revoke it.
+- Social media page (en/es): a short section on the daily review of the connected profiles (epic `revision-de-redes-y-enlaces`, RRE-07). Merge only once the review is ON in production, and load the new keys in the API content first: the page reads every string by key, and in `api` mode a missing one breaks it.
+  - Keys, `en` and `es`, document `/solutions/social-media/` of each tenant that publishes that route: `solutions-social-media.review.eyebrow`, `.review.title`, `.review.desc`, `.review.states.title`, `.review.states.desc`, `.review.fix.title`, `.review.fix.desc`, `.review.task.title`, `.review.task.desc`.
+  - Export the values with `node scripts/export-site-content.mjs --out <file>` (this repo). Merge only those 9 keys per language into a fresh snapshot of that document, keeping `published`, and load it with `python scripts/seed_site_pages.py` in `1platform-api` (`--dry` first, then `--verify`, always with explicit `--uri` and `--db`) as in `docs/infrastructure-branding-activation.md`. Never seed the full export: the seed replaces every block of each document it receives. Load before deploying: the current site ignores the extra keys.
 - Privacy and Terms (en/es) explain the YouTube connection: what is read and why, Google's policies and Limited Use, how long it is kept and how to revoke (epic `youtube-videos-y-shorts`, YVS-05).
 - The production deploy now tries the new image in a temporary container on the server before stopping the live one: if it does not start or serve there, the deploy fails and the site stays up (#182).
 - Editorial blogs: the article filters have their own accessible name, apart from the main navigation, on the home page and the archive (#231).
